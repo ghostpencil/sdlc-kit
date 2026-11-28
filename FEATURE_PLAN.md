@@ -10250,3 +10250,12 @@ Owed: the owner's merges and the decisions each PR lists (remaining contract com
 TFit and ai-news; reflowing wrapped entries; TFit's *Records* `ABOVE`; chainmail's
 quoted-pipe friction entry; ai-news's START HERE line); then the post-merge check (stamps,
 bundles, clean `main`); then a ruling on 1–7.
+
+**Merged and verified 2026-11-28, one at a time:** chainmail `8f0e067`, ai-news
+`b1ba66b`, TFit `9cca2b7` (CI gate pass on each first). Each `main`: both stamps
+0.43.0, bundle 46 of 46 with 47 files and no `__pycache__`, zero `SETUP:` in `spec/`
+and `CLAUDE.md`, zero `{{` in the instantiated files, clean tree. (ai-news's two
+2026-08 retro reports quote placeholder names; untouched since they were written.
+TFit's `.github/hooks/__pycache__` is from 2026-11-02 and git-ignored.) The PRs'
+listed decisions were not taken by the merge and stay the owner's. Owed: a ruling on
+1–7.
