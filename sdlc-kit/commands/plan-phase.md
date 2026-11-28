@@ -27,7 +27,8 @@ plan-phase` (state `phase`, `stage: planning`; `spec/SDLC.md` *Shape* is the can
 statement). A project without that helper predates it — skip this and say so. If the
 state reads `paused`, say so in one line; this write replaces it.
 
-Read `spec/PROJECT_INDEX.md` (Notes + deferred backlog). Then, only
+Read `spec/PROJECT_INDEX.md` and `spec/BACKLOG.md` — the deferred backlog, read whole
+here because candidate selection weighs every open entry. Then, only
 as needed: any roadmap file, any design doc named for the candidate, and the project's
 scope/feature spec if one exists. Context-minimization rule applies.
 

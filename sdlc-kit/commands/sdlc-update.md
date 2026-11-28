@@ -237,6 +237,16 @@ times, and both stayed `RULING OPEN` for seven weeks because nothing asked. A
 an `open` one is left for the next `/sdlc-retro`, whose carry-forward re-checks it
 against the upstream artifact.
 
+**A template hunk that lies wholly inside a `<!-- SETUP:` comment is not handed over.**
+From 0.43.0 a comment in a template is an instruction to `/sdlc-setup`, tagged
+`<!-- SETUP:` and deleted when setup resolves the placeholder under it; what a later
+reader needs is body text. So such a hunk matches nothing in an adopted project and
+concerns setup only: skip it, and state how many were skipped. Where one changes what a
+resolved note must say — a guard rule the note lists, a record a row carries — that
+release's note in step 5 says so, and that note is what is folded. A project that
+still holds the comments (0.43.0's note offers their removal) is shown the hunk as
+before.
+
 **Then the process-file rules an earlier update may have missed — every marker, from
 the first.** `spec/SDLC.md` is project-owned, so a rule reaches it only by the owner
 folding the template diff, and each update hands over only the diff from the
@@ -258,7 +268,10 @@ on purpose (<date>)`. Without that record the question would come back at every
 update.
 
 The markers are phrases from the current `SDLC.template.md`, one line each, and each
-occurs there exactly once. Where a later release rewrote a rule, the marker follows the
+occurs there exactly once. **The table starts at the first release** (0.43.0 added the
+rows older than 0.15.0): a rule the template had at 0.14.1 and still has is a row here,
+so a project adopted early meets them all at its first update on 0.43.0 or later —
+expect a long list once, and expect many to be a rule the spec holds in its own words. Where a later release rewrote a rule, the marker follows the
 rewrite. Several rows are rules the template gained with **no** fold instruction in
 their release's note, which is how they were missed. A note dated before 0.32.0 is in
 `reference/UPDATE_NOTES.md`, not in step 5. A release that changes a rule in
@@ -266,8 +279,32 @@ their release's note, which is how they were missed. A note dated before 0.32.0 
 
 | Version | Rule | Marker |
 |---|---|---|
+| 0.2.0 | a gap becomes a question or a decision | `never an assumption` |
+| 0.2.0 | an owner decision is recorded where it was made | `Owner decisions are recorded where they were made` |
+| 0.3.0 | where local and CI disagree, CI wins | `CI is authoritative` |
+| 0.3.0 | a count that holds still may mean the checker stopped looking | `A count can also hold still because the checker stopped looking` |
+| 0.3.0 | a new gate dependency is recorded and added to CI | `A gate dependency discovered by a contributor's red run` |
+| 0.5.0 | a backlog entry's cause is re-derived before the fix | `re-derive the entry's stated cause` |
+| 0.5.0 | a new guard is made to fail once | `made to disagree` |
+| 0.5.0 | the review asks who consumes a changed path | `who **consumes** each changed error/return path` |
+| 0.6.0 | parallel work is read-only | `Parallelism is read-only fan-out only` |
+| 0.7.0 | the coverage floor raises by procedure | `The floor raises by procedure, not by rule alone` |
+| 0.8.0 | the hotfix exception | `The hotfix exception` |
+| 0.8.0 | the deploy outcome is verified | `verified outcome` |
 | 0.9.0 | an inert-ship claim quotes the production artifact | `ships inert` |
 | 0.9.0 | each consequence names the lever that disables it alone | `disables it **alone**` |
+| 0.9.0 | the red baseline moves by procedure | `The baseline moves by procedure, not by ambition` |
+| 0.9.0 | the close asks what the deploy turned on | `what did this deploy turn on` |
+| 0.9.0 | a gotcha seen in three slices becomes a check | `A gotcha recorded in three consecutive slices` |
+| 0.9.0 | a review finding is verified against the source | `Every finding is verified` |
+| 0.9.0 | the retro is offered, not required | `is **offered**, not required` |
+| 0.9.0 | acceptance runs in the owner's shell | `the **owner's** shell` |
+| 0.11.0 | an exit criterion names what observes it | `what observes them and when` |
+| 0.11.0 | the whole-arc review waits for every reviewer | `reviewer has returned` |
+| 0.11.0 | no claimed fix without a test pinning it | `may not claim a fix that has no test pinning it` |
+| 0.11.0 | the review is read-only in the shared tree | `read-only in the shared tree` |
+| 0.11.0 | a remediation command is scoped to what the control flags | `scopes that command to the population` |
+| 0.14.0 | a pass not observed is not a pass | `A pass not observed is not a pass` |
 | 0.15.0 | a RED is observed and recorded as it happens | `RED is observed, not assumed` |
 | 0.15.0 | the slice verification step | `exercise the changed behavior through the path` |
 | 0.15.0 | the friction log's one entry shape | `<friction> — open` |
@@ -278,13 +315,13 @@ their release's note, which is how they were missed. A note dated before 0.32.0 
 | 0.20.0 | the `RED:` zero-form | `behavior batches writing the zero-form` |
 | 0.23.0 | the product contract | `is the current-truth statement of owner-ratified` |
 | 0.23.0 | the *Records* section | `The per-project record the close-outs run on` |
-| 0.23.0 | closed items retire out of the index | `Closed items retire out of the index` |
+| 0.23.0 | closed items retire at phase close | `Closed items retire at phase close` |
 | 0.26.0 | the index line budget | `budget of 25` |
 | 0.27.0 | a friction line closes only with an outcome | `implemented in <commit>` |
 | 0.27.0 | a retro's absorption does not close a gotcha | `absorption records that the finding was transmitted` |
 | 0.27.0 | a check records its negative verdict | `check records its verdict whether or not` |
 | 0.27.0 | a mutation is undone by inverting the edit | `inverting the edit that made it` |
-| 0.27.0 | a backlog id is the next integer up | `integer above the file's current maximum` |
+| 0.27.0 | a backlog entry starts with its number, the next integer up | `starts with its number, a full stop and a space, and the number` |
 | 0.29.0 | a control row records its catch and reach | `flagged state arises in ordinary operation` |
 | 0.29.0 | the baseline names its commit | `commit it was measured at` |
 | 0.31.0 | `verify:` names what it did not exercise | `not exercised: <what could not be reached` |
@@ -309,7 +346,7 @@ their release's note, which is how they were missed. A note dated before 0.32.0 
 | 0.41.0 | the old-value search runs again after the writes | `runs again as the close's last bookkeeping act` |
 | 0.41.0 | the retro offer quotes the friction log | `oldest open entry's date` |
 | 0.41.0 | `verify:` names its route | `names its route: the skill dispatched` |
-| 0.41.0 | backlog numbers are unique at every slice close | `Every slice close asserts the identifiers are unique` |
+| 0.41.0 | backlog numbers are checked unique at every slice close | `which counts the open entries and names any number used twice` |
 | 0.41.0 | a docs-only slice states its verification skipped | `states the skip` |
 | 0.42.0 | a close replaces current text instead of stacking it | `A close replaces; it does not stack` |
 | 0.42.0 | a *Records* row holds the current record | `A row holds the current record, not its history` |
@@ -317,6 +354,12 @@ their release's note, which is how they were missed. A note dated before 0.32.0 
 | 0.42.0 | the backlog maximum spans the index and its history file | `and its history file together` |
 | 0.42.0 | the observer reports bytes | `reports the bytes every session pays for` |
 | 0.42.0 | one spec-loading row covers every appendix | `the one appendix row in` |
+| 0.43.0 | the backlog is a file of its own | `The deferred backlog is` |
+| 0.43.0 | one number, one home | `One number, one home.` |
+| 0.43.0 | a declined control keeps its dated line | `A declined control keeps its line, with the date.` |
+| 0.43.0 | the coverage floor only ever raises | `The floor only ever raises.` |
+| 0.43.0 | the approved-libraries list is claim-only | `This is the one home for the list.` |
+| 0.43.0 | the model pin statement is claim-only | `A pin statement here is claim-only between edits` |
 
 ### 5. Apply
 
@@ -618,7 +661,8 @@ their release's note, which is how they were missed. A note dated before 0.32.0 
   carries it.
 - **0.37.0 adds two rules to `spec/SDLC.md`'s template**, so this update puts each to the
   owner as a fold. The quality pass may trim the gate between moves but runs it in full
-  once after the last, and the `quality:` line says which form ran (slice loop step 6).
+  once after the last, and the `quality:` line says which form ran (the 0.37.0
+  template's slice loop step 6, the quality step, since retired).
   Skip that fold when the update also crosses 0.38.0, which retires the pass; its marker
   row went with it. The phase close stamps any baseline that carries no `@ <short-sha>`,
   green or red (*Phase end*, the *Records* reconcile), which also covers a green baseline
@@ -832,6 +876,64 @@ their release's note, which is how they were missed. A note dated before 0.32.0 
     compound, tell the owner the kit has ruled the behavior by design; closing the
     entry as `ruled unpreventable` is the owner's flip, in the log's own grammar,
     not a write this command makes.
+- **0.43.0 gives the backlog its own file, sorts the template comments, and starts the
+  marker table at the first release.** Nothing here differs by CLI.
+  - **Arrives by copy:** the commands, and `.github/hooks/sdlc-close-out.sh`, whose
+    `docs-check` mode sums the lines added to the index and `spec/BACKLOG.md` and prints
+    a third line, `backlog:`. It reads the last commit, so it says `n/a` until the move
+    below is committed.
+  - **The backlog moves to `spec/BACKLOG.md` — one decision, in a docs commit of its
+    own.** Copy `templates/BACKLOG.template.md` to `spec/BACKLOG.md` (placeholder-free,
+    as-is), then move every entry of the index's *Deferred backlog* section under its
+    `## Entries` heading, **verbatim**, and delete the section from the index — heading,
+    comment and all; the index's opening sentence takes the template's. Check the move
+    as the 0.42.0 moves are checked: each entry, read back from the new file, is one
+    byte-for-byte span of `git show HEAD:spec/PROJECT_INDEX.md` and is gone from the
+    working index. **Then the prefix, which is a rewrite the move does not cover and is
+    shown to the owner as its own hunk:** an entry starts with its number, a full stop
+    and a space. An entry written `- 9. ` loses the bullet and nothing else; an entry
+    with no number is given the next integer above the highest in the backlog and the
+    history file together, and each number minted is listed. Entries already in
+    `spec/PROJECT_INDEX_HISTORY.md` are never rewritten; the observer reads their
+    numbers with or without the bullet. Commit, run `docs-check`, and show the owner
+    the `backlog:` line: `OK` with the count just moved is the pass, and `UNNUMBERED`
+    or `DUPLICATE` is fixed before this update ends.
+  - **A project that already keeps its backlog in a file of its own** keeps the file: at
+    another path it is moved to `spec/BACKLOG.md` with `git mv`, on the owner's yes. The
+    redirect it wrote for itself goes — the paragraph in `spec/SDLC.md` saying the
+    commands' "backlog" means that file, the stub section in the index, and any line
+    stating the count or the highest number, which is a second home for both. Its
+    entry prefix is checked the same way. Files the project split out that the kit does
+    not define (gotchas, retro summaries) are the project's and are not touched.
+  - **`CLAUDE.md` is project-owned: hand the owner two changes** from
+    `templates/CLAUDE.template.md` — the `spec/BACKLOG.md` row of the spec-loading
+    table, and the sentence under the table that a new spec file gets one row.
+  - **Rules to fold from `templates/SDLC.template.md`** — step 4's table carries six
+    new rows (the backlog's file, one number one home, a declined control keeps its
+    line, the floor only ever raises, the two claim-only records) and **three rows whose
+    marker moved because the rule was reworded** (0.23.0, 0.27.0, 0.41.0): a spec
+    holding the old wording reads as absent, and the fold is the new wording. Slice
+    step 12's and phase-end step 6's backlog sentences have no row; fold them with the
+    first.
+  - **Standing rules that were template comments are now body text — show each as a
+    hunk.** A project whose setup deleted the comments has never held them: in
+    `spec/PROJECT_INDEX.md`, the *Agent CLI* line's clause, the paragraph under it, and
+    the sentences heading START HERE, Phase History, the friction log (with its two
+    shapes), Environment gotchas and Notes; in `spec/PRODUCT_CONTRACT.md`, the entry
+    grammar and the trust-boundaries paragraph; in `spec/TESTING.md`, the paragraph
+    heading the harness; in `CLAUDE.md`, the sentence heading the runtime conventions.
+    The *Records* paragraphs are the marker rows above. Copy each from its template.
+  - **A project that kept the template's comments is offered their removal, as one
+    decision.** Count them first (`grep -c '<!--'` per instantiated file) and say what
+    they cost in bytes. Remove a comment only where its text is the text the installed
+    version's template has at that place; one the project edited is shown, not
+    removed. Do this after the body text above is in, so no rule is deleted before it
+    has its new home. The cost of saying yes, stated: a later template change inside a
+    setup comment no longer folds by exact match — it is skipped (step 4) and its
+    release's note carries anything a resolved note must gain. The cost of saying no:
+    the comments stay in files every slice loads, and they are no longer the kit's
+    statement of any rule.
+  - **Nothing to prove or record for the observer:** the third line is log-only.
 - **Project-owned hook scripts: walk the owner through every template change, and
   offer to apply it — with review.** Five scripts are instantiated from templates and
   then owned by the project: `.github/hooks/sdlc-gate.sh` (from
@@ -1118,7 +1220,11 @@ their release's note, which is how they were missed. A note dated before 0.32.0 
   0.42.0 note's one-time moves of superseded text into
   `spec/PROJECT_INDEX_HISTORY.md` — the moved text verbatim, with the carries and
   the backlog entries that note names and nothing else, and only on the
-  owner's yes to that note's one decision; and the
+  owner's yes to that note's one decision; the 0.43.0 note's
+  backlog move into `spec/BACKLOG.md` (a verbatim template copy plus the entries moved
+  verbatim, the entry-prefix rewrite and the project's own redirect text removed, each
+  shown as its own hunk) and its removal of unedited template comments, each on the
+  owner's yes to its decision; and the
   empty `spec/PRODUCT_CONTRACT.md` the 0.23.0 note (`reference/UPDATE_NOTES.md`) creates
   — a verbatim template copy, only when absent, never content.
   **A further exception is the friction closure step 4 proposed:** once the verify above

@@ -157,7 +157,8 @@ edits through untouched, and the stop guard does not bind it (see *Session scopi
    record check — `lenses:` since 0.27.0, because a lens verdict
    of `clean` had no durable home before it and so could not be told apart from a
    lens that never ran.
-8. **Record** — PROJECT_INDEX updated (slice done in one line, backlog appended, kit
+8. **Record** — PROJECT_INDEX updated (slice done in one line, deferred findings
+   appended to `spec/BACKLOG.md`, kit
    friction logged now or never); docs committed separately; branch pushed, no PR.
 9. **Hand back** — outcomes named, discards included, ending "safe to `/clear`".
 

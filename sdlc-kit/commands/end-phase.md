@@ -285,23 +285,30 @@ read before it is reconciled is a decision taken twice.
   reconciled, no divergence`). **No new gate run** — step 2's run is the measurement,
   the merge having come from a clean tree; re-running here measures a different tree
   than the one these records describe. Five subjects, in order:
-  1. **The backlog, reconciled before it is counted.** Walk this arc's slice commits
+  1. **The backlog, reconciled before it is counted.** Read `spec/BACKLOG.md` — this
+     step and the backlog bullet below are the close's one whole read of it. Walk this
+     arc's slice commits
      and the phase spec, and mark `— done (<fix commit>)` on every backlog entry they
      closed. **Only then** report the open count — and say how many entries this pass
      itself just closed. The backlog bullet below asks convert/defer/drop of that
      reconciled number: a count still carrying entries this arc delivered describes
      the future mixed together with the past, and one was measured at 101 with a
      shipped entry sitting inside it. **Assert the identifiers are unique in the same
-     pass** — one `sort | uniq -d` over the entry numbers, reported as part of this
-     subject. A collision is silent everywhere else: every downstream step addresses
+     pass** — run the close-out checker's `docs-check` mode now and quote its
+     `backlog:` line as part of this subject: it counts the open entries the file holds
+     at `HEAD` and names any number used twice, there or across the history file, and
+     any entry written without a number. The count this subject reports is that line's,
+     less the entries just marked. A collision is silent everywhere else: every downstream step addresses
      entries by number, the retirement bullet below promises that moving entries
      verbatim keeps an old reference resolving, and a duplicated number resolves to two
      things and preserves the ambiguity into a file no session reads at start. One arc
      closed with 106 entries under 104 identifiers, minted the same day by two slice
      reviews, and the document scoping the next phase already named one of the
      duplicates. Fix a collision here by renumbering the **later-provenance** entry to
-     the next integer above the maximum — taken over the index and, where it exists,
-     `spec/PROJECT_INDEX_HISTORY.md`, as `/end-slice`'s append rule takes it — and leaving a pointer at the old number.
+     the next integer above the maximum — taken over `spec/BACKLOG.md` and, where it exists,
+     `spec/PROJECT_INDEX_HISTORY.md`, as `/end-slice`'s append rule takes it — with the
+     old number kept in the entry's own text as `(was N)`, the shape `spec/BACKLOG.md`'s
+     header gives, never as a line of its own.
   2. **Every row of `spec/SDLC.md` *Records*, not only the two rows that have bullets
      of their own.** Check each against this close's gate run and report it
      recorded-vs-measured — the gate baseline and the coverage floor, which keep their
@@ -473,8 +480,7 @@ read before it is reconciled is a decision taken twice.
   recorded gate runs before anyone noticed the leg was inert. Never let an unchanged
   count be reported as "held" — see the rendering rule in `spec/SDLC.md`.
 - `spec/PROJECT_INDEX.md`: add the Phase History row, **replace** the Phase section's
-  text with the next state (next phase or STABILIZATION), fold deferred review findings
-  into the backlog, and **replace** START HERE with the block a fresh session acts on
+  text with the next state (next phase or STABILIZATION), and **replace** START HERE with the block a fresh session acts on
   now. Replace means the old text leaves the section — it is not kept above or below the
   new text under a "Previous" or "Superseded" label; the *Move what this close replaced*
   bullet below is where it goes. **The Phase History row holds the phase, its title, the
@@ -482,6 +488,9 @@ read before it is reconciled is a decision taken twice.
   deploy turned on, and at most one further clause** —
   what the arc decided and measured is the phase spec's. One adoption's "one cheap row per phase" reached 5.3 KB in a
   single row.
+- `spec/BACKLOG.md`: append this close's deferred review findings, by `/end-slice`'s
+  append rule (one line starting with its number; the number above the highest in the
+  backlog and the history file together).
 - **Archive the closed phase's detail.** If the project accumulated per-slice write-ups
   in PROJECT_INDEX during the arc, move them into that phase's own spec file where one
   exists — the historical home. A STABILIZATION cleanup arc has no phase spec; say so
@@ -494,11 +503,11 @@ read before it is reconciled is a decision taken twice.
   2,400 lines with the answer buried under five phases of merged detail. Nothing is
   deleted — the detail is simply not this file's job past the phase close.
 - **Retire closed items to `spec/PROJECT_INDEX_HISTORY.md`.** The archive bullet above
-  moves this phase's detail; this one is the exit path for the two growing record
-  sections (`spec/SDLC.md`, *Bookkeeping rules*, states the rule). Move out of the
-  index: deferred-backlog entries whose line carries a closing marker — `— done
+  moves this phase's detail; this one is the exit path for the two growing records
+  (`spec/SDLC.md`, *Bookkeeping rules*, states the rule). Move out of
+  `spec/BACKLOG.md`: entries whose line carries a closing marker — `— done
   (<fix commit>)` or `— dropped (owner, <date>)`, written by the backlog bullet
-  above or by the slice that closed them — and Kit-friction lines flipped
+  above or by the slice that closed them — and out of the index: Kit-friction lines flipped
   `absorbed` with a **closed** disposition — `implemented in <commit>` (or `in kit
   vX.Y.Z`, as `/sdlc-update` writes it) or `ruled unpreventable` — more than one phase
   ago. **An entry marked `RULING OPEN` does not
@@ -514,9 +523,10 @@ read before it is reconciled is a decision taken twice.
   <date>`) and move the entries **verbatim** — any numbering, provenance tags, and
   markers intact, so an old reference to an entry still resolves. Then the step's
   own check, in the same pass: re-read the section just written — every entry moved
-  must carry its closing marker, and one without is pulled back into the index,
-  because an open entry in the history file is work hidden from every session that
-  acts on the index; the check fails visibly by producing a pulled-back entry.
+  must carry its closing marker, and one without is pulled back into the file it
+  left, because an open entry in the history file is work hidden from every session
+  that acts on the backlog or the index; the check fails visibly by producing a
+  pulled-back entry.
   Nothing is deleted, and no session reads the history file at start — its
   spec-loading trigger belongs in `CLAUDE.md`'s table (the `CLAUDE.template.md`
   row: never at session start, only tracing a retired item or a superseded status
@@ -605,8 +615,8 @@ read before it is reconciled is a decision taken twice.
   test asserting they agree is the better fix, and worth a backlog entry the first
   time this search finds one.
 - Commit the docs change (`docs: PROJECT_INDEX — Phase NN merged; next up <next>`).
-- **Run the close-out checker's `docs-check` mode on that commit and quote both its
-  lines** — the invocation recorded in `spec/SDLC.md` (*Records*), `docs-check` in place
+- **Run the close-out checker's `docs-check` mode on that commit and quote all three
+  of its lines** — the invocation recorded in `spec/SDLC.md` (*Records*), `docs-check` in place
   of `check`, in the agent's shell, as `/end-slice` runs it. The second line,
   `loaded size:`, is the reading this close is for: the bytes of the index, the
   instruction files and *Records* at this commit, each against its budget. A close that
@@ -616,8 +626,11 @@ read before it is reconciled is a decision taken twice.
   log-only and blocks nothing, and it is the one place growth made of individually
   reasonable additions becomes visible. The first line's budget of 25 is a slice's:
   a phase close adds the history row and folds the backlog, so `OVER` here is
-  expected and is answered in one clause. An install older than 0.42.0 prints one
-  line, and a project whose `spec/SDLC.md` has no checker note has no line to run —
+  expected and is answered in one clause. The third line, `backlog:`, is read again
+  here because this commit retired entries and appended others: its open count is the
+  number the next arc starts from, and `DUPLICATE` or `UNNUMBERED` is fixed before this
+  step ends, as `/end-slice` fixes it. An install older than 0.42.0 prints one
+  line, one older than 0.43.0 two, and a project whose `spec/SDLC.md` has no checker note has no line to run —
   say so either way; never guess an invocation.
 - Then end the arc's state: `python .github/hooks/sdlc-state.py set off --by end-phase`
   — the kit's hooks stand down until `/plan-phase` begins the next one.
@@ -636,7 +649,7 @@ read before it is reconciled is a decision taken twice.
 
 - Never merge with a red gate or failing CI — the rule holds whether or not branch
   protection enforces it on this repo.
-- Deferred findings go to the PROJECT_INDEX backlog, not silently dropped — a big pile is
+- Deferred findings go to the backlog (`spec/BACKLOG.md`), not silently dropped — a big pile is
   grounds to propose a cleanup slice at the next phase-scope decision.
 - If the team's process routes merge approval through a human PR reviewer instead of the
   owner-in-session, treat "reviewer approves on GitHub" as halt 5 and merge only after it.

@@ -26,7 +26,7 @@ one behavior at a time:
 ## Test File Layout & Build Order
 
 {{TEST_LAYOUT}}
-<!-- State the convention concretely, e.g.:
+<!-- SETUP: State the convention concretely, e.g.:
      "Unit tests mirror the application package: tests/unit/<package>/test_<module>.py"
      or "Colocated: src/foo/bar.ts → src/foo/bar.test.ts".
      Existing Project mode: document the layout the project ACTUALLY uses. -->
@@ -43,7 +43,7 @@ Run the suite with: `{{GATE_TEST_CMD}}`
 ## Strategy by Layer
 
 {{LAYER_STRATEGY}}
-<!-- One short subsection per architectural layer: what behavior the tests pin, and the
+<!-- SETUP: One short subsection per architectural layer: what behavior the tests pin, and the
      protocol (real objects vs. what must be faked and at which seam). Examples:
 
      ### Domain / data layer
@@ -74,7 +74,7 @@ ask whether the real class can be used instead.
 | What | Why |
 | :--- | :--- |
 {{MANDATORY_MOCK_ROWS}}
-<!-- Fill with this project's genuinely un-runnable dependencies, e.g.:
+<!-- SETUP: Fill with this project's genuinely un-runnable dependencies, e.g.:
      | GPU/display rendering calls | needs a display context |
      | OS dialogs / blocking prompts | block the process waiting for input |
      | External network APIs | non-deterministic; slow; costs money |
@@ -155,8 +155,13 @@ The checks (specified by the kit; implemented for this stack by `/sdlc-setup`):
 
 ### This project's harness
 
+A check that has never been seen to fail is not yet a check: each one below carries the
+deliberate violation that proved it, and is re-proven after any edit to the harness. A
+check that is deferred says so here and has a backlog entry — never describe
+enforcement that does not exist.
+
 {{ISOLATION_HARNESS}}
-<!-- Filled by /sdlc-setup: where the harness lives, what each check covers, and the
+<!-- SETUP: Filled by /sdlc-setup: where the harness lives, what each check covers, and the
      recorded proof — the deliberate violation that made each check fail loudly (date +
      observed error) — and, per check, the reach note `spec/SDLC.md` *Records* requires:
      whether a real test has yet been seen to trip it, or only the constructed violation. A check that has never been seen to fail is not yet a check;
@@ -168,7 +173,7 @@ The checks (specified by the kit; implemented for this stack by `/sdlc-setup`):
 ## Integration vs. Unit Boundary
 
 {{INTEGRATION_BOUNDARY}}
-<!-- Where does the project draw the line, and where do integration tests live?
+<!-- SETUP: Where does the project draw the line, and where do integration tests live?
      e.g. "tests/integration/ may touch the real database file and real filesystem but
      still never the network; anything slower/flakier belongs to the smoke test or the
      owner acceptance checklist." -->

@@ -87,7 +87,7 @@ If unsure → ask
   names them); a pause with a denial as its reason is a finding, not a route.
 - {{LANGUAGE_AND_VERSION}}
 {{PROJECT_SPECIFIC_RULES}}
-<!-- Examples of project-specific rules worth adding here:
+<!-- SETUP: Examples of project-specific rules worth adding here:
      - portability rules (no OS-specific paths)
      - serialization conventions (human-readable JSON, schema versions)
      - dependency-injection seams for external services (LLMs, APIs, clocks)
@@ -105,12 +105,13 @@ no rule can state. Secrets have no lens since kit 0.38.0: a secret-scanning rule
 project adopts is named below, and where none is, secrets are unreviewed. A convention
 changed here without its linter rule is a claim, not a control — change both together.
 
+Each bullet names the framework or mechanism; the level or wrapping policy (what ERROR
+means here, where errors are wrapped, whether a blind catch is ever acceptable and
+where); what may never appear (secrets or PII in logs, bare excepts); and which parts a
+linter rule enforces, by rule ID, versus review only.
+
 - **Logging:** {{LOGGING_CONVENTIONS}}
 - **Error handling:** {{ERROR_CONVENTIONS}}
-<!-- Each bullet names: the framework or mechanism; the level or wrapping policy (what
-     ERROR means here, where errors are wrapped, whether blind catches are ever
-     acceptable and where); what may never appear (secrets, PII in logs; bare excepts);
-     and which parts are mechanically enforced (linter rule IDs) versus review-only. -->
 
 ---
 
@@ -160,9 +161,11 @@ Load a spec file ONLY for its trigger. If you open a spec, say which one.
 | `spec/PHASE_NN_*.md` | working the current phase (pointer in PROJECT_INDEX) — the phase spec itself, not its appendix (next row) |
 | `spec/PHASE_NN_*_NOTES.md` | any phase's appendix: only when a slice needs the evidence behind a decision the phase spec records — never at session start, never in place of the phase spec. This one row covers every phase; do not add a row per appendix unless its trigger differs from this one |
 | `spec/PRODUCT_CONTRACT.md` | phase boundaries only — `/plan-phase` and `/end-phase` read it; slices get its entries via the phase spec's *Preserved Behaviors*. One exception: `/end-slice`'s review opens it when the slice deleted, skipped, or gutted a test (the pin check) |
+| `spec/BACKLOG.md` | the deferred backlog: `/plan-phase`, `/end-phase` and `/sdlc-retro` read it; a slice working an entry reads that one entry by its number, by search; `/end-slice` appends to it and searches it — never at session start, and never loaded by `/next-slice` |
 {{EXTRA_SPEC_ROWS}}
-<!-- As the project grows, add one row per new spec (ARCHITECTURE.md, DATA_MODEL.md,
-     UI_SPEC.md, …) with a precise trigger. Precise triggers are what keep context small. -->
+
+A new spec file gets one row here, with a precise trigger. Precise triggers are what
+keep context small.
 
 - If spec conflicts with request → ask for override
 - **This file is loaded into every session, so it holds only what every session

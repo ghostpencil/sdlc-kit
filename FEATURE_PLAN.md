@@ -173,14 +173,10 @@ reading on any adopter, twenty-two arcs) and the docs-only slice's verification 
 
 **Held work — owed, not scheduled:**
 
-- **The backlog in its own file — a design section owed** (§97.7 ruling 5).
-- **Template comments sorted into setup's instructions and standing rules — held, to
-  be designed with the item above** (§99.7): about a dozen comments are rules with
-  later readers, two adopters have already lost them, and the third loads 15.6 KB of
-  comments in *Records*. Withdrawn from 0.42.1 by the release pass; the owner had
-  ruled it into 0.42.1 (§99.5), so this hold is theirs to confirm.
-- **The marker table's rules older than 0.15.0 — its own short section** (§99.4
-  ruling 4).
+- **The backlog in its own file, template comments sorted, and marker rows for rules
+  older than 0.15.0 — designed as §100, ruled the same day (§100.8), built as §101 on
+  branch `0.43.0` (2026-11-28). Unreleased: the release `/kit-check`, the commit and
+  the tag are owed, then three adopter updates (§101.6).**
 
 - **JUDGE — queued, not scheduled** (§37.5): the LLM-assisted layer for contracts a
   script verifies structurally but not semantically. Precondition (VER.1) met; opens
@@ -9817,3 +9813,380 @@ first run. The published archive was downloaded and verified: both checksums, `V
 comment-removal text in `sdlc-setup.md`. No adopter update is owed for it (ruling 6);
 all three stay on 0.42.0 until their next update. Owed: the owner's confirmation of the
 C4 hold (§99.7), and the three held design items in the standing list.
+
+---
+
+## 100. The three held designs, measured and put together — the backlog's own file,
+## template comments sorted, marker rows for the oldest rules — 2026-11-28, ruled the same day
+
+The owner confirmed the §99.7 hold on 2026-11-28 and asked for the three held items
+designed together. Nothing here is built. Every number was read on 2026-11-28 from the
+kit at 3af5025 (0.42.1) and from each adopter's `main` (TFit dec8667, ai-news 3f15184,
+chainmail 1a6ff01), all three on 0.42.0.
+
+### 100.1 The backlog — measured
+
+| | TFit | chainmail | ai-news |
+|---|---|---|---|
+| backlog, bytes | 173,545 (`spec/BACKLOG.md`) | 5,107 (index section) | 1,014 (index section) |
+| open entries | 250, highest id 522 | 9 | 3 |
+| entry prefix | `439. ` | `- 9. ` | `- ` and no number |
+| `spec/PROJECT_INDEX.md`, bytes | 42,189 | 25,327 | 7,093 |
+
+- **One adopter has the problem and has already solved it by hand.** TFit moved the
+  backlog out on 2026-11-28; its index would be about 215 KB with the backlog inside and
+  is 42 KB without, under the 64,000 budget. The other two would not notice the move.
+- **TFit carries it as a standing local amendment**: a paragraph in its `spec/SDLC.md`
+  *Bookkeeping rules* redirecting every kit sentence that says "the backlog", a stub
+  section in its index, and a `CLAUDE.md` row. Its installed commands still name the
+  index. Every kit update there folds backlog hunks by hand against that paragraph; the
+  0.42.0 update already did (the stub cites "kit 0.42.0" for the two-file maximum).
+- **Its stub holds the count and the highest id** ("250 open entries, highest id #522"),
+  the second home §97.1 I ruled out.
+- **Three adopters, three entry grammars, and one with no identifiers at all.** The kit
+  says each entry "carries an identifier" and asserts uniqueness with "one `sort | uniq
+  -d` over the entry numbers", but prescribes no shape, so there is no one command.
+  ai-news's three entries have no number; the assertion there has nothing to read.
+- **TFit's two populations are clean**: no id appears in both files, none twice in the
+  history file (271 entry lines, highest 517). Its entries are one line each as the
+  template says, median 324 characters, longest 4,689.
+- **Kit cost, re-counted at 0.42.1:** 103 lines in 15 kit files mention the backlog; 10
+  lines in 7 files name its home in the pattern searched (`end-phase`, `end-slice`,
+  `plan-phase`, `sdlc-retro` one each; `sdlc-update`, the index template and
+  `SDLC.template.md` two each). §97.1 I's 51 counted every citation of the section's
+  name, a wider population; the build enumerates all 103 and sorts each as *names the
+  home*, *names the population* or *neither*.
+
+### 100.2 The backlog — design
+
+`spec/BACKLOG.md`, instantiated by setup for every project from a new placeholder-free
+template, the way `PRODUCT_CONTRACT.md` is. One layout, not an optional split: a kit
+with two layouts states every denominator below twice.
+
+- **The file holds** a header of standing rules (what an entry carries, the id rule,
+  the closing markers, "a menu, not a mandate") and the entries. The index keeps no
+  backlog section; its opening sentence names the file. `CLAUDE.template.md` gains one
+  row: `/plan-phase`, `/end-phase` and `/sdlc-retro` read it; a slice reads one entry by
+  number, by search; `/end-slice` appends to it and searches it, never loads it.
+- **The pointer carries no number.** The count and the maximum are derived from the
+  file by the step that needs them.
+- **Each denominator, before and after:**
+
+| step | population today | population after |
+|---|---|---|
+| new id (`end-slice` 9, `end-phase` collision fix, both templates) | index + history file | `BACKLOG.md` + history file, both by search |
+| uniqueness (`end-slice` 9, `end-phase` reconcile 1) | the index's entry numbers | `BACKLOG.md` and the history file together |
+| open count, severity breakdown, oldest untouched (`end-phase`) | index section | `BACKLOG.md`, read whole, once per arc |
+| retirement, and its pulled-back entry | index → history → index | `BACKLOG.md` → history → `BACKLOG.md` |
+| nothing owed is lost (both closes, `sdlc-update` 0.42.0 note) | a new index entry | a new `BACKLOG.md` entry |
+| scope pressure (`plan-phase` 1) | index, Notes + backlog | index Notes + `BACKLOG.md` whole |
+| a slice working an entry (`next-slice` 1–2) | index whole | index whole, plus the one entry by search |
+| retro sufficiency check and provenance sweep | index + history by search | `BACKLOG.md` + history by search |
+| `docs-check` line 1, budget 25 | lines added to the index | lines added to the index and `BACKLOG.md`, summed |
+| `docs-check` line 2, index delta | includes backlog appends | does not — so the backlog's size and delta are reported beside it |
+
+- **The last two rows are the ones a careless build breaks.** §67 set 25 counting
+  backlog entries, and §97.1 F named the index's bytes-added reading as the check on
+  entry length. Move the entries and both lose their subject without failing.
+- **Three marker rows quote sentences this rewrites** (`integer above the file's
+  current maximum`, `and its history file together`, `Closed items retire out of the
+  index`). `tools/rederive-check.py` asserts each marker occurs once, so a reworded
+  sentence fails there; that is the intended catch.
+- **Migration, in the release's update note:** move the section's entries verbatim to
+  the new file under the 0.42.1 move check, replace the section with nothing, add the
+  `CLAUDE.md` row. TFit instead deletes its amendment paragraph, its stub section and
+  its count line; its file is already in place. `ENV_GOTCHAS.md` and `RETROS.md` stay
+  TFit's own arrangement (§97.8 ruling 6).
+
+**An entry grammar, proposed with it.** The new file's header prescribes one prefix —
+the number, a full stop, a space, at line start — and the observer's `docs-check` gains
+a third line read from the file at the ref: open entries, highest id over both files,
+duplicate ids (`none` is the pass). That replaces a prose assertion two adopters cannot
+run the same way with one that runs at every close. Cost: chainmail's prefix changes
+from `- 9. ` to `9. ` and ai-news's three entries are numbered, both a rewrite the
+verbatim move does not cover, so each is shown to the owner as its own hunk; proof cases
+and mutations in `tools/close-out-check.py`.
+
+### 100.3 Template comments — measured
+
+31 comments in six templates, 29,995 bytes. The index template is 10,100 bytes with
+them and 669 without; *Records* is 20,012 and 4,487 (§99.1). Sorted by reading each one
+(the build re-reads clause by clause; this is the count, not the verdict):
+
+| class | count | which |
+|---|---|---|
+| setup's instruction only | 9 | `CLAUDE` L90; index L53; `SDLC` L175, L212, L395; `TESTING` L29, L46, L77, L171 |
+| a standing rule with no other home | 8 | `CLAUDE` L164; contract L30, L49; index L7, L74, L156; `SDLC` L228, L383 |
+| setup's instruction with a standing clause inside | 8 | `CLAUDE` L110; index L103; `SDLC` L198, L240, L319, L348, L406; `TESTING` L159 |
+| restates a rule whose home is `SDLC.md` body | 5 | index L13, L37, L80, L116, L143 |
+| left as a comment | 1 | `README` L5 — not a loaded file, and invisible when rendered is the point |
+
+**What the adopters hold.** 24 rule phrases taken from the 21 standing or mixed
+comments, searched by exact phrase (a rule kept in other words reads as absent, so
+these are upper bounds on loss):
+
+- chainmail holds 24 of 24, as comments, at a cost of 15,588 bytes in *Records* and
+  9,100 in the index.
+- TFit holds 10 and ai-news 8. Missing at both by phrase: the *Agent CLI* line's
+  re-run-setup rule, the START HERE shape, what a backlog entry carries, the Notes
+  length, a declined control keeps its dated line, the contract's "an entry nobody
+  ruled on", one row per new spec, re-prove after a harness edit.
+- 15 of the 24 phrases occur nowhere outside a comment in the kit. Nine have a body or
+  command home already, which is the fourth class.
+- **The `Hook re-derive declined:` rule is in the installed `sdlc-update.md`**, so no
+  adopter lost it; §99.7 called its comment the only home, which holds for the template
+  set alone.
+
+### 100.4 Template comments — design
+
+A comment is one of two things, and the template says which:
+
+1. **`<!-- SETUP: … -->` — an instruction to `/sdlc-setup`.** Setup deletes it when it
+   resolves the placeholder it sits under. The exit check gains
+   `grep -rc '<!-- SETUP:'` over the instantiated files beside the `{{` search; zero is
+   the pass. `/kit-check`'s census asserts every `<!--` in `templates/*.md` is either
+   tagged or on a one-entry allow-list (the README's).
+2. **Everything a later reader needs is body text.** The eight unhomed rules move into
+   the body where they are loaded on purpose and counted; each standing clause is cut
+   out of its mixed comment and joins them; the five restatements become one line
+   pointing at the rule's home. Three notes share one clause ("declined, with the date,
+   and the line stays"), stated once in the *Records* preamble.
+
+- **The backlog comment (index L80) does not move into the index.** It becomes the
+  header of `spec/BACKLOG.md`, which is why this is built with §100.2.
+- **Size.** Not measured, because the body text is not written. The removable classes
+  are the 9 setup-only comments, the setup part of the 8 mixed ones and all but a line
+  of the 5 restatements. The build states the before and after of each loaded file and
+  of each adopter, and a rule that grows a loaded file past what it removes is reported.
+- **Fold cost, stated.** chainmail folded 32 of 35 template hunks by exact match because
+  it kept the comments (§99.1 C4). After this, a hunk lying wholly inside a `SETUP:`
+  comment matches nothing in any project. `/sdlc-update` says so and skips it; when such
+  a hunk changes what a resolved note must state, the version note carries it, as it
+  has for the two adopters that never held the comments.
+- **Reaching the adopters.** New body text arrives as ordinary template hunks, and each
+  moved rule gets a marker row so the table finds it at any later update. The update
+  note offers chainmail the removal of its tagged comments as one decision.
+
+### 100.5 Marker rows for rules older than 0.15.0 — measured, and the method
+
+The table starts at 0.15.0 (two 0.9.0 rows since 0.42.1). TFit adopted at 0.1.0 and
+ai-news on 2026-08-03, both before it; chainmail adopted at 0.33.0 from the whole
+template.
+
+- `SDLC.template.md` at v0.14.1 was 23 KB and holds 35 distinct bold phrases; 30
+  survive verbatim in today's template. Absent by exact phrase: **TFit 13, ai-news 6,
+  chainmail 0**. chainmail is the method's control and reads as it should.
+- The 13 and 6 are candidates. Several are spans between two bold runs, not rules, and
+  TFit rewords freely. Named ones that are rules: the hotfix exception, parallelism is
+  read-only fan-out, the baseline moves by procedure, "what did this deploy turn on",
+  and the three-consecutive-slices gotcha rule.
+- Bold phrases are a proxy for rules; an unbolded rule is not in the 35.
+
+Method for the build: read the v0.14.1 template whole, list each rule that survives
+today, date it with `git log -S`, choose a marker that occurs once, and add the row.
+At most a few dozen rows, in a command read only during an update. The README's
+sentence on where the table starts then goes.
+
+### 100.6 Clocks, pre-registered
+
+- **The backlog file.** A layout, not a control: no catch is expected. It fails on any
+  denominator defect in two arcs from release — a duplicate or re-minted id, an owed
+  item written to the index, a phase-close count that disagrees with the file.
+- **The entry line in `docs-check`** (if ruled): §16, two arcs. Catch: a `duplicates`
+  reading other than `none`, or an entry the count shows was added without a number.
+- **The `SETUP:` exit check.** Catch: a non-zero count at a setup or an update. Read as
+  a fix to the placeholder contract; no clock.
+- **The marker rows.** Catch: an update whose walk reports a pre-0.15.0 rule missing
+  that the project then folds. One update per adopter is the whole reading.
+
+### 100.7 Decisions put to the owner
+
+1. **The layout:** `spec/BACKLOG.md` for every project. *Recommended.* The alternatives
+   are an optional split (two layouts, every denominator twice) or leaving it as TFit's
+   amendment (hand-folds at every update, on the one adopter that updates most).
+2. **The entry grammar and the observer's third line.** *Recommended*, and the larger
+   half of the build: it is the only part that adds a check.
+3. **Uniqueness and the maximum read over `BACKLOG.md` and the history file together.**
+   *Recommended*; measured clean at TFit.
+4. **The line budget sums the two files and stays 25; the backlog's bytes are reported
+   with no threshold.** *Recommended.* No arc has data for a threshold.
+5. **The friction log stays in the index.** *Recommended.* It is the largest index
+   section at chainmail (9,278 of 25,327 bytes) and the same argument applies to it,
+   but no adopter is over budget because of it and one population moves per release.
+6. **Comments: the `SETUP:` tag, the exit check, the census, standing rules into body
+   text.** *Recommended.*
+7. **Marker rows for every surviving pre-0.15.0 rule**, not only the ones measured
+   missing. *Recommended*: the table's denominator becomes "rules".
+8. **One release, 0.43.0, built in this order:** comments, then the backlog file (it
+   edits the text the first step leaves), then the marker rows (they quote the final
+   text). *Recommended* — §97.7 ruling 5 said the backlog takes its own release, and
+   this reverses that for one reason: both rewrite the index template, and three
+   adopters pay one update instead of two.
+
+### 100.8 Ruled 2026-11-28
+
+All eight as recommended. The layout is `spec/BACKLOG.md` for every project (1); the
+entry grammar and the observer's third line are built (2); uniqueness and the maximum
+read over both files (3); the line budget sums the two files at 25 and the backlog's
+bytes are reported with no threshold (4); the friction log stays in the index (5);
+comments are tagged `SETUP:`, checked at setup's exit and by the census, and standing
+rules become body text (6); every surviving pre-0.15.0 rule gets a marker row (7); one
+release, 0.43.0, in the order comments, backlog, marker rows (8).
+
+---
+
+## 101. The §100 batch built for 0.43.0 — 2026-11-28, on branch `0.43.0`, unreleased
+
+Built the day it was ruled. 24 files changed, one new (`BACKLOG.template.md`). Nothing
+forks by CLI. Not committed, and the release `/kit-check` has not run.
+
+### 101.1 What landed
+
+| §100 item | where |
+|---|---|
+| the backlog's file | new `BACKLOG.template.md`; `PROJECT_INDEX.template.md` loses the section; `CLAUDE.template.md` gains the row; `SDLC.template.md` slice step 5, step 12, phase-end step 6, four *Bookkeeping rules* bullets |
+| each denominator of §100.2 | `end-slice.md` step 9; `end-phase.md` reconcile subject 1, the index bullet, a new backlog bullet, retirement, the `docs-check` bullet; `plan-phase.md` step 1; `next-slice.md` step 1; `sdlc-retro.md` steps 1 and 6; `sdlc-setup.md` both modes |
+| the entry grammar and the third line | `close-out.template.sh`; `tools/close-out-check.py` |
+| comments sorted | all five loaded templates; `sdlc-setup.md` close-out step 0; `KIT_INVARIANTS.md` invariant 4; `/kit-check`'s census; root `CLAUDE.md` invariant 1 |
+| marker rows | `sdlc-update.md` step 4: 24 rows older than 0.15.0, six for 0.43.0, three markers moved |
+| the update | `sdlc-update.md` step 4 (a hunk inside a `SETUP:` comment is skipped), step 5's 0.43.0 note, step 6's write exceptions; root README steps 4 and 6 |
+
+### 101.2 The observer
+
+```
+backlog: OK - 248 open of 250 entries, highest id 522; spec/BACKLOG.md 173545 bytes (+0 in HEAD), no id used twice
+```
+
+- That is the first adopter's `main`, read from a throwaway clone in 0.48 s. It found
+  two entries carrying a closing marker that the stub in its index counts as open
+  ("250 open entries"): the second home was already wrong by two.
+- The other statuses are `DUPLICATE` (a number twice in the file, or once there and
+  once retired), `UNNUMBERED` (an entry written as a bullet) and `n/a` (no
+  `spec/BACKLOG.md` at the ref, the layout before 0.43.0).
+- A history file from before 0.43.0 holds entries as `- 9. …`; its numbers are read
+  with or without the bullet, and it is never rewritten.
+- The first line sums the lines added to the index and the backlog. The `n/a` message
+  and both budget messages name both files.
+- `tools/close-out-check.py`: 8 new docs cases and 15 new mutations, all caught; four
+  older mutation anchors moved with the edit. Green at 28 unit + 24 docs cases, the
+  worktree pass, 43 mutations. Median docs invocation 289 ms against 1,000.
+- One departure from §100.2: the duplicate check does not look for a number twice
+  *inside* the history file. A renumbered entry leaves a pointer at its old number,
+  and a pointer line there would read as a collision.
+
+### 101.3 Comments — what the sort did to size
+
+Census after the build: 18 `SETUP:` comments in four templates, one untagged
+(`README.template.md`'s, allowed). Bytes, each file as setup leaves it — comments
+deleted — before and after:
+
+| file | before | after |
+|---|---|---|
+| `spec/SDLC.md` *Records* | 4,477 | 6,180 |
+| `spec/PROJECT_INDEX.md` | 659 | 3,015 |
+| `CLAUDE.md` | 7,333 | 8,030 |
+| `spec/PRODUCT_CONTRACT.md` | 2,256 | 3,368 |
+| `spec/TESTING.md` | 6,557 | 6,845 |
+
+- **Every loaded file grows for a project whose setup had deleted the comments**,
+  about 4.8 KB over the three loaded at every slice. That is the price of the rules
+  those projects were missing, and §100.4 said it would be reported.
+- A project that kept the comments shrinks: the *Records* template is 20,268 bytes
+  with comments and 6,180 without, the index 4,672 and 3,015.
+- Rules that moved to body text and had no other home: the *Agent CLI* line's
+  re-run-setup clause; the START HERE, Phase History, gotchas and Notes shapes; the
+  friction log's two shapes; a declined control keeps its dated line; whoever changes
+  an artifact updates its note; the floor only ever raises; the approved-libraries and
+  model-pin records are claim-only; the contract's entry grammar and "an entry nobody
+  ruled on"; one row per new spec; a harness check is re-proven after an edit; what a
+  runtime-conventions bullet names. *One number, one home* is a new *Bookkeeping
+  rules* bullet; it had been stated only for the floor.
+
+### 101.4 Marker rows
+
+81 rows, from 51; `tools/rederive-check.py` green, each marker once in the template.
+The proof failed first on the three reworded rules (0.23.0, 0.27.0, 0.41.0), as §100.2
+predicted, and their markers moved. The 24 older rows run from 0.2.0 to 0.14.0. Two
+candidates got no row: "tagged measured or estimated" wraps across a line in today's
+template, and "closed-phase detail archived" was replaced by 0.42.0's rules.
+
+### 101.5 Clocks for the new rules — as pre-registered in §100.6
+
+Unchanged from §100.6, starting at the first arc an adopter runs on 0.43.0.
+
+### 101.6 Owed
+
+- The release `/kit-check`. The mechanical checks run so far: the comment census, the
+  manifest (46 of 46 against the working tree, text mode, listed equals actual), the
+  README tree, `close-out-check`, `rederive-check` and `shipped-lint-check`. The other
+  seven suites were not run; no file they test changed.
+- The commit, the tag and the release.
+- Three adopter updates, each with the backlog move and the comment decision. The
+  first adopter's is the removal of its own amendment; chainmail's is the comment
+  removal and a prefix change on nine entries; ai-news's three entries get numbers.
+
+### 101.7 The release `/kit-check` — 2026-11-28
+
+Full pass. Mechanical: manifest 46 of 46 (text mode, LF; rebuilt after the fixes
+below), the `{{` census (`sdlc-setup.md` only), the comment census (one untagged line,
+`README.template.md`'s; three tagged comments read, all setup's, the floor's rules
+present as body text at *Coverage floor*), the README tree (every file under a named
+entry or a directory entry; the unmatched names are install destinations). Reading
+passes: 1, 3, 5, 11, 12, 15, 16 and the lens map pass; 2, 6, 7, 8, 13, 14 found.
+Sixteen findings, all fixed in the session, every one where 0.43.0's new file or its
+comment sort did not reach a statement that derives from it:
+
+- **14, the one that mattered.** The `DUPLICATE` fix — renumber and "leave a pointer
+  at the old number" — could never reach `OK`: no pointer shape was defined, and any
+  line starting with the old number is an entry, so the number stayed used twice (a
+  bullet pointer read `UNNUMBERED` instead). §101.2 saw this for the history file and
+  exempted it there; the backlog carried no exemption. Fixed by a shape in
+  `BACKLOG.template.md` — `251. (was 37) …`, no line left at the old number — and the
+  same words in the checker's message, `end-slice.md` (twice) and `end-phase.md`.
+  `tools/close-out-check.py` gains `backlog_renumbered_with_was_clears`; the old
+  fixture renumbered without a pointer, so the suite could not see it.
+- **2.** `end-slice.md`'s hand-back said "both" docs-budget lines against step 9's
+  three. `sdlc-update.md`'s decline placement ("where the template says it goes") and
+  its `Fold marker answered:` placement pointed at text only the deleted comment held;
+  *Records* now states both.
+- **6 / 7.** Setup's Existing mode named a `BACKLOG.md` collision "as step 1 puts" it,
+  but step 1 only surveys, and its survey did not look for one: the collision would
+  have surfaced at generation, after the feedback halt. Step 1 and step 2 now name it.
+  `sdlc-retro.md`'s instantiated-file list and its docs commit both lacked
+  `spec/BACKLOG.md`. `sdlc-setup.md`'s guard-note list said the comment "travels into
+  `spec/SDLC.md`"; it is now deleted at close-out. `sdlc-update.md`'s 0.37.0 bullet
+  named slice step 6 by its retired meaning.
+- **8.** The root README's *Touch nothing project-owned* omitted `spec/BACKLOG.md`, and
+  its SETUP-hunk skip lacked the command's exception for a project that kept its
+  comments.
+- **13.** Setup's `SETUP:` grep sees only a comment's first line; a deletion that
+  stopped short leaves a tail it reads as gone. A `-->` count joins it, in the command
+  and the ledger. `/sdlc-update`'s two move checks (0.42.0, 0.43.0) were in neither
+  denominator; the ledger and `/kit-check` now name them instances of the phase close's.
+  `/kit-check`'s list lacked the ledger's 0.42.1 friction-sum clause.
+- **Not invariant-scoped.** CHANGELOG had lost its `## 0.42.1` heading in the 0.43.0
+  build, so 0.42.1's notes read as 0.43.0's. The 0.43.0 backlog fold marker nested
+  backticks; it is now `The deferred backlog is`, once in the template.
+- **Left as recorded, not changed.** §100.6 says the `SETUP:` check's catch can occur
+  "at a setup or an update"; no update step runs that grep — the update's removal
+  offer counts `<!--` with no exit condition. The clock reads setups only until a
+  ruling says otherwise. Existing mode gives `{{NOTES}}` no explicit instruction
+  (predates 0.43.0).
+
+Suites, run one at a time, every one exit 0; the six from `impact` on ran after the
+fixes above, so `close-out` and `rederive` read the edited files:
+
+| suite | result |
+|---|---|
+| `tdd-guard-check` | 153 + 143 cases, 64 mutations caught, 240 s |
+| `gate-hook-check` | six suite × parser runs, 6 mutations caught |
+| `tdd-guard-claude-check` | 121 cases, 57 mutations caught |
+| `skill-ledger-check` | 18 cases, 0 failed |
+| `impact-check` | 43 cases, 54 mutations caught |
+| `close-out-check` | 28 unit + 25 docs cases, the worktree pass, 43 mutations caught |
+| `shipped-lint-check` | 4 files, 5 mutations caught |
+| `rederive-check` | 8 cases, 81 fold-marker rows, 7 mutations caught |
+| `sdlc-state-check` | 42 cases, 12 mutations caught |
+| `cosmetic-check` | 343 cases on typescript 5.9.3 and 6.0.3, JDK and .NET present, 20 mutations caught, nothing SKIPPED |
+
+Owed now: the commit, the tag and the release, then the three adopter updates (§101.6).

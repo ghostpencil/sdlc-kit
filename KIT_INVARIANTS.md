@@ -69,8 +69,22 @@ instantiates, no more. The installed `sdlc-setup.md` is the **only**
 installed file permitted to carry literal `{{` (it must name placeholders to teach their
 resolution); every other installed file stays `{{`-free.
 
+**The same check has a second subject from 0.43.0: template comments.** A comment in
+a markdown template is an instruction to setup, tagged `<!-- SETUP:`, and setup deletes
+it; its close-out asserts `grep -rc '<!-- SETUP:' CLAUDE.md spec/` reads 0 everywhere.
+A rule a later reader needs is never in a comment — it is body text. The kit-side half:
+every `<!--` in `sdlc-kit/templates/*.md` is tagged, with one allowed exception,
+`README.template.md`'s note to whoever edits the README.
+
 **Check:** `grep -rc '{{' sdlc-kit/commands sdlc-kit/skills
-sdlc-kit/reference/REVIEW_LENSES.md` → hits in `sdlc-setup.md` only.
+sdlc-kit/reference/REVIEW_LENSES.md` → hits in `sdlc-setup.md` only. And
+`grep -n '<!--' sdlc-kit/templates/*.md | grep -v '<!-- SETUP:'` → one line, in
+`README.template.md`.
+**Specimen (comments):** 0.42.1 built "setup deletes a template comment once its
+placeholder resolves" and withdrew it at the release pass: about a dozen untagged
+comments were standing rules with later readers, two of them claim-only statements
+with no other home, and two adopters whose setup had deleted the comments had already
+lost them (plan §99.7, §100).
 **Specimen:** the check as first shipped grepped all of `.claude/`, which contains the
 installed `sdlc-setup.md` — a false positive on every single adoption (plan §8.11).
 
@@ -222,7 +236,8 @@ visible failure; as of 0.27.0 it reads a friction line's **disposition** too, so
 entry absorbed with `RULING OPEN` must be seen NOT to retire however old it is), the
 backlog's **uniqueness assert** at the phase close and, from 0.41.0, at every slice
 close (negative case: a duplicated
-identifier surfaced by `sort | uniq -d` instead of folded into a silent count), the
+identifier named on the checker's `backlog:` line - from 0.43.0; a `sort | uniq -d`
+sentence before that - instead of folded into a silent count), the
 phase close's **second old-value search** (0.41.0: a value this close superseded must
 be seen to be listed at this close, file and line, where the first search - run before
 the write - cannot see it), the **test-double fidelity lens** (0.41.0: a double whose
@@ -233,7 +248,15 @@ seen to read `ABOVE`, instruction files must be seen summed, and process text ou
 *Records* must be seen not counted), the phase close's **move check** (0.42.0, restated
 0.42.1: a moved piece that, read back from the history file, is not one byte-for-byte
 span of the last commit's copy of the file it left, or still occurs in the working
-file, must be seen to stay in place and be named), the
+file, must be seen to stay in place and be named; `/sdlc-update`'s 0.42.0 history move
+and 0.43.0 backlog move are instances of it, held to the same negative case), the
+close-out checker's **backlog line**
+(0.43.0, `tools/close-out-check.py`: a number used twice in `spec/BACKLOG.md`, a number
+reused after its entry retired, and an entry written as a bullet must each be seen to
+be named; a closed entry must be seen not counted open; and backlog lines must be seen
+to join the line budget), setup's **`SETUP:` comment check** (0.43.0: a tagged comment
+left in an instantiated file must be seen as a non-zero count, and a comment's tail left
+behind by a deletion that stopped short must be seen in the `-->` count), the
 retro's **open-ruling sweep** (an absorbed entry with nothing built must be seen to be
 reported beside the unabsorbed ones) and its **age-rule upstream re-check** (an aged
 entry whose defect the current kit release already fixed must be seen to be

@@ -452,9 +452,12 @@ the half a real arc lost while every key was present and the record read as comp
   the checker fails closed on purpose, the opposite of the hook rule, because a
   command step's failure is seen and quoted rather than silently swallowed.
 
-### 9. Record in PROJECT_INDEX
+### 9. Record in PROJECT_INDEX and the backlog
 
-Update `spec/PROJECT_INDEX.md`:
+Update `spec/PROJECT_INDEX.md`, and append to `spec/BACKLOG.md` — **search the backlog,
+never load it**: this step needs the highest number and whether a given item already
+has an entry, and both are searches. (A project whose backlog is still a section of
+the index predates 0.43.0: say so, write there, and expect `backlog: n/a` below.)
 - Mark the slice done in the current phase's status/START HERE section. **Status only —
   one line, and it replaces the previous slice's line.** There is one current status
   line, not a stack with the older ones marked "previous": the line it replaces is
@@ -467,7 +470,8 @@ Update `spec/PROJECT_INDEX.md`:
   the better record. A real adoption wrote 83–163 lines of per-slice detail into the
   index five times and paid an archiving step once per arc to move it back out; the
   phase-close archival bullet stays as the safety net, not the plan. **The rule now
-  carries a number: 25 lines added to the index by this close-out's docs commit**,
+  carries a number: 25 lines added by this close-out's docs commit, to the index and
+  `spec/BACKLOG.md` together**,
   counting the status line plus whatever backlog, gotcha, and friction entries the
   slice genuinely produced. It is a budget, not a limit — see the observer below. The
   number stated here is a copy: the enforcing home is the `BUDGET` constant in
@@ -475,28 +479,32 @@ Update `spec/PROJECT_INDEX.md`:
   so the two can only diverge across kit releases and never per project — the
   observer's own output quotes the budget it actually used, which is the value to
   believe.
-- Append deferred review findings to the backlog with an identifier, rationale,
+- Append deferred review findings to `spec/BACKLOG.md`, each **one line that starts
+  with its number, a full stop and a space** (`37. `, no bullet before it — the file's
+  header states the shape), then the rationale,
   provenance (e.g. "(slice review, <date>)"), and the cause marker from step 4's
-  triage (**measured** / **suspected**). **The identifier is the next integer above
-  the file's current maximum, read from the file at the moment of the append** — not
+  triage (**measured** / **suspected**). **The number is the next integer above
+  the highest in the backlog and `spec/PROJECT_INDEX_HISTORY.md` together, read at the
+  moment of the append** — not
   carried from earlier in the session, and not guessed from the entry count, which
-  drifts the moment anything retires. **Where `spec/PROJECT_INDEX_HISTORY.md` exists,
-  the maximum is taken over both files** — search the history file for its highest
-  entry number, do not load it: when the highest-numbered entry is closed and retires,
-  the index's own maximum drops, and the next append would mint a number an older
+  drifts the moment anything retires. Search each file for its highest
+  entry number, do not load either: when the highest-numbered entry is closed and retires,
+  the backlog's own maximum drops, and the next append would mint a number an older
   reference already means. Every step downstream addresses entries by
   number and none of them can detect a collision: one arc minted two pairs of
   duplicates on a single day, two slice reviews writing into different regions of the
   same unordered list, and the document that scoped the next phase then named one of
   the numbers — resolving by content to one entry and by number to two, the other a
   legitimately open finding a scoping pass could have discarded on sight.
-  **Then assert the numbers are unique, at this close** — the same one `sort | uniq -d`
-  over the entry numbers that `/end-phase` step 7 runs, its output quoted in the
-  hand-back; empty is the pass. The read-the-maximum rule is prose, and prose minted
+  **The uniqueness check is the `backlog:` line `docs-check` prints below** — it
+  reads the committed file, so it runs after the docs commit, and `no id used twice`
+  is the pass. The read-the-maximum rule is prose, and prose minted
   two entries under one number on adjacent days: every reference to that number was
   ambiguous for thirteen slices, until the phase close renumbered one. A collision
   found here is fixed here, the same way — renumber the later-provenance entry to the
-  next integer above the maximum (the append rule's, over both files) and leave a pointer at the old number.
+  next integer above the maximum (the append rule's, over both files), the old number
+  kept in its own text as `(was N)` — the shape `spec/BACKLOG.md`'s header gives; a
+  line left at the old number is an entry, and the collision would stand.
 - If this slice added a tool, runtime, or service the gate now requires, record it
   (*Records* → *The gate* in `spec/SDLC.md`; Environment gotchas in PROJECT_INDEX) and
   add it to CI in the same commit — a gate dependency discovered by a contributor's red
@@ -553,8 +561,9 @@ Commit the docs change separately (`docs: PROJECT_INDEX — <slice> done; next u
 Then run the close-out checker's **`docs-check`** mode on that commit — in **the
 agent's shell tool**, the same scope as step 8 and the gate, using the invocation
 recorded in `spec/SDLC.md` (*Records*) with `docs-check` where step 8's line says
-`check` — and quote both its lines in the hand-back. The first counts the lines the
-commit added to `spec/PROJECT_INDEX.md` and reports them against the budget. The
+`check` — and quote all three of its lines in the hand-back. The first counts the lines the
+commit added to `spec/PROJECT_INDEX.md` and `spec/BACKLOG.md` together and reports them
+against the budget. The
 second, `loaded size:`, reports the bytes every session pays for at that commit: the
 index (with what this commit added or removed), the instruction files together
 (`CLAUDE.md`, `AGENTS.md`, `.github/copilot-instructions.md` — whichever exist, since
@@ -563,8 +572,16 @@ in the script. Lines alone were the wrong unit: one adoption's log read OK 336 t
 339 while its index went from 165 KB to 460 KB, because one "line" there ran to 6,881
 characters. `ABOVE` names what is past its budget and is answered the same way `OVER`
 is — in the hand-back, by saying what grew; the exit paths are `/end-phase`'s (the
-replaced status text and superseded records move to the history file). An install
-older than 0.42.0 prints the first line only. It is **log-only**: it
+replaced status text and superseded records move to the history file). The third,
+`backlog:`, reads `spec/BACKLOG.md` at that commit: how many entries are open, the
+highest number over the backlog and the history file, and any number used twice.
+**`DUPLICATE` is fixed here, before the push**: renumber the later-provenance entry to
+the next integer above the highest id it reports, keep the old number in its text as
+`(was N)` (never a line of its own), amend the docs commit and re-run. **`UNNUMBERED`** means an entry was written as a
+bullet, which the line cannot count: give it its number the same way. `n/a` is a
+project whose backlog is still in its index. An install
+older than 0.42.0 prints the first line only, and one older than 0.43.0 the first two.
+It is **log-only**: it
 never fails this step, never blocks, and exits 0 even on its own errors, because the
 payload it watches legitimately varies and a number cannot tell a genuine six-entry
 close from a write-up. `OVER` is a question for the hand-back — which shape was it? —
@@ -591,8 +608,9 @@ deferred / N discarded as unverified, naming those), mutation-check outcome (N g
 checked, each seen to fail), **RED evidence per behavior batch** (the command, the failing
 line, the exit code — with `not observed` stated, never omitted), **verification outcome**
 (the verdicts, or skipped with the reason), **the record check's quoted output** (step 8 —
-COMPLETE, or how an INCOMPLETE was remediated), **the docs budget lines** (step 9 — both quoted,
-and an `OVER` or `ABOVE` answered rather than merely reported), **`unguarded while paused: N`**
+COMPLETE, or how an INCOMPLETE was remediated), **the docs budget lines** (step 9 — all three quoted,
+an `OVER` or `ABOVE` answered rather than merely reported, and a `DUPLICATE` or
+`UNNUMBERED` fixed), **`unguarded while paused: N`**
 (step 1's count, with each pause's logged reason when it is not `0`), **the final architecture footprint**
 (below, where the project has one), any tool substituted for one this file names, and
 commit hashes. End with: **safe to `/clear`**.

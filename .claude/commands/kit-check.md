@@ -40,6 +40,13 @@ Run these as commands; each states its negative case in the ledger.
 - **4 — `{{` census:** `grep -rc '{{' sdlc-kit/commands sdlc-kit/skills
   sdlc-kit/reference/REVIEW_LENSES.md` → hits in `sdlc-setup.md` only,
   and setup's close-out check names exactly `CLAUDE.md spec/ .claude/settings.json`.
+  **The comment census, same invariant (0.43.0):**
+  `grep -n '<!--' sdlc-kit/templates/*.md | grep -v '<!-- SETUP:'` → exactly one line,
+  `README.template.md`'s. Any other hit is an untagged comment: either setup's
+  instruction missing its tag, or a rule hidden where setup will not delete it and
+  no reader is told to look. Then read three tagged comments at random and confirm
+  none holds a rule a later reader needs — the tag is a claim, and the 0.42.1 build
+  made that claim about every comment and was wrong about a dozen.
 - **6 — step references:** `grep -nE 'step [0-9]' sdlc-kit/commands/*.md`, then read
   each referenced step and confirm it is the one the sentence means.
 - **13 — the `tools/` proof suites are RUN, not read:** invariant 13's population names
@@ -127,7 +134,7 @@ For each, read the named files in full — do not sample — and cite evidence p
 - **13 — negative cases:** every check the kit specifies states how it is proven to
   fail. Take the enumeration from the ledger's own list rather than from here, and treat
   a check that appears in neither as the finding it is — the denominator is the part of
-  this invariant that goes stale silently. As of 0.42.1 that list is: the isolation
+  this invariant that goes stale silently. As of 0.43.0 that list is: the isolation
   harness spec, the edit-time hook verification, the hook-environment probe and its
   dispatch check (the pinned-vs-unpinned probe pair, CLI version recorded), the
   TDD-guard proof step and its logging-to-deny ramp, the skill-ledger proof step, the
@@ -146,7 +153,8 @@ For each, read the named files in full — do not sample — and cite evidence p
   closing-marker re-read (0.27.0: it reads the friction line's disposition, so an entry
   marked `RULING OPEN` must be seen NOT to retire), the backlog uniqueness assert at
   the phase close and at every slice close (0.41.0), the phase close's second old-value
-  search and the test-double fidelity lens (both 0.41.0), the close-out checker's loaded-size line and the phase close's move check (both 0.42.0; the move check restated 0.42.1), the retro's open-ruling sweep and its age-rule upstream re-check,
+  search and the test-double fidelity lens (both 0.41.0), the close-out checker's loaded-size line and the phase close's move check (both 0.42.0; the move check restated 0.42.1; `/sdlc-update`'s 0.42.0 and 0.43.0 moves are instances of it), the
+  checker's backlog line and setup's `SETUP:` comment check (both 0.43.0), the retro's open-ruling sweep and its age-rule upstream re-check,
   the update
   classifier, the release workflow's manifest verification, the impact adapter's
   four-state taxonomy (0.28.0; negative cases in `tools/impact-check.py`) and its
@@ -162,7 +170,7 @@ For each, read the named files in full — do not sample — and cite evidence p
   the guards' runner-report RED rule and its setup proof, the never-runs commands, the
   guard-exempt pattern, the edit-time hook's file scope, the Copilot commit detector,
   the scripted mutation runner, and
-  `/sdlc-update`'s friction enumeration (all 0.35.0), `/sdlc-update`'s hook-script
+  `/sdlc-update`'s friction enumeration (all 0.35.0; its grouped-counts sum, 0.42.1), `/sdlc-update`'s hook-script
   walk-through and its helper's stops (0.35.1), the helper's amendment retirement
   (`tools/rederive-check.py`), the guards' cosmetic test edit and their
   outside-the-editor report, `/sdlc-update`'s fold markers, the Claude Code launchers'

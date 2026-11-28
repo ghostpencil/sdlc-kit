@@ -224,7 +224,9 @@ Keep interviewing until a round surfaces nothing new. Then scaffold, in order:
    `spec/SDLC.md`, `spec/PROJECT_INDEX.md` (status:
    PRE-PHASE-1; START HERE points at `/plan-phase` for the first phase; Phase History
    has no rows yet and Notes starts `- (none)` — empty is a resolved value, stated,
-   never a placeholder left behind), `spec/PRODUCT_CONTRACT.md` (copied as-is — the
+   never a placeholder left behind), `spec/BACKLOG.md` (from `BACKLOG.template.md`,
+   copied as-is — placeholder-free, its header the standing rules for an entry, no
+   entries yet), `spec/PRODUCT_CONTRACT.md` (copied as-is — the
    template is placeholder-free and seeds empty by design; entries arrive at each
    phase close via `/end-phase`'s contract reconcile), `spec/TESTING.md`
    (test layout — step 6's guard patterns derive from it — layer strategy,
@@ -478,7 +480,8 @@ Keep interviewing until a round surfaces nothing new. Then scaffold, in order:
      **reach note** *Records* requires — this proof constructs its own violation, so
      say whether one has been seen to arise on its own. Everything else the note states
      is listed **once**, in the comment under the placeholder in
-     `templates/SDLC.template.md` (it travels into `spec/SDLC.md`): when installed, the
+     `templates/SDLC.template.md` (a `SETUP:` comment: setup reads the list there and
+     writes it into the note, and close-out step 0 deletes the comment): when installed, the
      rules the guards impose on a coding session — the note is their proactive
      statement, and a session that meets them first as unexplained refusals probes the
      guard instead of complying (field, 2026-08-08) — then the session-scoped stop, the
@@ -572,9 +575,11 @@ Keep interviewing until a round surfaces nothing new. Then scaffold, in order:
    adding a CLI later means adding its proven line, because nothing else will.
    **That one line serves the script's `docs-check` mode too** — same invocation,
    `docs-check` in place of `check` — which `/end-slice` and `/end-phase` run on their docs commits to
-   count the lines added to `spec/PROJECT_INDEX.md` against a budget of 25, and to
+   count the lines added to `spec/PROJECT_INDEX.md` and `spec/BACKLOG.md` against a
+   budget of 25, to
    report in bytes what every session loads — the index, the instruction files and
-   `spec/SDLC.md`'s *Records* — against constants in the same script. Nothing
+   `spec/SDLC.md`'s *Records* — against constants in the same script, and to read the
+   backlog: its open entries, its highest number and any number used twice. Nothing
    extra is proven, recorded, or offered for it: it is log-only on every install and
    exits 0 even on its own errors, and a mode that cannot fail a step cannot lie
    about one.
@@ -711,9 +716,9 @@ Keep interviewing until a round surfaces nothing new. Then scaffold, in order:
    — anything the process might not govern); whether a `.ua/` or
    `.understand-anything/` directory is present (step 2's graph offer and step 3's
    notes turn on it); and whether any file named
-   `PROJECT_INDEX.md`, `INDEX.md`, or `STATUS.md` already exists anywhere in the tree —
-   the kit is about to make `spec/PROJECT_INDEX.md` the single source of truth, and a
-   same-named neighbor is how a session ends up reading the wrong file. Same class of
+   `PROJECT_INDEX.md`, `INDEX.md`, `STATUS.md`, or `BACKLOG.md` already exists anywhere
+   in the tree — the kit is about to make `spec/PROJECT_INDEX.md` the single source of
+   truth and `spec/BACKLOG.md` the backlog's one home, and a same-named neighbor is how a session ends up reading the wrong file. Same class of
    check as the leftover-`{{` exit grep.
 2. **Present findings + proposal — the feedback halt.** Show: detected stack, proposed
    gate commands (prefer what CI already runs), proposed hook, whether `.gitattributes`
@@ -723,8 +728,8 @@ Keep interviewing until a round surfaces nothing new. Then scaffold, in order:
    take the scoped fallback instead (`*.md text eol=lf` plus `sdlc-kit/** text eol=lf`
    if the kit folder stays) — the test-isolation
    harness to author or extend (`spec/TESTING.md` §Test Isolation — what step 1 found,
-   what is missing), any name collision step 1 found with `spec/PROJECT_INDEX.md`
-   (offer to rename the pre-existing file; if the owner keeps both names, record the
+   what is missing), any name collision step 1 found with `spec/PROJECT_INDEX.md` or
+   `spec/BACKLOG.md` (offer to rename the pre-existing file; if the owner keeps both names, record the
    disambiguation in PROJECT_INDEX's Environment gotchas — the command decides nothing
    here), spec set to generate, and how existing docs will be treated (merge plan for an existing CLAUDE.md —
    preserve-and-extend, shown as a diff before writing). **The README offer** rides in
@@ -792,8 +797,13 @@ Keep interviewing until a round surfaces nothing new. Then scaffold, in order:
      with what is actually enforced today — never describe enforcement that does not
      exist.
    - `spec/PROJECT_INDEX.md` — seeded with reality: current status, a few Phase
-     History rows from git history (pre-SDLC is fine), in-flight work in START HERE,
-     known issues in the backlog.
+     History rows from git history (pre-SDLC is fine), in-flight work in START HERE.
+   - `spec/BACKLOG.md` — `BACKLOG.template.md` copied as-is, then the known issues as
+     entries in the shape its header states: one line each, starting `1. `, `2. `, …,
+     with what, where, the cause marker and `(adoption, <date>)` as provenance. A
+     `BACKLOG.md` the project already has, at any path, is a name collision, already put
+     to the owner at step 2 as an existing index is — never overwrite it and never merge
+     its items in unasked.
    - `spec/PRODUCT_CONTRACT.md` — the empty scaffold, copied as-is (placeholder-free).
      **Do not backfill it at setup:** entries seeded from inference are invented
      facts, and the one-time owner-confirmed backfill is `/end-phase`'s job at the
@@ -839,6 +849,23 @@ Keep interviewing until a round surfaces nothing new. Then scaffold, in order:
 
 ### 3. Close-out (both modes)
 
+0. **Delete every `<!-- SETUP:` comment from the files this setup instantiated.** A
+   comment in a template is an instruction to this command: what to resolve the
+   placeholder above it to, which forms the answer takes, what a note must state. Once
+   the placeholder is resolved its job is done, and left in place it is loaded by every
+   session that reads the file — one adoption carried 15,588 bytes of them in the one
+   section the daily commands read. Delete the whole comment, from `<!-- SETUP:` to its
+   `-->`. **Nothing a later reader needs is in one**: the standing rules are body text
+   in the same template and stay. Existing mode, merging into a file the project
+   already had: delete only the comments this setup brought in. Then the check, beside
+   the placeholder one below and scoped to the same files:
+   `grep -rc '<!-- SETUP:' CLAUDE.md spec/` → every count 0; and, because that grep
+   sees only a comment's first line, `grep -rc -- '-->' CLAUDE.md spec/` → 0 for every
+   file this setup created, and no more than the file held before for one it merged
+   into — a comment deleted from its top down that stopped short leaves its tail, and
+   the first grep reads it as gone. (`README.template.md`'s
+   one comment is not tagged and stays: it is addressed to whoever edits the README,
+   and a comment is how a note stays out of the rendered page.)
 1. Exit check: `grep -r '{{' CLAUDE.md spec/ .claude/settings.json` → must be empty —
    plus `README.md` in the grep when this setup instantiated it (New mode's scaffold,
    or Existing mode's accepted offer; a README setup did not write is not setup's to

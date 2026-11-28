@@ -12,8 +12,10 @@ slice: `/next-slice S3` or `/next-slice the retry-backoff item`.
 
 ### 1. Orient
 
-Read `spec/PROJECT_INDEX.md` (CLAUDE.md is already loaded). From its Phase section and
-START HERE, determine:
+Read `spec/PROJECT_INDEX.md` (CLAUDE.md is already loaded). **Do not load
+`spec/BACKLOG.md`**: a slice that works a backlog entry reads that one entry, found by
+searching the file for its number at the start of a line. From the index's Phase
+section and START HERE, determine:
 - Phase mode (BUILD vs STABILIZATION) — phase discipline in CLAUDE.md applies.
 - The current phase spec (`spec/PHASE_NN_*.md`); read it if one exists for this phase.
 - The next unstarted slice and its exit criteria. If an argument named a slice, use that

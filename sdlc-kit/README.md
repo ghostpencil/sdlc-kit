@@ -54,7 +54,7 @@ skills/                  ← TDD skill set + the two kit-written passes
                            (diff-review, change-verify)
                            → <project>/.claude/skills/
                            (one directory per skill; both CLIs read that path)
-templates/               ← instantiated into the project by /sdlc-setup; ten are
+templates/               ← instantiated into the project by /sdlc-setup; eleven are
                            copied verbatim instead (the explore agent profile, the TDD
                            guards' hook JSON, the gate hook's launcher JSON and the
                            skill-ledger hook JSON — all Copilot-side — plus the skill-ledger script (both
@@ -62,7 +62,8 @@ templates/               ← instantiated into the project by /sdlc-setup; ten a
                            the architecture-impact adapter, the cosmetic
                            classifier and the SDLC state helper, all four both CLIs, and
                            the product-contract seed →
-                           spec/PRODUCT_CONTRACT.md, every adoption; none takes values)
+                           spec/PRODUCT_CONTRACT.md and the backlog's file →
+                           spec/BACKLOG.md, every adoption; none takes values)
 reference/               ← consulted by /sdlc-setup; REVIEW_LENSES.md is also installed,
                            and /sdlc-update reads UPDATE_NOTES.md from its kit clone
 LICENSE                  ← MIT

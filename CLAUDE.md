@@ -119,7 +119,10 @@ them. The six below are the working summary; on disagreement the ledger wins.
    instantiated it) — scoped to the instantiated
    files, because the installed `sdlc-setup.md` legitimately names placeholders.
    Adding a placeholder to a template without teaching `sdlc-setup.md` to ask for it
-   breaks that check. Current set spans `templates/` and the hook recipe in
+   breaks that check. **A comment in a markdown template is setup's instruction, tagged
+   `<!-- SETUP:` and deleted by setup** (its close-out counts them, 0.43.0); a rule a
+   later reader needs is body text, never a comment. `README.template.md`'s one
+   untagged comment is the only exception. Current set spans `templates/` and the hook recipe in
    `reference/GATE_RECIPES.md` (which documents the hook and guard ones —
    `{{HOOK_*}}`, `{{SOURCE_GLOB}}`, `{{TEST_PATH_PATTERN}}`, `{{TEST_CMD_PATTERN}}`,
    `{{TEST_REPORT_PATTERN}}`, `{{GUARD_EXEMPT_PATTERN}}`).

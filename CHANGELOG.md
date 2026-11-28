@@ -14,6 +14,56 @@ non-installed reference docs, which are read at `/sdlc-setup` time and never re-
 to an already-adopted project; where one changes a project-owned file's template, the
 update command's version note says what to carry over by hand.
 
+## 0.43.0 — 2026-11-28
+
+Three held designs, built together (`FEATURE_PLAN.md` §100). An adopter update is owed
+for this one: it moves the backlog and hands over rules two adopters never held.
+
+### Changed
+- **[installable]** **The deferred backlog is `spec/BACKLOG.md`, a file of its own.** A
+  slice reads the index whole, and one adopter's backlog was 173 KB of what it read.
+  `/plan-phase`, `/end-phase` and `/sdlc-retro` read the file; a slice working an entry
+  reads that entry by number; `/end-slice` appends to it and searches it. The index
+  carries no backlog section, no count and no highest number. New template
+  `BACKLOG.template.md`, placeholder-free.
+- **[installable]** **An entry starts with its number, and `docs-check` reads it.** The
+  observer prints a third line, `backlog:` — open entries, the highest number over the
+  backlog and the history file, and any number used twice or entry written without
+  one. This replaces the `sort | uniq -d` sentence, which three adopters with three
+  entry shapes could not run the same way. The 25-line budget now sums the index and
+  the backlog. Log-only, as before. `tools/close-out-check.py`: 8 new docs cases and 15
+  new mutations, all caught.
+- **[adoption-only]** **A template comment is setup's instruction, and setup deletes
+  it.** Each is tagged `<!-- SETUP:`; setup's close-out asserts none is left. The rules
+  that had lived only in comments are body text: in the index (the *Agent CLI* line,
+  the section rules, the friction log's shape), in *Records* (a declined control keeps
+  its dated line, the approved-libraries and model-pin records are claim-only), in the
+  product contract (the entry grammar), in `TESTING.md` and in `CLAUDE.md`. The index
+  template falls from 10,100 bytes to 4,672. `/sdlc-update` hands the body text to a
+  project that never held it and offers a project that kept the comments their removal.
+- **[installable]** **`/sdlc-update` skips a template hunk that lies wholly inside a
+  `SETUP:` comment**, and says how many it skipped.
+- **[installable]** **The marker table starts at the first release.** 24 rows for rules
+  the process template had at 0.14.1 and still has, six for this release, and three
+  markers moved with reworded rules: 81 rows, from 51.
+
+### Fixed in the release `/kit-check` (`FEATURE_PLAN.md` §101.7)
+- **[installable]** **A renumbered backlog entry keeps its old number as `(was N)` in
+  its own text**, the shape `BACKLOG.template.md` now states. "Leave a pointer at the
+  old number" had no shape, and any line starting with the old number is an entry, so
+  the prescribed fix could never clear `DUPLICATE`. The checker's message, `/end-slice`
+  (twice) and `/end-phase` say the same; a new docs case proves the fix reads `OK`.
+- **[installable]** `/end-slice`'s hand-back quotes all three `docs-check` lines, not
+  "both". `/sdlc-retro` cites and commits `spec/BACKLOG.md` with the index. Setup's
+  Existing mode looks for a `BACKLOG.md` at step 1 and puts the collision at step 2,
+  before the feedback halt, not at generation; its comment check also counts `-->`,
+  since the tag grep sees only a comment's first line. The 0.43.0 fold marker for the
+  backlog no longer nests backticks.
+- **[adoption-only]** *Records* says where a declined re-derive and a `Fold marker
+  answered:` line go; `/sdlc-update` pointed at a placement only the deleted comment
+  had stated. The root README lists `spec/BACKLOG.md` as project-owned and carries the
+  SETUP-hunk exception for a project that kept its comments.
+
 ## 0.42.1 — 2026-11-28
 
 What the first three updates to 0.42.0 ran into (`FEATURE_PLAN.md` §99). No adopter

@@ -277,15 +277,15 @@ MUTATIONS = [
     # --- the retired stop-check (§87.7): the stub must keep a leftover launcher silent.
     ("stop_stub_removed", '[ "$MODE" = "stop-check" ] && exit 0\n', ""),
     # --- linked worktrees (FEATURE_PLAN.md 78).
-    ("docs_log_under_literal_dotgit", '"$NOW" "$SIZE" >> "$GD/sdlc-close-out/log" 2>/dev/null',
-     '"$NOW" "$SIZE" >> .git/sdlc-close-out/log 2>/dev/null'),
+    ("docs_log_under_literal_dotgit", '"$NOW" "$BLOG" >> "$GD/sdlc-close-out/log" 2>/dev/null',
+     '"$NOW" "$BLOG" >> .git/sdlc-close-out/log 2>/dev/null'),
     # --- docs-check (§67.3). Each models a plausible observer defect.
     ("docs_budget_relaxed", "  BUDGET=25 ", "  BUDGET=9999 "),
     ("docs_boundary_off_by_one", '[ "$ADDED" -gt "$BUDGET" ]', '[ "$ADDED" -ge "$BUDGET" ]'),
-    ("docs_counts_deletions", "NR==1 { print $1 }", "NR==1 { print $2 }"),
+    ("docs_counts_deletions", "else n += $1; rows++", "else n += $2; rows++"),
     ("docs_ignores_ref_arg", "  REF=${2:-HEAD}", "  REF=HEAD"),
     ("docs_untouched_index_not_detected", 'if [ -z "$ADDED" ]; then', 'if [ -z "not empty" ]; then'),
-    ("docs_pathspec_dropped", 'git show --numstat --format= "$REF" -- "$IDX"',
+    ("docs_pathspec_dropped", 'git show --numstat --format= "$REF" -- "$IDX" "$BKL"',
      'git show --numstat --format= "$REF"'),
     # --- the loaded-size line (FEATURE_PLAN.md 97). Each models an observer that
     # would have read "within" through the growth it exists to report.
@@ -301,12 +301,35 @@ MUTATIONS = [
      '"HEAD:$IDX" "$REF^:$IDX" "$REF:CLAUDE.md"'),
     ("size_delta_not_from_parent", '"$REF:$IDX" "$REF^:$IDX" "$REF:CLAUDE.md"',
      '"$REF:$IDX" "$REF:$IDX" "$REF:CLAUDE.md"'),
-    ("size_line_not_logged", '"$NOW" "$MSG" "$NOW" "$SIZE" >>', '"$NOW" "$MSG" >>'),
+    ("size_line_not_logged", '"$NOW" "$MSG" "$NOW" "$SIZE" "$NOW" "$BLOG" >>',
+     '"$NOW" "$MSG" "$NOW" "$BLOG" >>'),
     ("size_records_ignores_ref", 'git cat-file -p "$REF:spec/SDLC.md"',
      'git cat-file -p "HEAD:spec/SDLC.md"'),
     ("size_instruction_files_ignore_ref", '"$REF:CLAUDE.md" "$REF:AGENTS.md"',
      '"HEAD:CLAUDE.md" "$REF:AGENTS.md"'),
-    ("size_records_counts_characters", "| LC_ALL=C awk '", "| awk '"),
+    ("size_records_counts_characters", "| LC_ALL=C awk '\n    /^## /", "| awk '\n    /^## /"),
+    # --- the backlog line and the summed line count (FEATURE_PLAN.md 100). Each
+    # models an observer that would read OK over the defect the line exists to name.
+    ("backlog_lines_not_summed", 'git show --numstat --format= "$REF" -- "$IDX" "$BKL"',
+     'git show --numstat --format= "$REF" -- "$IDX"'),
+    ("backlog_absent_read_as_a_size", "[ \"$i\" = 6 ] && case $v in ''|*[!0-9]*) ;; *) BKL_NOW=$v ;; esac",
+     '[ "$i" = 6 ] && BKL_NOW=0'),
+    ("backlog_size_counted_as_instructions", "      6) ;;\n", ""),
+    ("backlog_delta_not_from_parent", '"$REF:$BKL" "$REF^:$BKL"', '"$REF:$BKL" "$REF:$BKL"'),
+    ("backlog_in_file_duplicate_missed", "if (seen[n]++) dup[n] = 1", "seen[n]++"),
+    ("backlog_cross_file_duplicate_missed", "        if (n in seen) dup[n] = 1\n", ""),
+    ("backlog_history_not_read_for_highest",
+     "        if (n > max) max = n\n        if (n in seen)", "        if (n in seen)"),
+    ("backlog_old_history_bullets_unread", "his && /^(- )?[0-9]+\\. / {", "his && /^[0-9]+\\. / {"),
+    ("backlog_closed_counted_open",
+     "if ($0 !~ /\\342\\200\\224 (done|dropped) \\(/) open++", "open++"),
+    ("backlog_dropped_marker_unread", "(done|dropped)", "(done)"),
+    ("backlog_bullets_silent", "      !his && /^- / { loose++; next }\n", ""),
+    ("backlog_ignores_ref", 'git cat-file -p "$REF:$BKL"', 'git cat-file -p "HEAD:$BKL"'),
+    ("backlog_history_ignores_ref", 'git cat-file -p "$REF:$HIS"', 'git cat-file -p "HEAD:$HIS"'),
+    ("backlog_line_not_logged", '"$NOW" "$MSG" "$NOW" "$SIZE" "$NOW" "$BLOG" >>',
+     '"$NOW" "$MSG" "$NOW" "$SIZE" >>'),
+    ("backlog_line_not_printed", '"$MSG" "$SIZE" "$BLOG"\n', '"$MSG" "$SIZE"\n'),
 ]
 
 
@@ -520,8 +543,122 @@ def _s_records_multibyte(b):
     return ["docs-check"]
 
 
+# ---- the backlog line (0.43.0). The backlog is its own file; an entry is one line
+# starting with its number. Texts are ASCII apart from the closing marker's em dash,
+# which is three bytes - the sizes below are computed, never typed.
+
+_B_HEAD = "# Deferred backlog\n\nAn entry starts with its number, e.g. `12. `, and\n12 of them is fine.\n\n## Entries\n\n"
+_B_MIXED = (_B_HEAD + "1. open one (slice review)\n"
+            + u"2. closed \u2014 done (abc1234)\n"
+            + u"5. dropped \u2014 dropped (owner, 2026-01-01)\n"
+            + "6. open two (slice review)\n")
+_B_MIXED_BYTES = len(_B_MIXED.encode("utf-8"))
+_H_OLD = (u"# History\n\n## Retired at Phase 01 close\n\n- 9. old shape \u2014 done (def5678)\n"
+          u"7. new shape \u2014 done (0a1b2c3)\n")
+
+
+def _b_absent(b):
+    _d_seed(b)
+    b.write_index(["seed 0", "status"])
+    b.add_commit("docs: a close on the old layout\n")
+    return ["docs-check"]
+
+def _b_mixed(b):
+    # Two of four entries are closed; the highest number is a retired one, written
+    # in the bulleted shape a history file from before 0.43.0 holds.
+    _d_seed(b)
+    b.write("CLAUDE.md", "c" * 99 + "\n")
+    b.add_commit("chore: instructions\n")
+    b.write("spec/BACKLOG.md", _B_MIXED)
+    b.write("spec/PROJECT_INDEX_HISTORY.md", _H_OLD)
+    b.add_commit("docs: the backlog\n")
+    return ["docs-check"]
+
+def _b_dup_in_file(b):
+    _d_seed(b)
+    b.write("spec/BACKLOG.md", _B_HEAD + "3. first\n4. other\n3. second, minted the same day\n")
+    b.add_commit("docs: two reviews, one number\n")
+    return ["docs-check"]
+
+def _b_dup_across(b):
+    # The 97.3 (b) collision: the highest entry retired, and its number was reused.
+    _d_seed(b)
+    b.write("spec/BACKLOG.md", _B_HEAD + "3. open\n7. minted after 7 retired\n")
+    b.write("spec/PROJECT_INDEX_HISTORY.md", _H_OLD)
+    b.add_commit("docs: a re-minted number\n")
+    return ["docs-check"]
+
+def _b_bullets(b):
+    _d_seed(b)
+    b.write("spec/BACKLOG.md", _B_HEAD + "1. numbered\n- a bullet with no number\n- 9. a bulleted number\n")
+    b.add_commit("docs: a migration that kept the bullets\n")
+    return ["docs-check"]
+
+def _b_budget_sum(b):
+    # 3 index lines and 23 backlog lines: neither is over 25 alone.
+    _d_seed(b)
+    b.write("spec/BACKLOG.md", _B_HEAD)
+    b.add_commit("chore: the backlog file\n")
+    b.write_index(["seed 0", "a", "b", "c"])
+    b.write("spec/BACKLOG.md", _B_HEAD + "".join("%d. entry\n" % i for i in range(1, 24)))
+    b.add_commit("docs: a heavy close\n")
+    return ["docs-check"]
+
+def _b_backlog_only(b):
+    _d_seed(b)
+    b.write("spec/BACKLOG.md", _B_HEAD)
+    b.add_commit("chore: the backlog file\n")
+    b.write("spec/BACKLOG.md", _B_HEAD + "1. one\n2. two\n")
+    b.add_commit("docs: two deferred findings\n")
+    return ["docs-check"]
+
+def _b_explicit_ref(b):
+    # HEAD~1 holds a number used here and retired there; HEAD has renumbered both
+    # files. Each file must be read at the named ref for the collision to show.
+    _d_seed(b)
+    b.write("spec/BACKLOG.md", _B_HEAD + "4. open\n")
+    b.write("spec/PROJECT_INDEX_HISTORY.md", u"# History\n\n4. retired \u2014 done (abc)\n")
+    b.add_commit("docs: the collision\n")
+    b.write("spec/BACKLOG.md", _B_HEAD + "8. open, renumbered\n")
+    b.write("spec/PROJECT_INDEX_HISTORY.md", u"# History\n\n9. retired \u2014 done (abc)\n")
+    b.add_commit("docs: the fix\n")
+    return ["docs-check", "HEAD~1"]
+
+def _b_renumbered_clears(b):
+    # The fix the DUPLICATE message prescribes must reach OK: the later entry renumbered
+    # with "(was 3)" in its own text, and no line left starting "3. ".
+    _d_seed(b)
+    b.write("spec/BACKLOG.md", _B_HEAD + "3. first\n4. other\n5. (was 3) second, minted the same day\n")
+    b.add_commit("docs: the collision renumbered\n")
+    return ["docs-check"]
+
+
 # (name, setup(bench) -> argv, stdout must-contain, stdout must-NOT-contain)
 DOCS_CASES = [
+    ("backlog_absent_is_the_old_layout", _b_absent,
+     ["backlog: n/a - no spec/BACKLOG.md in HEAD"], ["backlog: OK", "DUPLICATE"]),
+    ("backlog_counts_open_highest_and_bytes", _b_mixed,
+     ["backlog: OK - 2 open of 4 entries, highest id 9; spec/BACKLOG.md %d bytes (+%d in HEAD), no id used twice"
+      % (_B_MIXED_BYTES, _B_MIXED_BYTES),
+      "instruction files 100 of 40000"], ["DUPLICATE", "UNNUMBERED", "n/a - no spec"]),
+    ("backlog_number_used_twice_in_the_file", _b_dup_in_file,
+     ["backlog: DUPLICATE - id 3 used twice", "3 open of 3 entries",
+      "Log-only - nothing is blocked"], ["backlog: OK"]),
+    ("backlog_number_reused_after_retiring", _b_dup_across,
+     ["backlog: DUPLICATE - id 7 used twice", "highest id 9"], ["backlog: OK"]),
+    ("backlog_bulleted_entries_are_reported", _b_bullets,
+     ["backlog: UNNUMBERED - 2 lines in spec/BACKLOG.md start with a bullet",
+      "1 open of 1 entries, highest id 1"], ["backlog: OK", "DUPLICATE"]),
+    ("backlog_lines_join_the_line_budget", _b_budget_sum,
+     ["docs budget: OVER - 26 lines added to spec/PROJECT_INDEX.md and spec/BACKLOG.md"],
+     ["docs budget: OK"]),
+    ("backlog_only_commit_is_counted", _b_backlog_only,
+     ["docs budget: OK - 2 lines added", "backlog: OK - 2 open of 2 entries, highest id 2"],
+     ["docs budget: n/a", "OVER"]),
+    ("backlog_explicit_ref_is_read", _b_explicit_ref,
+     ["backlog: DUPLICATE - id 4 used twice", "in HEAD~1)"], ["backlog: OK"]),
+    ("backlog_renumbered_with_was_clears", _b_renumbered_clears,
+     ["backlog: OK - 3 open of 3 entries, highest id 5"], ["DUPLICATE", "UNNUMBERED"]),
     ("size_small_index_reads_within", _s_small,
      ["loaded size: within - spec/PROJECT_INDEX.md 30 bytes (+23 in HEAD) of 64000",
       "instruction files 0 of 40000", "spec/SDLC.md Records 0 of 40000"], ["ABOVE"]),
@@ -547,7 +684,7 @@ DOCS_CASES = [
     ("size_records_counts_bytes_not_characters", _s_records_multibyte,
      ["loaded size: within", "spec/SDLC.md Records 314 of 40000"], ["ABOVE"]),
     ("docs_under_budget", _d_under,
-     ["docs budget: OK - 3 lines added"], ["OVER", "n/a"]),
+     ["docs budget: OK - 3 lines added"], ["OVER", "docs budget: n/a"]),
     ("docs_at_budget_is_not_over", _d_at_budget,
      ["docs budget: OK - 25 lines added"], ["OVER"]),
     ("docs_over_budget_flags", _d_over,

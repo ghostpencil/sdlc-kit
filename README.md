@@ -232,6 +232,9 @@ sdlc-kit/                            ← THE KIT — copy this folder into your 
 │   ├── SDLC.template.md             → spec/SDLC.md        (the canonical process)
 │   ├── CLAUDE.template.md           → CLAUDE.md           (agent instructions)
 │   ├── PROJECT_INDEX.template.md    → spec/PROJECT_INDEX.md (source of truth)
+│   ├── BACKLOG.template.md          → spec/BACKLOG.md     (the deferred backlog, a file
+│   │                                   of its own from 0.43.0 — placeholder-free, its
+│   │                                   header the rules for an entry)
 │   ├── TESTING.template.md          → spec/TESTING.md     (TDD + mock policy)
 │   ├── PRODUCT_CONTRACT.template.md → spec/PRODUCT_CONTRACT.md (current-truth product
 │   │                                   contract — seeds empty, placeholder-free)
@@ -554,10 +557,17 @@ handed to you to fold in — and the per-version transition notes name each one.
    closure in step 6; an `open` one is left for the next retro.
 
    Then look for every process rule an earlier update missed. The command's step 4
-   carries a table of marker phrases, one per rule `SDLC.template.md` gained from 0.15.0 (and two older ones, from 0.9.0)
+   carries a table of marker phrases, one per rule in `SDLC.template.md`, from the first release
    on; each absent from your `spec/SDLC.md` is put to you as a numbered decision: fold
    the rule now, or record it as reworded on purpose (`Fold marker answered:` in
    *Records*), so it is not asked again.
+
+   A template change that lies wholly inside a `<!-- SETUP:` comment is not handed to
+   you: from 0.43.0 such a comment is an instruction to `/sdlc-setup`, deleted when
+   setup finishes, so it matches nothing in your project. The command says how many it
+   skipped, and a release whose setup instruction changes what one of your recorded
+   notes must say carries that in its version note. A project that still holds the
+   comments (the 0.43.0 note offers their removal) is shown the change as before.
 
    Then read each optional hook's record against its artifact — the TDD guards and the
    skill ledger, for each CLI you run — on every update, not
@@ -662,8 +672,8 @@ handed to you to fold in — and the per-version transition notes name each one.
    until you say yes — its working files go under the git directory.
 
 5. **Touch nothing project-owned.** Do not let an update rewrite `spec/SDLC.md`,
-   `spec/PROJECT_INDEX.md`, `spec/PROJECT_INDEX_HISTORY.md`, `spec/TESTING.md`,
-   `spec/PRODUCT_CONTRACT.md`,
+   `spec/PROJECT_INDEX.md`, `spec/PROJECT_INDEX_HISTORY.md`, `spec/BACKLOG.md`,
+   `spec/TESTING.md`, `spec/PRODUCT_CONTRACT.md`,
    `CLAUDE.md`, `.claude/settings.json`,
    `.github/hooks/*.json` (other than the retired `sdlc-close-out.json`, which is
    kit-owned and removed),
@@ -702,7 +712,11 @@ handed to you to fold in — and the per-version transition notes name each one.
    each written only on your word at that halt. A version note may also offer a
    one-time move of superseded text into `spec/PROJECT_INDEX_HISTORY.md` — the moved
    text verbatim, with the carries and backlog entries that note names, each shown to
-   you as its own hunk — and only on your yes. The empty `spec/PRODUCT_CONTRACT.md`
+   you as its own hunk — and only on your yes. The 0.43.0 note offers two more, each on
+   your yes to its one decision: the backlog's move into `spec/BACKLOG.md` (a verbatim
+   template copy and the entries moved verbatim, with the entry-prefix rewrite and
+   your own redirect text removed, each shown as its own hunk), and the removal of
+   template comments your project still holds unedited. The empty `spec/PRODUCT_CONTRACT.md`
    the 0.23.0 note (`reference/UPDATE_NOTES.md`) creates is
    another: a verbatim template copy, only when absent. An update that did not
    ask does not record an answer. And each `RULING OPEN` friction entry you confirm the

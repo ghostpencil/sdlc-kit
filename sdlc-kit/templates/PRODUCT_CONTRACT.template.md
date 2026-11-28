@@ -27,18 +27,19 @@ behavior. `spec/SDLC.md` (*Product contract*) states the rules; the short form:
 - **Contract altitude.** An entry is a truth a user could observe or an invariant the
   owner ratified — never a restating of a spec sentence-by-sentence.
 
-<!-- Entry grammar (one line, wrapped as needed):
-       - <externally observable truth> (P<NN> D<M>) — pinned: <test> | claim-only (<date>)
-     Surfaces become `## <Surface>` sections as entries arrive (Dashboard, Refresh,
-     Persistence, CLI, …). Example, delete when the first real entry lands:
-       - Dashboard lists newest items first, paginated (P01 D4) — pinned:
-         DashboardControllerTest#rendersNewestFirst
-     A ratified decision this file does NOT carry is a state too, and it is the one
-     with no line to read: either the behavior is here, or a drop is recorded in the
-     phase spec that ratified it. Anything in neither state is what /end-phase's
-     reconcile pass surfaces for a ruling - do not resolve it by quietly adding an
-     entry, because an entry nobody ruled on is a ratification this file invented.
--->
+
+**Entry grammar** — one line, wrapped as needed, under a `## <Surface>` section
+(Dashboard, Refresh, Persistence, CLI, …) that is added when its first entry arrives:
+
+```
+- <externally observable truth> (P<NN> D<M>) — pinned: <test> | claim-only (<date>)
+```
+
+A ratified decision this file does not carry is a state too, and the one with no line
+to read: either the behavior is here, or a drop is recorded in the phase spec that
+ratified it. Anything in neither state is what `/end-phase`'s reconcile pass surfaces
+for a ruling. Never resolve it by quietly adding an entry: an entry nobody ruled on is
+a ratification this file invented.
 
 - (no entries yet — they arrive at each phase close via `/end-phase`'s contract
   reconcile; on a project adopted mid-flight, the one-time owner-confirmed backfill is
@@ -46,12 +47,12 @@ behavior. `spec/SDLC.md` (*Product contract*) states the rules; the short form:
 
 ## Trust boundaries
 
-<!-- High-consequence invariants, same grammar: which inputs are untrusted, what
-     neutralizes them where they are rendered or interpreted (scheme allow-lists,
-     sanitizers), and authority rules (what external systems may never mutate).
-     /plan-phase re-reads this section whenever a phase touches a surface that
-     CONSUMES data classified untrusted here — the consumer side inherits the
-     producer's boundary rules, which otherwise live in a phase spec no later phase
-     reads. -->
+High-consequence invariants, in the same grammar: which inputs are untrusted, what
+neutralizes them where they are rendered or interpreted (scheme allow-lists,
+sanitizers), and authority rules (what external systems may never mutate).
+`/plan-phase` re-reads this section whenever a phase touches a surface that consumes
+data classified untrusted here — the consumer inherits the producer's boundary rules,
+which otherwise live in a phase spec no later phase reads.
+
 
 - (no entries yet)

@@ -43,6 +43,9 @@
 #              below. Lines alone were the wrong unit - one adoption's log
 #              read OK 336 times in 339 while its index went from 165 KB to
 #              460 KB, because a "line" there ran to 6,881 characters.
+#              Since 0.43.0 the backlog is spec/BACKLOG.md: the line count sums
+#              both files, and a third line reads the backlog itself - open
+#              entries, the highest id, and any id used twice.
 #
 # Invocation:  sh .github/hooks/sdlc-close-out.sh check [<ref>]      (default HEAD)
 #              sh .github/hooks/sdlc-close-out.sh docs-check [<ref>] (default HEAD)
@@ -129,6 +132,8 @@ if [ "$MODE" = "docs-check" ]; then
   REF=${2:-HEAD}
   BUDGET=25                # added index lines per close-out docs commit
   IDX=spec/PROJECT_INDEX.md
+  BKL=spec/BACKLOG.md      # the backlog's own file (0.43.0); absent on an older layout
+  HIS=spec/PROJECT_INDEX_HISTORY.md
 
   if ! command -v git >/dev/null 2>&1; then
     printf 'docs budget: CANNOT CHECK - git is not on this shell PATH (log-only; nothing is blocked)
@@ -142,17 +147,22 @@ if [ "$MODE" = "docs-check" ]; then
   fi
 
   # --numstat with an emptied --format prints one "added deleted path" row per
-  # changed path, and nothing at all when the commit never touched the index.
-  ADDED=$(git show --numstat --format= "$REF" -- "$IDX" 2>/dev/null | awk 'NR==1 { print $1 }')
+  # changed path, and nothing at all when the commit touched neither file. The two
+  # are SUMMED (0.43.0): the budget was measured counting backlog entries, and they
+  # left the index for a file of their own - counting the index alone would read
+  # every close as lighter than the closes the 25 was set from.
+  ADDED=$(git show --numstat --format= "$REF" -- "$IDX" "$BKL" 2>/dev/null | awk '
+    { if ($1 == "-") bin = 1; else n += $1; rows++ }
+    END { if (!rows) print ""; else if (bin) print "-"; else print n + 0 }')
 
   if [ -z "$ADDED" ]; then
-    MSG="docs budget: n/a - $REF does not touch $IDX"
+    MSG="docs budget: n/a - $REF does not touch $IDX or $BKL"
   elif [ "$ADDED" = "-" ]; then
-    MSG="docs budget: n/a - $IDX counted as binary in $REF"
+    MSG="docs budget: n/a - $IDX or $BKL counted as binary in $REF"
   elif [ "$ADDED" -gt "$BUDGET" ]; then
-    MSG="docs budget: OVER - $ADDED lines added to $IDX against a budget of $BUDGET. The close-out writes one status line plus the backlog and friction entries this slice really produced; a per-slice write-up belongs in the phase spec, and the commit message is already the better record. Log-only - nothing is blocked. State in the hand-back which shape it was."
+    MSG="docs budget: OVER - $ADDED lines added to $IDX and $BKL against a budget of $BUDGET. The close-out writes one status line plus the backlog and friction entries this slice really produced; a per-slice write-up belongs in the phase spec, and the commit message is already the better record. Log-only - nothing is blocked. State in the hand-back which shape it was."
   else
-    MSG="docs budget: OK - $ADDED lines added to $IDX against a budget of $BUDGET"
+    MSG="docs budget: OK - $ADDED lines added to $IDX and $BKL against a budget of $BUDGET"
   fi
 
   # ---- the loaded-size line (0.42.0). Read at REF, never from the working
@@ -172,15 +182,20 @@ if [ "$MODE" = "docs-check" ]; then
   INS_MAX=40000            # bytes, the instruction files together
   REC_MAX=40000            # bytes, spec/SDLC.md's Records section
   SIZES=$(printf '%s\n' "$REF:$IDX" "$REF^:$IDX" "$REF:CLAUDE.md" "$REF:AGENTS.md" \
-    "$REF:.github/copilot-instructions.md" \
+    "$REF:.github/copilot-instructions.md" "$REF:$BKL" "$REF^:$BKL" \
     | git cat-file --batch-check='%(objectsize)' 2>/dev/null)
-  i=0; IDX_NOW=0; IDX_WAS=0; INS_NOW=0
+  i=0; IDX_NOW=0; IDX_WAS=0; INS_NOW=0; BKL_NOW=""; BKL_WAS=0
   while IFS= read -r v; do
     i=$((i + 1))
+    # The backlog's size stays EMPTY when the file is absent at the ref: 0 bytes
+    # and "no such file" are different layouts, and the third line says which.
+    [ "$i" = 6 ] && case $v in ''|*[!0-9]*) ;; *) BKL_NOW=$v ;; esac
     case $v in ''|*[!0-9]*) v=0 ;; esac
     case $i in
       1) IDX_NOW=$v ;;
       2) IDX_WAS=$v ;;
+      6) ;;
+      7) BKL_WAS=$v ;;
       *) INS_NOW=$((INS_NOW + v)) ;;
     esac
   done <<SIZES_END
@@ -204,11 +219,62 @@ SIZES_END
     SIZE="loaded size: within - $BODY"
   fi
 
-  printf '%s\n%s\n' "$MSG" "$SIZE"
+  # ---- the backlog line (0.43.0). The backlog is spec/BACKLOG.md, and an entry
+  # is one line starting with its number, a full stop and a space. Read at REF:
+  #   open / entries   entries without a closing marker, of all entries in the file;
+  #   highest id       over the backlog AND the history file - a retired highest
+  #                    entry would otherwise hand its number to the next append;
+  #   used twice       a number on two entries in the backlog, or on one here and
+  #                    one retired. Every step addresses entries by number, and
+  #                    until this line the uniqueness check was a sentence;
+  #   unnumbered       lines starting "- ": an entry written as a bullet has no
+  #                    number this script can read, so it is reported, not counted.
+  # A history file written before 0.43.0 holds entries as "- 9. ...", moved there
+  # verbatim, so its numbers are read with or without the bullet. One awk pass over
+  # both files, split by a unit-separator line no markdown file contains. The em
+  # dash of the closing marker is matched by its bytes: this file stays ASCII.
+  if [ -z "$BKL_NOW" ]; then
+    BLOG="backlog: n/a - no $BKL in $REF (a layout older than 0.43.0 keeps its entries in the index)"
+  else
+    BSTAT=$({ git cat-file -p "$REF:$BKL" 2>/dev/null; printf '\n\037\n'
+              git cat-file -p "$REF:$HIS" 2>/dev/null; } | LC_ALL=C awk '
+      { sub(/\r$/, "") }
+      $0 == "\037" { his = 1; next }
+      !his && /^[0-9]+\. / {
+        n = $1 + 0; total++
+        if ($0 !~ /\342\200\224 (done|dropped) \(/) open++
+        if (seen[n]++) dup[n] = 1
+        if (n > max) max = n
+        next
+      }
+      !his && /^- / { loose++; next }
+      his && /^(- )?[0-9]+\. / {
+        s = $0; sub(/^- /, "", s); n = s + 0
+        if (n > max) max = n
+        if (n in seen) dup[n] = 1
+      }
+      END { d = ""; for (k in dup) d = d " " k
+            printf "%d %d %d %d|%s", total + 0, open + 0, max + 0, loose + 0, d }')
+    BDUP=${BSTAT#*|}
+    set -- ${BSTAT%%|*}
+    B_ALL=${1:-0}; B_OPEN=${2:-0}; B_MAX=${3:-0}; B_LOOSE=${4:-0}
+    BDELTA=$((BKL_NOW - BKL_WAS))
+    [ "$BDELTA" -ge 0 ] && BDELTA="+$BDELTA"
+    BBODY="$B_OPEN open of $B_ALL entries, highest id $B_MAX; $BKL $BKL_NOW bytes ($BDELTA in $REF)"
+    if [ -n "$BDUP" ]; then
+      BLOG="backlog: DUPLICATE - id$BDUP used twice across $BKL and $HIS. $BBODY. Every step addresses an entry by its number, so two entries under one number are one ambiguous reference. Renumber the later entry to the next integer above the highest id, with the old number in its own text as (was N) - never a line of its own, which would be an entry again. Log-only - nothing is blocked."
+    elif [ "$B_LOOSE" -gt 0 ]; then
+      BLOG="backlog: UNNUMBERED - $B_LOOSE lines in $BKL start with a bullet and are not counted. $BBODY. An entry is one line starting with its number, a full stop and a space; give each its number. Log-only - nothing is blocked."
+    else
+      BLOG="backlog: OK - $BBODY, no id used twice"
+    fi
+  fi
+
+  printf '%s\n%s\n%s\n' "$MSG" "$SIZE" "$BLOG"
   if [ -n "$GD" ]; then
     mkdir -p "$GD/sdlc-close-out" 2>/dev/null
     NOW=$(date -u +%Y-%m-%dT%H:%M:%SZ)
-    printf '%s %s\n%s %s\n' "$NOW" "$MSG" "$NOW" "$SIZE" >> "$GD/sdlc-close-out/log" 2>/dev/null
+    printf '%s %s\n%s %s\n%s %s\n' "$NOW" "$MSG" "$NOW" "$SIZE" "$NOW" "$BLOG" >> "$GD/sdlc-close-out/log" 2>/dev/null
   fi
   exit 0
 fi

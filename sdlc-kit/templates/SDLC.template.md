@@ -158,6 +158,22 @@ update writes a new one, the note it supersedes moves to
 replaces; it does not stack*). This section is loaded at every slice; a "held at the Phase NN close" line
 per close and a re-derive proof per update are how it grows past the rest of the file.
 
+**A declined control keeps its line, with the date.** A guard, ledger or hook the
+owner declined is recorded here as declined, dated, and that line is never deleted: a
+missing line and a declined offer are different facts, and `/sdlc-update` re-offers
+only where the project never had the choice. The hook scripts these records describe
+are this project's own once instantiated, so a kit fix reaches them only through
+`/sdlc-update`'s walk-through; a re-derive the owner declines there is one dated line,
+after the edit-time hook's record —
+`Hook re-derive declined: <script> at kit <the target offered> (<date>)` — which stops
+the question being asked again until that script's template changes, and a later
+accepted re-derive marks it superseded rather than removing it. A process rule the
+owner says this file holds in other words is one dated line after those —
+`Fold marker answered: <version> "<marker>" — reworded on purpose (<date>)` — so the
+update does not ask it again. **A note that names an
+artifact, a mode or a CLI is updated by whoever changes that thing**: installing or
+removing a hook file, arming or disarming deny, adding a CLI. Nothing else will.
+
 **Every row that records a control records what its proof could *see*.** The install
 proofs this kit prescribes are already catch-proofs — each one says *prove it by making
 it fail*, and a control seen only to run is not one of them. But a catch-proof
@@ -172,7 +188,7 @@ a stop-time backstop as installed and proven on exactly such a line, and its win
 empty at 96 of the 125 stops it ever took, with zero catches in its whole life.
 
 **Scope: {{SDLC_SCOPE}}**
-<!-- What this process governs and what is explicitly out of scope. "The whole repo" is
+<!-- SETUP: What this process governs and what is explicitly out of scope. "The whole repo" is
      the common answer; a mixed repo (app + docs, app + infra, monorepo packages) names
      the boundary here so no session has to guess it. -->
 
@@ -195,7 +211,7 @@ CI check green — via branch protection where it is configured, and as a proces
 regardless (rules: *The Gate*).
 
 **Coverage floor:** {{COVERAGE_FLOOR}} (rules: *Coverage floor*)
-<!-- "TBD from first CI run" until one exists. Set just below the first green CI run's
+<!-- SETUP: "TBD from first CI run" until one exists. Set just below the first green CI run's
      observed figure (printed, or read from that run's coverage report artifact where
      the check prints only pass/fail), using CI's exact invocation; it only ever
      raises. Lowering it to pass a build defeats its only purpose — existing coverage
@@ -209,7 +225,7 @@ An edit-time hook ({{HOOK_CONFIG_PATH}}) runs the lint/typecheck steps on every 
 source file inside the project, so most gate failures surface at edit time rather than
 at slice end. It names the check that failed and prints only that check's output.
 {{HOOK_FEEDBACK_NOTE}}
-<!-- If setup found the hook could not work in this project's hook shell and the owner
+<!-- SETUP: If setup found the hook could not work in this project's hook shell and the owner
      chose not to install one, the two lines above are replaced with that fact and its
      date, and {{HOOK_CONFIG_PATH}} names no file. A process file claiming a hook that
      does not exist is worse than one admitting there is none: the gate is then the only
@@ -225,19 +241,9 @@ setup (launch route, shell, JSON parser, lint reachability, the dispatch check's
 verdict, CLI version), the **catch** its proof saw (the hook's report on the deliberate
 lint error, naming the file), and the **reach note** the rule above requires:
 {{HOOK_ENVIRONMENT}}
-<!-- The hook scripts this record and the guard and ledger notes below describe (the
-     gate hook, the TDD guards, the skill ledger) are this project's own once
-     instantiated, so a kit fix reaches them only through /sdlc-update's walk-through,
-     which shows the full diff and writes nothing without the owner's yes. A declined
-     re-derive is recorded here, one dated line per declined offer — `Hook re-derive
-     declined: <script> at kit <the target offered> (<date>)` — and never deleted:
-     /sdlc-update reads the newest line for a script so the question is not re-asked
-     until that script's template changes again, and a later accepted re-derive marks
-     the line superseded rather than removing it. Setup writes no such line; only a
-     decline does. -->
 
 {{TDD_GUARD_NOTE}}
-<!-- Setup resolves the line above to a statement of whether the TDD-ordering guards
+<!-- SETUP: Setup resolves the line above to a statement of whether the TDD-ordering guards
      are installed, which CLI they run on, and whether they are in logging or deny mode.
      When installed, the note also states the rules the guards impose on a coding
      session — the note is the proactive statement; the guard's own messages state them
@@ -316,7 +322,7 @@ lint error, naming the file), and the **reach note** the rule above requires:
      does not have. -->
 
 {{SKILL_LEDGER_NOTE}}
-<!-- Setup resolves the line above to a statement of whether the skill-activation
+<!-- SETUP: Setup resolves the line above to a statement of whether the skill-activation
      ledger is installed — a logging-only hook that appends one line per
      TOOL-DISPATCHED skill activation to `.git/sdlc-skill-ledger.jsonl`, so the
      retro's step-evidence sweep can read which named skills actually ran instead of
@@ -345,7 +351,7 @@ lint error, naming the file), and the **reach note** the rule above requires:
      owner who already made it. -->
 
 {{CLOSE_OUT_CHECK_NOTE}}
-<!-- Setup resolves the line above to the proven invocation of the close-out
+<!-- SETUP: Setup resolves the line above to the proven invocation of the close-out
      evidence checker (`.github/hooks/sdlc-close-out.sh`, installed verbatim on every
      adoption — it takes no per-project values), one line per installed CLI, each form
      actually RUN at setup against a real commit before being recorded — the same
@@ -377,22 +383,21 @@ lint error, naming the file), and the **reach note** the rule above requires:
 
 ### Approved libraries
 
+This is the one home for the list. A library joins it as a ratified `/plan-phase`
+decision (*Phase start* step 3) or by an owner answer at the `/next-slice` halt a slice
+raises for an unlisted one (halt 3), with the phase or slice that approved it, written
+in the commit that ratifies it or first uses it. Claim-only: the evidence is the
+project's dependency manifest and no step compares the two, so a dependency the
+manifest gained that this list does not name is a finding for whoever sees it.
+
 The dependencies the project declared at adoption ({{ADOPTION_DATE}}), plus:
 
 - none yet
-<!-- The one home for this list. A library joins it as a ratified /plan-phase decision
-     (*Phase start* step 3) or by an owner answer at the /next-slice halt a slice raises
-     for an unlisted one (halt 3), with the phase or slice that approved it, written in
-     the commit that ratifies it or first uses it. Claim-only: the evidence is the
-     project's dependency manifest, and no step compares the two, so a dependency the
-     manifest gained that this list does not name is a finding whoever sees it. Before
-     this record the approvals landed in phase-spec decisions and an ad-hoc index line,
-     and one arc deferred a verification for want of a moment to ask. -->
 
 ### Architecture graph
 
 {{GRAPH_TOOL_NOTE}}
-<!-- Setup resolves the line above to the graph tool's state at adoption: Understand
+<!-- SETUP: Setup resolves the line above to the graph tool's state at adoption: Understand
      Anything installed (and its version), found already present, or declined with the
      date; its auto-update setting; and whether its directory is tracked or git-ignored.
      Rules: *Architecture impact view*. The commands read tracked-or-ignored from git
@@ -402,8 +407,13 @@ The dependencies the project declared at adoption ({{ADOPTION_DATE}}), plus:
 
 ### Model policy
 
+Adjust it any time, and re-record it here when it changes. Aliases only, never model
+IDs, which go stale. A pin statement here is claim-only between edits: nothing
+reconciles it against the settings file or `COPILOT_MODEL`, so whoever changes the pin
+updates this section.
+
 {{MODEL_POLICY}}
-<!-- Owner-confirmed at setup; adjust any time (re-record here when it changes). The
+<!-- SETUP: Owner-confirmed at setup. The
      kit's recommended default is three tiers by task shape: High (`opus`) for
      planning, analysis, and adversarial review; Medium (`sonnet`) for writing code to
      an existing plan/spec; Low (`haiku`) for mechanical collection. Aliases only,
@@ -469,6 +479,10 @@ never as `N (ceiling held)` or any other phrasing where a stall reads as an
 achievement. The same number twelve times is the finding, and it has to look like one.
 
 ### Coverage floor
+
+**The floor only ever raises.** Lowering it to pass a build defeats its only purpose;
+existing coverage debt is a backlog item, not a merge blocker. A floor set before
+0.37.1 with no recorded catch says "catch not recorded" on its row until its next proof.
 
 The floor raises by procedure, not by rule alone — at phase end, where coverage is
 known: if the coverage measured for the merged branch rose over the arc, post-merge
@@ -884,7 +898,7 @@ Run `/end-slice` when the slice's exit criteria are met:
    against the source before it is fixed or deferred**, and the ones that do not survive
    verification are reported, not dropped — a finding is a claim about the code, and
    severity is asserted rather than measured. Apply CRITICAL/HIGH fixes now; defer the
-   rest to the PROJECT_INDEX backlog with a one-line rationale each, cause marked
+   rest to the backlog (`spec/BACKLOG.md`) with a one-line rationale each, cause marked
    measured or suspected. Re-run the gate if anything changed. The review is done when
    every finding is dispatched — fixed, deferred with its marker, discarded with its
    reason, or raised to the owner — and the hand-back names the discards.
@@ -982,21 +996,26 @@ Run `/end-slice` when the slice's exit criteria are met:
     absent line there is a step nobody can later weigh.
 12. Update `spec/PROJECT_INDEX.md` — slice marked done (**status only, one line**,
     which replaces the previous slice's line once anything that line owed has a backlog
-    number; detail lives in the phase spec and the commit message), deferred items appended,
+    number; detail lives in the phase spec and the commit message), deferred items appended
+    to `spec/BACKLOG.md` under the rules in its header,
     and any friction with the process itself written to the Kit friction log now,
     while the evidence is still accurate, in the log's one-line shape
     (`- <date> — <friction> — open`; a step skipped for the same reason three slices
     running is friction too, written once per reason per arc) — then commit the docs change. That rule
-    carries a **budget of 25 added index lines** for this commit — the status line
+    carries a **budget of 25 added lines** for this commit, counted over the index
+    and `spec/BACKLOG.md` together — the status line
     plus whatever backlog, gotcha, and friction entries the slice genuinely produced
     — and the close-out checker's `docs-check` mode counts them and reports against
     it: run it on the docs commit, in the agent's shell like the record check above,
-    and quote its line. The number here is a copy; the enforcing home is that
+    and quote its first line. The number here is a copy; the enforcing home is that
     script's own `BUDGET` constant, and the mode's output quotes the budget it used.
     The mode's second line, `loaded size:`, reports the bytes every session pays for
     at that commit — the index, the instruction files together, and this file's
     *Records* section, each against a constant in the same script — because a line
     budget is met by longer lines; quote it too, and say what grew when it reads `ABOVE`.
+    Its third line, `backlog:`, reads `spec/BACKLOG.md` at that commit: the open entries,
+    the highest number over the backlog and the history file, and any number used twice.
+    Quote it; `DUPLICATE` or `UNNUMBERED` is fixed in this close, before the push.
     **Log-only**, always: it
     never fails the step and never blocks, because a number cannot tell a heavy but
     honest close from a per-slice write-up, so `OVER` is a question the hand-back
@@ -1154,7 +1173,7 @@ Run `/end-phase` when the last slice is done:
    `spec/PROJECT_INDEX_HISTORY.md`** and **the text this close replaced moved there
    with them** (see *Bookkeeping rules*), spec cleanup, memory
    updates worth keeping. The close-out checker's `docs-check` mode is run on the
-   bookkeeping commit, in the agent's shell as at slice step 12, and both its lines quoted.
+   bookkeeping commit, in the agent's shell as at slice step 12, and all three of its lines quoted.
 7. `/sdlc-retro` is **offered**, not required — it extracts the phase's lessons while
    the evidence is fresh, sorting each into a project lesson (into PROJECT_INDEX) or a
    kit lesson (into a report). Declining is the right answer when the phase has nothing
@@ -1164,9 +1183,20 @@ Run `/end-phase` when the last slice is done:
 
 ## Bookkeeping rules
 
-- `spec/PROJECT_INDEX.md` is the single source of truth for phase/slice status, the
-  deferred backlog, and START HERE. It is updated at every slice end and phase end —
-  never left for "later".
+- `spec/PROJECT_INDEX.md` is the single source of truth for phase/slice status and
+  START HERE. It is updated at every slice end and phase end — never left for "later".
+  **The deferred backlog is `spec/BACKLOG.md`**, a file of its own so that a slice,
+  which reads the index whole, does not load every open entry: `/plan-phase`,
+  `/end-phase` and `/sdlc-retro` read it, a slice working an entry reads that entry by
+  number, and `/end-slice` appends to it and searches it. The index carries no count of
+  it and no copy of its highest number.
+- **One number, one home.** Any number this project enforces — the gate baseline, the
+  coverage floor, a cap, a threshold — is recorded in exactly one document, and every
+  other mention links to that home instead of repeating the value. A copy goes stale
+  silently and still looks like a record: one adoption carried a coverage floor in four
+  places, moved it in two, and closed green with the other two wrong. The phase close
+  searches the whole spec set for each old value, so a second home is found rather
+  than trusted; the cheaper fix is never to create one.
 - **A recorded number is reconciled before it is read.** Every number and carried
   claim in these records — the backlog count, each row of the *Records* table, the
   floor, the baseline, the contract's coverage — is re-derived from the tree at phase
@@ -1179,15 +1209,14 @@ Run `/end-phase` when the last slice is done:
 - Owner decisions are recorded where they were made (PROJECT_INDEX or the phase spec)
   with the date.
 - Deferred review findings go to the backlog, not into scope creep; a big enough pile
-  becomes a cleanup slice by owner decision. **A backlog entry's identifier is the next
-  integer above the file's current maximum, read from the file at the moment of the
-  append** — every other step addresses entries by number, and nothing downstream can
-  detect a collision. Once entries have retired, that maximum is taken over the index
-  and its history file together (the history file searched, not loaded): the highest
-  entry retiring lowers the index's own maximum, and the next append would reuse a
-  number an older reference already means. Every slice close asserts the identifiers are unique (one
-  `sort | uniq -d`, empty is the pass), and the phase close asserts it again before it
-  counts them.
+  becomes a cleanup slice by owner decision. **An entry is one line in
+  `spec/BACKLOG.md` that starts with its number, a full stop and a space, and the number
+  is the next integer above the highest in the backlog and its history file together**,
+  read at the moment of the append (both files searched, neither loaded) — every other
+  step addresses entries by number, and the highest entry retiring would otherwise hand
+  its number to the next append. **Every slice close reads the `backlog:` line of
+  `docs-check`**, which counts the open entries and names any number used twice or any
+  entry written without one; the phase close reads it again before it counts them.
 - **A check records its verdict whether or not it found anything.** A lens that ran
   clean, a sweep that triggered on nothing — each writes its negative result where the
   result outlives the session, because a check with no durable negative record cannot
@@ -1239,8 +1268,8 @@ Run `/end-phase` when the last slice is done:
   never an `@` import, which loads the file anyway. Appendix files (unless one's trigger differs) share one
   spec-loading row. The same split governs this file: *Records* is what the daily
   commands load, so it carries current records and nothing kept for history.
-- **Closed items retire out of the index at phase close.** The two growing record
-  sections — the deferred backlog and the Kit friction log — gain entries at every
+- **Closed items retire at phase close.** The two growing records — the deferred
+  backlog (`spec/BACKLOG.md`) and the index's Kit friction log — gain entries at every
   slice close, and without an exit path they only grow: a real
   adoption's index reached 1,820 lines, 69% of it deferred backlog, read by every
   fresh session at start. At `/end-phase` post-merge bookkeeping, items whose line
@@ -1263,8 +1292,9 @@ Run `/end-phase` when the last slice is done:
   (Environment gotchas are bounded — delete when fixed
   — and never retire; Phase History stays, one row per phase.) An item without its
   closing marker never retires — an open entry in the history file is work hidden
-  from every session that acts on the index, so the retirement step re-reads what
-  it just moved and pulls back any entry lacking the marker. The step also checks
+  from every session that acts on the backlog or the index, so the retirement step
+  re-reads what it just moved and pulls back any entry lacking the marker, to the file
+  it left. The step also checks
   that `CLAUDE.md`'s spec-loading table carries the history file's row (its
   never-at-session-start trigger — canonical in the CLAUDE template's table); on a
   project updated rather than re-instantiated the row can be missing, and it is
@@ -1273,5 +1303,5 @@ Run `/end-phase` when the last slice is done:
   and a retro's sweep over **closed** items (repeat counts, oldest-unaddressed)
   reads the history file too (by search, not by loading it, and not counting its
   `## Superseded` sections) — retirement splits that population across two
-  files, and a sweep that reads only the index has a denominator it did not
-  enumerate.
+  files, and a sweep that reads only the backlog and the index has a denominator
+  it did not enumerate.

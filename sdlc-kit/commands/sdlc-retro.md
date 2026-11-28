@@ -23,8 +23,8 @@ project's own. It never opens an issue, never pushes, and never sends anything a
 
 ### 1. Orient and set the window
 
-Read `spec/PROJECT_INDEX.md` (Phase History, deferred backlog, Environment gotchas,
-Notes) and `spec/SDLC.md` (*Records* — gate definition and recorded baseline — plus
+Read `spec/PROJECT_INDEX.md` (Phase History, Environment gotchas, Notes),
+`spec/BACKLOG.md` (the deferred backlog — every open entry is this command's evidence) and `spec/SDLC.md` (*Records* — gate definition and recorded baseline — plus
 the kit version in its header). Where `spec/PROJECT_INDEX_HISTORY.md` exists, sweep
 it too — **all its sections, not only the window's — by search, not by loading it**:
 pull the retired entry lines with their numbers, provenance tags and closing markers
@@ -35,8 +35,8 @@ sections of replaced status text and records, which are history and not entries:
 sweep counts them. The population is unchanged by this: closed items retire there at
 phase close dated by the close that retired them, not by origin, and the questions
 this file's sweeps ask (the same finding three times, what sat unaddressed longest)
-are cross-phase by nature — a sweep that reads only the index, or only the window's
-section, is sweeping a population with its closed half removed. The
+are cross-phase by nature — a sweep that reads only the backlog and the index, or
+only the window's section, is sweeping a population with its closed half removed. The
 window is the phase named in the argument, or the most recent Phase History row.
 
 **When the kit is co-developed alongside this project** — its home repository is on
@@ -264,8 +264,8 @@ ignored (normally byte-identical to upstream
 project holds); for a skill, vendored or kit-written, the installed
 `.claude/skills/<name>/SKILL.md`, cited as `skills/<name>/SKILL.md`; for a template,
 the instantiated file (`spec/SDLC.md`,
-`spec/TESTING.md`, `spec/PROJECT_INDEX.md`, `spec/PRODUCT_CONTRACT.md`,
-`CLAUDE.md`), cited as its
+`spec/TESTING.md`, `spec/PROJECT_INDEX.md`, `spec/BACKLOG.md`,
+`spec/PRODUCT_CONTRACT.md`, `CLAUDE.md`), cited as its
 `templates/*.template.md` source with a note that the quote comes from the
 instantiated copy, placeholders resolved. Kit-repo paths are read directly only when
 step 1's co-development clause applies. Quote the implicated text with a section or
@@ -285,11 +285,12 @@ legitimate outcome and worth recording; a manufactured finding is not.
 
 ### 6. Apply the project half, and hand off the rest
 
-- Apply the project lessons to `spec/PROJECT_INDEX.md` (Notes, Environment gotchas,
-  backlog entries tagged `(retro, <date>)`).
+- Apply the project lessons to `spec/PROJECT_INDEX.md` (Notes, Environment gotchas)
+  and `spec/BACKLOG.md` (entries tagged `(retro, <date>)`, numbered by the rule in that
+  file's header).
 - Flip each Kit-friction-log entry this report absorbed to its absorbed form —
   `- <date> — <friction> — absorbed by retro <date> — <disposition>` — the one shape
-  the log's own comment prescribes and step 2's sweep reads; flipping in any other
+  the log's own section prescribes and step 2's sweep reads; flipping in any other
   wording forks the format the next sweep parses. **The disposition is required, and
   only two of its three values close the entry:** `implemented in <commit>` and
   `ruled unpreventable` are closed; **`RULING OPEN`** is not. Absorption on its own
@@ -297,7 +298,7 @@ legitimate outcome and worth recording; a manufactured finding is not.
   resolution — a hazard absorbed by two consecutive retros, with an owner ruling taken
   on it both times and nothing built, reached **eleven** recorded recurrences while
   every sweep after the first read it as closed.
-- Commit the report and the index together as a docs commit.
+- Commit the report, the index and the backlog together as a docs commit.
 - Before presenting the submit decision, resolve the kit repository URL so a yes can be
   acted on without a second question: `spec/SDLC.md`'s *Kit home repository* line names
   it. On a project adopted before that line existed, the clone URL in the installed
