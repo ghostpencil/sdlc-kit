@@ -10316,3 +10316,11 @@ TFit `6977220`; each `main` clean, `backlog: OK`.
   lens map were not re-run; no file they read changed except as listed. Suites not
   re-run (`gate-hook`, both `tdd-guard`, `skill-ledger`, `impact`, `sdlc-state`,
   `cosmetic`): no file they test changed.
+
+### 102.1 Released — 2026-11-28
+
+Commits d077d98 and 3f1a5c4 fast-forwarded onto `main`; annotated tag `v0.43.1`; release
+run 46199639211 green on its first run. The published archive was downloaded and
+checked: both checksums OK, `VERSION` 0.43.1, `MANIFEST.sha256` 46 of 46 inside the
+unpacked tarball, 47 files, and step 4's marker command shipped with literal `\r\n\t`
+(read with `od -c`). Owed: the three adopter updates to 0.43.1.
