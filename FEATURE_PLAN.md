@@ -10340,3 +10340,9 @@ green locally (TFit 5,224 + 2 skipped; chainmail 216; ai-news 104).
   longer than the line it displaced; the note's "shrinks by what moved" is true of the
   moved bytes only (measured, minor). chainmail had none.
 - No kit defect found by any run.
+
+**Merged and verified 2026-11-28, one at a time, each after its CI gate passed:**
+chainmail `1ade7ab`, ai-news `a97780e`, TFit `d32676c`. Each `main`: both stamps 0.43.1,
+bundle 46 of 46 with 47 files and no `__pycache__`, zero `{{` and `SETUP:`, `backlog:
+OK`, clean tree. TFit's *Records* reads `ABOVE` at 40,504 until its next phase close.
+Nothing owed on the updates.
