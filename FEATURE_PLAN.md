@@ -10190,3 +10190,11 @@ fixes above, so `close-out` and `rederive` read the edited files:
 | `cosmetic-check` | 343 cases on typescript 5.9.3 and 6.0.3, JDK and .NET present, 20 mutations caught, nothing SKIPPED |
 
 Owed now: the commit, the tag and the release, then the three adopter updates (§101.6).
+
+### 101.8 Released — 2026-11-28
+
+Commit 3312fff, fast-forwarded onto `main`; annotated tag `v0.43.0`; release run
+46194574641 green on its first run. The published archive was downloaded and checked:
+both checksums OK, `VERSION` 0.43.0, `MANIFEST.sha256` 46 of 46 inside the unpacked
+tarball, 47 files with the manifest, `templates/BACKLOG.template.md` present. Owed: the
+three adopter updates of §101.6, each with the backlog move and the comment decision.
