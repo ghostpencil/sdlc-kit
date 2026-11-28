@@ -489,7 +489,7 @@ read before it is reconciled is a decision taken twice.
   what the arc decided and measured is the phase spec's. One adoption's "one cheap row per phase" reached 5.3 KB in a
   single row.
 - `spec/BACKLOG.md`: append this close's deferred review findings, by `/end-slice`'s
-  append rule (one line starting with its number; the number above the highest in the
+  append rule (a line starting with its number; the number above the highest in the
   backlog and the history file together).
 - **Archive the closed phase's detail.** If the project accumulated per-slice write-ups
   in PROJECT_INDEX during the arc, move them into that phase's own spec file where one
@@ -517,8 +517,9 @@ read before it is reconciled is a decision taken twice.
   with their own rule — delete when fixed — and never retire; Phase History stays,
   one cheap row per phase.) On first retirement create the file with a one-line
   header — "History of `spec/PROJECT_INDEX.md` and `spec/SDLC.md` *Records* — retired
-  entries and superseded text; nothing here is open." (a file created before 0.42.0
-  says "closed items only"; leave it) — then, this
+  entries and superseded text, and `/sdlc-update`'s answered fold markers; nothing here
+  is open." (a file created before 0.42.0 says "closed items only", one before 0.43.1
+  omits the fold markers; leave either) — then, this
   close and every close, append one dated section (`## Retired at Phase NN close —
   <date>`) and move the entries **verbatim** — any numbering, provenance tags, and
   markers intact, so an old reference to an entry still resolves. Then the step's
@@ -530,8 +531,10 @@ read before it is reconciled is a decision taken twice.
   Nothing is deleted, and no session reads the history file at start — its
   spec-loading trigger belongs in `CLAUDE.md`'s table (the `CLAUDE.template.md`
   row: never at session start, only tracing a retired item or a superseded status
-  line or record; `/sdlc-retro`'s closed-item sweeps and `/end-slice`'s search for
-  the highest backlog number are the other sanctioned reads, both by search). **Check that table now**: if
+  line or record; `/sdlc-retro`'s closed-item sweeps, `/end-slice`'s search for
+  the highest backlog number and `/sdlc-update`'s search of *Fold markers answered*
+  are the other sanctioned reads, all by search). A `## Fold markers answered` section
+  is `/sdlc-update`'s and stays where it is; this close appends after it. **Check that table now**: if
   this project's `CLAUDE.md` lacks the row — an adoption updated rather than
   re-instantiated — add it in this docs commit, or every retired item becomes
   unfindable by the rule that was supposed to make retirement safe.
@@ -628,7 +631,7 @@ read before it is reconciled is a decision taken twice.
   a phase close adds the history row and folds the backlog, so `OVER` here is
   expected and is answered in one clause. The third line, `backlog:`, is read again
   here because this commit retired entries and appended others: its open count is the
-  number the next arc starts from, and `DUPLICATE` or `UNNUMBERED` is fixed before this
+  number the next arc starts from, and `DUPLICATE`, `UNNUMBERED` or `MISPLACED` is fixed before this
   step ends, as `/end-slice` fixes it. An install older than 0.42.0 prints one
   line, one older than 0.43.0 two, and a project whose `spec/SDLC.md` has no checker note has no line to run —
   say so either way; never guess an invocation.

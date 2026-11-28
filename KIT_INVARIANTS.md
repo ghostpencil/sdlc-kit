@@ -254,7 +254,9 @@ close-out checker's **backlog line**
 (0.43.0, `tools/close-out-check.py`: a number used twice in `spec/BACKLOG.md`, a number
 reused after its entry retired, and an entry written as a bullet must each be seen to
 be named; a closed entry must be seen not counted open; and backlog lines must be seen
-to join the line budget), setup's **`SETUP:` comment check** (0.43.0: a tagged comment
+to join the line budget; 0.43.1 - a closing marker on an entry's continuation line
+must be seen named `MISPLACED`, one closed on its numbered line under wrapped detail
+seen counted closed, and a heading seen to end an entry), setup's **`SETUP:` comment check** (0.43.0: a tagged comment
 left in an instantiated file must be seen as a non-zero count, and a comment's tail left
 behind by a deletion that stopped short must be seen in the `-->` count), the
 retro's **open-ruling sweep** (an absorbed entry with nothing built must be seen to be

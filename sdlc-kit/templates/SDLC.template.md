@@ -168,9 +168,11 @@ after the edit-time hook's record —
 `Hook re-derive declined: <script> at kit <the target offered> (<date>)` — which stops
 the question being asked again until that script's template changes, and a later
 accepted re-derive marks it superseded rather than removing it. A process rule the
-owner says this file holds in other words is one dated line after those —
-`Fold marker answered: <version> "<marker>" — reworded on purpose (<date>)` — so the
-update does not ask it again. **A note that names an
+owner says this file holds in other words is answered once, and the answer is
+not kept here: it is one dated line in `spec/PROJECT_INDEX_HISTORY.md` under *Fold
+markers answered* — `Fold marker answered: <version> "<marker>" — reworded on purpose
+(<date>)` — because only `/sdlc-update` reads it and this section is loaded at every
+slice. **A note that names an
 artifact, a mode or a CLI is updated by whoever changes that thing**: installing or
 removing a hook file, arming or disarming deny, adding a CLI. Nothing else will.
 
@@ -1015,7 +1017,8 @@ Run `/end-slice` when the slice's exit criteria are met:
     budget is met by longer lines; quote it too, and say what grew when it reads `ABOVE`.
     Its third line, `backlog:`, reads `spec/BACKLOG.md` at that commit: the open entries,
     the highest number over the backlog and the history file, and any number used twice.
-    Quote it; `DUPLICATE` or `UNNUMBERED` is fixed in this close, before the push.
+    Quote it; `DUPLICATE`, `UNNUMBERED` or `MISPLACED` is fixed in this close, before the
+    push.
     **Log-only**, always: it
     never fails the step and never blocks, because a number cannot tell a heavy but
     honest close from a per-slice write-up, so `OVER` is a question the hand-back
@@ -1209,14 +1212,15 @@ Run `/end-phase` when the last slice is done:
 - Owner decisions are recorded where they were made (PROJECT_INDEX or the phase spec)
   with the date.
 - Deferred review findings go to the backlog, not into scope creep; a big enough pile
-  becomes a cleanup slice by owner decision. **An entry is one line in
-  `spec/BACKLOG.md` that starts with its number, a full stop and a space, and the number
+  becomes a cleanup slice by owner decision. **An entry in `spec/BACKLOG.md`
+  starts on a line with its number, a full stop and a space, and the number
   is the next integer above the highest in the backlog and its history file together**,
   read at the moment of the append (both files searched, neither loaded) — every other
   step addresses entries by number, and the highest entry retiring would otherwise hand
   its number to the next append. **Every slice close reads the `backlog:` line of
-  `docs-check`**, which counts the open entries and names any number used twice or any
-  entry written without one; the phase close reads it again before it counts them.
+  `docs-check`**, which counts the open entries and names any number used twice, any
+  entry written without one and any closing marker off its entry's numbered line; the
+  phase close reads it again before it counts them.
 - **A check records its verdict whether or not it found anything.** A lens that ran
   clean, a sweep that triggered on nothing — each writes its negative result where the
   result outlives the session, because a check with no durable negative record cannot

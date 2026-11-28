@@ -254,18 +254,26 @@ installed version forward. A rule missed at an earlier hop sits below every late
 diff, and the spec, which wins over the commands, goes on stating the old rule. One
 adopter's spec missed two releases' rules this way, each found by chance, and a
 reading of three adopters' specs found six more. So for **every** row below whose
-version is no newer than the target, whatever the installed version, run
-`grep -cF -- '<marker>' spec/SDLC.md`, skipping a row the spec's *Records* already
-answers (`Fold marker answered:`, below). List
+version is no newer than the target, whatever the installed version, write the marker
+to a one-line file (seven markers hold a `'`, so no shell quoting carries every one) and
+run `tr '\r\n\t' '   ' < spec/SDLC.md | tr -s ' ' | grep -cF -f <that file>` — line
+breaks, CRs and tabs folded into single spaces, because a spec hard-wraps and a phrase
+split across two lines is not absent. Skip a row already answered: `Fold marker
+answered:` lines (below) live in `spec/PROJECT_INDEX_HISTORY.md` under *Fold markers
+answered*, and in *Records* until 0.43.1's note moves them; a history file that does
+not exist holds no answers. List
 each absent marker at this halt with its rule and the current template's text for
 that rule, as a numbered decision (`Decision N: <version> <rule> — fold now / reworded
-on purpose`). An absence is a question, not proof: a spec that wraps a line inside
-the phrase, or tags it `(kit X.Y.Z)`, hides a rule it holds, so read the section
-before you call it missing. A fold the owner takes goes into this update's spec
-change. A "reworded on purpose" answer is recorded once in *Records*, after the
-hook-script re-derive lines: `Fold marker answered: <version> "<marker>" — reworded
-on purpose (<date>)`. Without that record the question would come back at every
-update.
+on purpose`). An absence is a question, not proof: a spec that tags the phrase
+`(kit X.Y.Z)`, splits it with markup, or holds the rule in its own words hides a rule
+it holds, so read the section before you call it missing. A fold the owner takes goes
+into this update's spec change. A "reworded on purpose" answer is recorded once in
+`spec/PROJECT_INDEX_HISTORY.md`, in its `## Fold markers answered` section (added at the
+end of the file where it has none; later phase closes append after it): `Fold marker
+answered: <version> "<marker>" — reworded on purpose (<date>)`. Where the file is absent it is created with the header `/end-phase` gives
+it, and that header names the section. Without the record the question would come back
+at every update; in *Records*, which every slice loads, ten of them were 2 KB that only
+this command reads.
 
 The markers are phrases from the current `SDLC.template.md`, one line each, and each
 occurs there exactly once. **The table starts at the first release** (0.43.0 added the
@@ -321,7 +329,7 @@ their release's note, which is how they were missed. A note dated before 0.32.0 
 | 0.27.0 | a retro's absorption does not close a gotcha | `absorption records that the finding was transmitted` |
 | 0.27.0 | a check records its negative verdict | `check records its verdict whether or not` |
 | 0.27.0 | a mutation is undone by inverting the edit | `inverting the edit that made it` |
-| 0.27.0 | a backlog entry starts with its number, the next integer up | `starts with its number, a full stop and a space, and the number` |
+| 0.27.0 | a backlog entry starts with its number, the next integer up | `with its number, a full stop and a space, and the number` |
 | 0.29.0 | a control row records its catch and reach | `flagged state arises in ordinary operation` |
 | 0.29.0 | the baseline names its commit | `commit it was measured at` |
 | 0.31.0 | `verify:` names what it did not exercise | `not exercised: <what could not be reached` |
@@ -360,6 +368,9 @@ their release's note, which is how they were missed. A note dated before 0.32.0 
 | 0.43.0 | the coverage floor only ever raises | `The floor only ever raises.` |
 | 0.43.0 | the approved-libraries list is claim-only | `This is the one home for the list.` |
 | 0.43.0 | the model pin statement is claim-only | `A pin statement here is claim-only between edits` |
+| 0.43.1 | a closing marker goes on the entry's numbered line | `any closing marker off its entry` |
+| 0.43.1 | `MISPLACED` is fixed before the push | `MISPLACED` |
+| 0.43.1 | answered fold markers live in the history file | `is answered once, and the answer is` |
 
 ### 5. Apply
 
@@ -889,15 +900,23 @@ their release's note, which is how they were missed. A note dated before 0.32.0 
     comment and all; the index's opening sentence takes the template's. Check the move
     as the 0.42.0 moves are checked: each entry, read back from the new file, is one
     byte-for-byte span of `git show HEAD:spec/PROJECT_INDEX.md` and is gone from the
-    working index. **Then the prefix, which is a rewrite the move does not cover and is
-    shown to the owner as its own hunk:** an entry starts with its number, a full stop
+    working index. A line in the section that belongs to no entry — a note, a pointer
+    to retired numbers, a stated next number — is not an entry and is not moved as
+    one: a stated next number or count is a second home for the maximum and goes, and
+    any other note is shown to the owner with where it will live (left under the
+    `## Entries` heading as a loose `- ` line, it reads `UNNUMBERED`). An entry's own
+    continuation lines move with it, wrapped as they are. **Then the prefix, which is a
+    rewrite the move does not cover and is shown to the owner as its own hunk:** an
+    entry starts with its number, a full stop
     and a space. An entry written `- 9. ` loses the bullet and nothing else; an entry
     with no number is given the next integer above the highest in the backlog and the
     history file together, and each number minted is listed. Entries already in
     `spec/PROJECT_INDEX_HISTORY.md` are never rewritten; the observer reads their
     numbers with or without the bullet. Commit, run `docs-check`, and show the owner
     the `backlog:` line: `OK` with the count just moved is the pass, and `UNNUMBERED`
-    or `DUPLICATE` is fixed before this update ends.
+    or `DUPLICATE` is fixed before this update ends. The same commit's `docs budget:`
+    line reads `OVER` — every moved line and the header count as added — and that
+    one-time reading is the move, not a slice write-up; say so beside it.
   - **A project that already keeps its backlog in a file of its own** keeps the file: at
     another path it is moved to `spec/BACKLOG.md` with `git mv`, on the owner's yes. The
     redirect it wrote for itself goes — the paragraph in `spec/SDLC.md` saying the
@@ -925,15 +944,45 @@ their release's note, which is how they were missed. A note dated before 0.32.0 
     The *Records* paragraphs are the marker rows above. Copy each from its template.
   - **A project that kept the template's comments is offered their removal, as one
     decision.** Count them first (`grep -c '<!--'` per instantiated file) and say what
-    they cost in bytes. Remove a comment only where its text is the text the installed
-    version's template has at that place; one the project edited is shown, not
-    removed. Do this after the body text above is in, so no rule is deleted before it
+    they cost in bytes. Remove a comment only where its text is a kit template's at that
+    place — the installed version's, an older release's an earlier update never folded,
+    or either with setup's own wording where it resolved a placeholder inside the
+    comment; read the release's template with `git show v<X.Y.Z>:` in the kit clone.
+    One the project edited is shown, not removed. Do this after the body text above is in, so no rule is deleted before it
     has its new home. The cost of saying yes, stated: a later template change inside a
     setup comment no longer folds by exact match — it is skipped (step 4) and its
     release's note carries anything a resolved note must gain. The cost of saying no:
     the comments stay in files every slice loads, and they are no longer the kit's
     statement of any rule.
   - **Nothing to prove or record for the observer:** the third line is log-only.
+- **0.43.1 corrects what the three 0.43.0 updates ran into.** Nothing here differs by
+  CLI.
+  - **Arrives by copy:** the commands, and `.github/hooks/sdlc-close-out.sh`, whose
+    `backlog:` line now reads `MISPLACED` for a closing marker on an entry's
+    continuation line — only the numbered line is read for it, so such an entry counted
+    open and never retired. Run `docs-check` after the copy and quote the line; a
+    `MISPLACED` is fixed in this update by moving the marker to the end of its entry's
+    numbered line.
+  - **An entry may wrap.** `spec/BACKLOG.md` is project-owned: hand the owner its
+    header's two changed paragraphs from `templates/BACKLOG.template.md` — an entry
+    *starts* on a line with its number and may run on below it, and it closes on that
+    numbered line. No entry is rewritten: every adopter's entries wrap, and the
+    template's "one line" was the defect.
+  - **`Fold marker answered:` lines leave *Records* — one decision, on the owner's yes,
+    in the update's spec commit:** each such line in `spec/SDLC.md`, verbatim, to a
+    `## Fold markers answered` section at the end of `spec/PROJECT_INDEX_HISTORY.md`
+    (the file created with `/end-phase`'s header where absent), checked as the 0.42.0
+    moves are — read back from the history file, each is one byte-for-byte span of
+    `git show HEAD:spec/SDLC.md`, and it is gone from the working file. Step 4 searches
+    there from now on. Quote `docs-check`'s `loaded size:` line before and after:
+    *Records* shrinks by what moved. On no, the lines stay and step 4 still finds them.
+  - **`CLAUDE.md` is project-owned: hand the owner one change** — the history file's
+    spec-loading row gains `/sdlc-update`'s search of *Fold markers answered*.
+  - **Rules to fold from `templates/SDLC.template.md`** — step 4's table carries three
+    new 0.43.1 rows: the *Bookkeeping rules* backlog bullet (an entry starts on its
+    numbered line), slice step 12's quote line (`MISPLACED` joins the statuses fixed
+    before the push), and the *Records* preamble's sentence naming the answered lines'
+    new home.
 - **Project-owned hook scripts: walk the owner through every template change, and
   offer to apply it — with review.** Five scripts are instantiated from templates and
   then owned by the project: `.github/hooks/sdlc-gate.sh` (from
@@ -1002,8 +1051,10 @@ their release's note, which is how they were missed. A note dated before 0.32.0 
      a summary alone.
   4. **On yes:** write the proposed file — with every conflict resolved the way the
      owner chose, and no `<<<<<<<` marker left in it — then check its syntax (`sh -n`
-     with an `sh` that resolves, Git Bash's on Windows; `python -m py_compile` for the
-     `.py`), then run the proof `sdlc-setup.md` runs when it installs that file.
+     with an `sh` that resolves, Git Bash's on Windows; for the `.py`,
+     `python -c "import ast, sys; ast.parse(open(sys.argv[1], encoding='utf-8').read())" <file>`,
+     which parses without writing — `py_compile` leaves a `__pycache__` beside the hook
+     that a broad `git add` commits), then run the proof `sdlc-setup.md` runs when it installs that file.
      Record the proof's catch, named, and its reach note, where setup records them.
      **A re-derive record replaces the last one.** The row keeps one current record —
      the kit version the script was last derived at, the date, the catch and its reach
@@ -1224,7 +1275,8 @@ their release's note, which is how they were missed. A note dated before 0.32.0 
   backlog move into `spec/BACKLOG.md` (a verbatim template copy plus the entries moved
   verbatim, the entry-prefix rewrite and the project's own redirect text removed, each
   shown as its own hunk) and its removal of unedited template comments, each on the
-  owner's yes to its decision; and the
+  owner's yes to its decision; the 0.43.1 note's move of `Fold marker answered:` lines,
+  verbatim, from *Records* into `spec/PROJECT_INDEX_HISTORY.md`; and the
   empty `spec/PRODUCT_CONTRACT.md` the 0.23.0 note (`reference/UPDATE_NOTES.md`) creates
   — a verbatim template copy, only when absent, never content.
   **A further exception is the friction closure step 4 proposed:** once the verify above

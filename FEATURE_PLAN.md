@@ -10287,3 +10287,32 @@ TFit [#80](https://github.com/ghostpencil/tfit-qa-app/pull/80), chainmail
 
 Owed: the three follow-up merges; building items 1 and 6 in the kit (with 2–5 and 7) as
 the next patch release.
+
+Follow-ups merged and verified the same day: chainmail `09a05b2`, ai-news `e6cf615`,
+TFit `6977220`; each `main` clean, `backlog: OK`.
+
+## 102. 0.43.1 — the seven §101.9 items built — 2026-11-28, branch `0.43.1`
+
+| item | built |
+|---|---|
+| 1 | an entry *starts* on its numbered line and closes there (`BACKLOG.template.md`, *Bookkeeping rules*, `end-slice`, `end-phase`, setup's Existing seed); `docs-check` reads `MISPLACED` for a closing marker on an open entry's continuation line, a heading ends an entry |
+| 2, 3, 5 | the 0.43.0 note: non-entry lines in the old section; a comment matching an older release's template, or setup's placeholder rewording, is the kit's; the move commit's one-time `OVER` |
+| 4 | the walk-through parses a `.py` with `ast.parse`, writing nothing |
+| 6 | `Fold marker answered:` lines live in `spec/PROJECT_INDEX_HISTORY.md` under *Fold markers answered*; the 0.43.1 note moves existing ones on the owner's yes, under the move check; the history header, `/end-phase` and the `CLAUDE.md` row name the new reader |
+| 7 | step 4's search folds line breaks, CRs and tabs, and reads the marker from a file |
+
+- **Measured before release:** the new checker reads `OK` on all three adopters'
+  `main` (TFit's 1,229 backlog lines included), so nothing is flagged that is not
+  wrong. `close-out-check` 28 unit + 28 docs cases, 47 mutations caught (four new);
+  `rederive-check` 84 marker rows; `shipped-lint-check` green.
+- **The 0.27.0 marker moved** to `with its number, a full stop and a space, and the
+  number` — a substring of the 0.43.0 wording, so adopters already on 0.43.0 are not
+  re-asked a rule they hold.
+- **Release review** (one reader over the diff, invariants 2, 8, 13, 14 and the awk):
+  nine findings, all fixed. The serious one was mine: a heredoc patch turned step 4's
+  `'\r\n'` into a real line break inside the shipped command, the trap memory already
+  records — the manifest hashed the broken text cleanly. Fixed with the editor.
+- **Scoped, not a full `/kit-check`:** reading passes 1, 3, 5, 9–12, 15, 16 and the
+  lens map were not re-run; no file they read changed except as listed. Suites not
+  re-run (`gate-hook`, both `tdd-guard`, `skill-ledger`, `impact`, `sdlc-state`,
+  `cosmetic`): no file they test changed.

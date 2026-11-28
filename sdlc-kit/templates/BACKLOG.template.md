@@ -10,10 +10,11 @@ where `/end-phase` presents it.
 working an entry reads that entry by number, by search. `/end-slice` appends to it and
 searches it, and never loads it.
 
-**An entry is one line, and it starts with its number, a full stop and a space** —
-`12. ` at the start of the line, no bullet before it. The close-outs' `docs-check`
-reads that prefix to count the open entries and report a number used twice, so an
-entry written any other way is not counted. After the number: what, where, why
+**An entry starts on a line of its own with its number, a full stop and a space** —
+`12. ` at the start of the line, no bullet before it. Its detail may run on below it,
+indented, up to the next entry or heading. The close-outs' `docs-check` reads that
+prefix to count the open entries and report a number used twice, so an entry written
+any other way is not counted. After the number: what, where, why
 deferred; the cause marked **measured** (reproduced or observed) or **suspected**
 (inferred); and where it came from, e.g. `(slice review, 2026-07-19)` or
 `(whole-arc review, PR #2)`. Provenance is what makes the pile triageable months later.
@@ -31,8 +32,10 @@ integer by the rule above, and the entry carries its old number in its own text:
 entry, so the number would still be used twice and the collision would never clear. A
 search for the old number finds the `(was 37)`.
 
-**An entry closes on its own line:** `— done (<fix commit>)` or
-`— dropped (owner, <date>)`. An entry without one of those never retires. A
+**An entry closes on its numbered line:** `— done (<fix commit>)` or
+`— dropped (owner, <date>)`, at the end of that line however far the entry wraps. An
+entry without one of those there never retires; `docs-check` reads `MISPLACED` for a
+marker it finds on a continuation line instead. A
 half-delivered entry is split: the delivered part is marked done, and the remainder
 opens as a new numbered entry whose provenance names the one it came from.
 

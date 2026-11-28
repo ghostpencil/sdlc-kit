@@ -479,9 +479,9 @@ the index predates 0.43.0: say so, write there, and expect `backlog: n/a` below.
   so the two can only diverge across kit releases and never per project — the
   observer's own output quotes the budget it actually used, which is the value to
   believe.
-- Append deferred review findings to `spec/BACKLOG.md`, each **one line that starts
-  with its number, a full stop and a space** (`37. `, no bullet before it — the file's
-  header states the shape), then the rationale,
+- Append deferred review findings to `spec/BACKLOG.md`, each **starting on a line with
+  its number, a full stop and a space** (`37. `, no bullet before it — the file's
+  header states the shape, and where a closing marker goes), then the rationale,
   provenance (e.g. "(slice review, <date>)"), and the cause marker from step 4's
   triage (**measured** / **suspected**). **The number is the next integer above
   the highest in the backlog and `spec/PROJECT_INDEX_HISTORY.md` together, read at the
@@ -578,7 +578,9 @@ highest number over the backlog and the history file, and any number used twice.
 **`DUPLICATE` is fixed here, before the push**: renumber the later-provenance entry to
 the next integer above the highest id it reports, keep the old number in its text as
 `(was N)` (never a line of its own), amend the docs commit and re-run. **`UNNUMBERED`** means an entry was written as a
-bullet, which the line cannot count: give it its number the same way. `n/a` is a
+bullet, which the line cannot count: give it its number the same way. **`MISPLACED`**
+means a closing marker sits on a continuation line, where it is not read: move it to
+the end of that entry's numbered line. `n/a` is a
 project whose backlog is still in its index. An install
 older than 0.42.0 prints the first line only, and one older than 0.43.0 the first two.
 It is **log-only**: it
@@ -609,8 +611,8 @@ checked, each seen to fail), **RED evidence per behavior batch** (the command, t
 line, the exit code — with `not observed` stated, never omitted), **verification outcome**
 (the verdicts, or skipped with the reason), **the record check's quoted output** (step 8 —
 COMPLETE, or how an INCOMPLETE was remediated), **the docs budget lines** (step 9 — all three quoted,
-an `OVER` or `ABOVE` answered rather than merely reported, and a `DUPLICATE` or
-`UNNUMBERED` fixed), **`unguarded while paused: N`**
+an `OVER` or `ABOVE` answered rather than merely reported, and a `DUPLICATE`,
+`UNNUMBERED` or `MISPLACED` fixed), **`unguarded while paused: N`**
 (step 1's count, with each pause's logged reason when it is not `0`), **the final architecture footprint**
 (below, where the project has one), any tool substituted for one this file names, and
 commit hashes. End with: **safe to `/clear`**.

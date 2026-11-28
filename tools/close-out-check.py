@@ -322,9 +322,14 @@ MUTATIONS = [
      "        if (n > max) max = n\n        if (n in seen)", "        if (n in seen)"),
     ("backlog_old_history_bullets_unread", "his && /^(- )?[0-9]+\\. / {", "his && /^[0-9]+\\. / {"),
     ("backlog_closed_counted_open",
-     "if ($0 !~ /\\342\\200\\224 (done|dropped) \\(/) open++", "open++"),
+     "if ($0 !~ /\\342\\200\\224 (done|dropped) \\(/) { open++; cur = n }", "open++; cur = n"),
+    ("backlog_closed_entry_quote_read_as_misplaced", 'total++; cur = ""', "total++; cur = n"),
     ("backlog_dropped_marker_unread", "(done|dropped)", "(done)"),
-    ("backlog_bullets_silent", "      !his && /^- / { loose++; next }\n", ""),
+    ("backlog_bullets_silent", "      !his && /^- / { loose++; cur = \"\"; next }\n", ""),
+    ("backlog_misplaced_marker_unread",
+     "      !his && cur != \"\" && /\\342\\200\\224 (done|dropped) \\(/ { mis = mis \" \" cur; cur = \"\" }\n", ""),
+    ("backlog_heading_does_not_end_an_entry", "      !his && /^#/ { cur = \"\"; next }\n", ""),
+    ("backlog_misplaced_not_reported", 'elif [ -n "$BMIS" ]; then', 'elif false; then'),
     ("backlog_ignores_ref", 'git cat-file -p "$REF:$BKL"', 'git cat-file -p "HEAD:$BKL"'),
     ("backlog_history_ignores_ref", 'git cat-file -p "$REF:$HIS"', 'git cat-file -p "HEAD:$HIS"'),
     ("backlog_line_not_logged", '"$NOW" "$MSG" "$NOW" "$SIZE" "$NOW" "$BLOG" >>',
@@ -543,9 +548,10 @@ def _s_records_multibyte(b):
     return ["docs-check"]
 
 
-# ---- the backlog line (0.43.0). The backlog is its own file; an entry is one line
-# starting with its number. Texts are ASCII apart from the closing marker's em dash,
-# which is three bytes - the sizes below are computed, never typed.
+# ---- the backlog line (0.43.0). The backlog is its own file; an entry starts on a
+# line with its number, and may wrap below it (0.43.1). Texts are ASCII apart from
+# the closing marker's em dash, which is three bytes - the sizes below are computed,
+# never typed.
 
 _B_HEAD = "# Deferred backlog\n\nAn entry starts with its number, e.g. `12. `, and\n12 of them is fine.\n\n## Entries\n\n"
 _B_MIXED = (_B_HEAD + "1. open one (slice review)\n"
@@ -632,6 +638,33 @@ def _b_renumbered_clears(b):
     b.add_commit("docs: the collision renumbered\n")
     return ["docs-check"]
 
+def _b_misplaced(b):
+    # 0.43.1: entries wrap at every adopter. A marker on entry 4's continuation line
+    # leaves it counted open; it must be named, and entry 5's must not be.
+    _d_seed(b)
+    b.write("spec/BACKLOG.md", _B_HEAD + u"4. open, wrapped\n   detail\n   — done (abc1234)\n"
+            u"5. other\n   more detail\n")
+    b.add_commit("docs: a close written on the wrong line\n")
+    return ["docs-check"]
+
+def _b_wrapped_ok(b):
+    # A wrapped entry with sub-items and a blank-line paragraph, closed on its
+    # numbered line: counted closed, nothing misplaced.
+    _d_seed(b)
+    # Its detail quotes another entry's marker, which is not this entry's close.
+    b.write("spec/BACKLOG.md", _B_HEAD + u"4. closed — done (abc1234)\n   detail, like 3\n"
+            u"   — dropped (owner, 2026-01-01)\n   - a sub-item\n\n   a second paragraph\n5. open\n")
+    b.add_commit("docs: wrapped entries\n")
+    return ["docs-check"]
+
+def _b_heading_ends_entry(b):
+    # A heading after the last entry ends it: a marker quoted in a later section is
+    # not that entry's.
+    _d_seed(b)
+    b.write("spec/BACKLOG.md", _B_HEAD + u"4. open\n\n## Notes\n\nEntry 3 closed — done (abc1234), now in history.\n")
+    b.add_commit("docs: a note section\n")
+    return ["docs-check"]
+
 
 # (name, setup(bench) -> argv, stdout must-contain, stdout must-NOT-contain)
 DOCS_CASES = [
@@ -659,6 +692,13 @@ DOCS_CASES = [
      ["backlog: DUPLICATE - id 4 used twice", "in HEAD~1)"], ["backlog: OK"]),
     ("backlog_renumbered_with_was_clears", _b_renumbered_clears,
      ["backlog: OK - 3 open of 3 entries, highest id 5"], ["DUPLICATE", "UNNUMBERED"]),
+    ("backlog_marker_on_continuation_is_misplaced", _b_misplaced,
+     ["backlog: MISPLACED - a closing marker sits on a continuation line of entry 4,",
+      "2 open of 2 entries", "Log-only - nothing is blocked"], ["backlog: OK", "entry 4 5"]),
+    ("backlog_wrapped_entry_closed_on_its_line_is_ok", _b_wrapped_ok,
+     ["backlog: OK - 1 open of 2 entries, highest id 5"], ["MISPLACED", "UNNUMBERED"]),
+    ("backlog_heading_ends_an_entry", _b_heading_ends_entry,
+     ["backlog: OK - 1 open of 1 entries"], ["MISPLACED"]),
     ("size_small_index_reads_within", _s_small,
      ["loaded size: within - spec/PROJECT_INDEX.md 30 bytes (+23 in HEAD) of 64000",
       "instruction files 0 of 40000", "spec/SDLC.md Records 0 of 40000"], ["ABOVE"]),

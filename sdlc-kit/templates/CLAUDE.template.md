@@ -156,7 +156,7 @@ Load a spec file ONLY for its trigger. If you open a spec, say which one.
 | File | Load only when |
 |---|---|
 | `spec/SDLC.md` | its *Records* section whenever a command reads a gate, baseline, coverage-floor, hook/guard/checker-note, or model-policy value (a handful of values live at the step that uses them — *Records*' preamble names each); the rest of the file only for process questions or when a command seems to conflict with process |
-| `spec/PROJECT_INDEX_HISTORY.md` | never at session start — only when tracing a retired (closed) backlog entry or friction line, or a superseded status line or record, or in `/sdlc-retro`'s closed-item sweeps; `/end-slice` searches it, never loads it, for the highest backlog number |
+| `spec/PROJECT_INDEX_HISTORY.md` | never at session start — only when tracing a retired (closed) backlog entry or friction line, or a superseded status line or record, or in `/sdlc-retro`'s closed-item sweeps; `/end-slice` searches it, never loads it, for the highest backlog number; `/sdlc-update` searches its *Fold markers answered* |
 | `spec/TESTING.md` | invoking the TDD skill (always read first); writing/modifying tests |
 | `spec/PHASE_NN_*.md` | working the current phase (pointer in PROJECT_INDEX) — the phase spec itself, not its appendix (next row) |
 | `spec/PHASE_NN_*_NOTES.md` | any phase's appendix: only when a slice needs the evidence behind a decision the phase spec records — never at session start, never in place of the phase spec. This one row covers every phase; do not add a row per appendix unless its trigger differs from this one |

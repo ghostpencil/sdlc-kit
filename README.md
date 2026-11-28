@@ -558,9 +558,11 @@ handed to you to fold in — and the per-version transition notes name each one.
 
    Then look for every process rule an earlier update missed. The command's step 4
    carries a table of marker phrases, one per rule in `SDLC.template.md`, from the first release
-   on; each absent from your `spec/SDLC.md` is put to you as a numbered decision: fold
-   the rule now, or record it as reworded on purpose (`Fold marker answered:` in
-   *Records*), so it is not asked again.
+   on; each absent from your `spec/SDLC.md` (searched with line breaks folded, so a
+   wrapped phrase still matches) is put to you as a numbered decision: fold the rule
+   now, or record it as reworded on purpose (`Fold marker answered:` in
+   `spec/PROJECT_INDEX_HISTORY.md`, kept out of the *Records* every slice loads), so it
+   is not asked again.
 
    A template change that lies wholly inside a `<!-- SETUP:` comment is not handed to
    you: from 0.43.0 such a comment is an instruction to `/sdlc-setup`, deleted when
@@ -716,7 +718,9 @@ handed to you to fold in — and the per-version transition notes name each one.
    your yes to its one decision: the backlog's move into `spec/BACKLOG.md` (a verbatim
    template copy and the entries moved verbatim, with the entry-prefix rewrite and
    your own redirect text removed, each shown as its own hunk), and the removal of
-   template comments your project still holds unedited. The empty `spec/PRODUCT_CONTRACT.md`
+   template comments your project still holds unedited; the 0.43.1 note moves your
+   `Fold marker answered:` lines, verbatim, from *Records* into
+   `spec/PROJECT_INDEX_HISTORY.md`. The empty `spec/PRODUCT_CONTRACT.md`
    the 0.23.0 note (`reference/UPDATE_NOTES.md`) creates is
    another: a verbatim template copy, only when absent. An update that did not
    ask does not record an answer. And each `RULING OPEN` friction entry you confirm the

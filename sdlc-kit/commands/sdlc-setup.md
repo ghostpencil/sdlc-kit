@@ -799,8 +799,9 @@ Keep interviewing until a round surfaces nothing new. Then scaffold, in order:
    - `spec/PROJECT_INDEX.md` — seeded with reality: current status, a few Phase
      History rows from git history (pre-SDLC is fine), in-flight work in START HERE.
    - `spec/BACKLOG.md` — `BACKLOG.template.md` copied as-is, then the known issues as
-     entries in the shape its header states: one line each, starting `1. `, `2. `, …,
-     with what, where, the cause marker and `(adoption, <date>)` as provenance. A
+     entries in the shape its header states: each starting on a line with its number
+     (`1. `, `2. `, …), detail indented below where it needs more than the line, with
+     what, where, the cause marker and `(adoption, <date>)` as provenance. A
      `BACKLOG.md` the project already has, at any path, is a name collision, already put
      to the owner at step 2 as an existing index is — never overwrite it and never merge
      its items in unasked.

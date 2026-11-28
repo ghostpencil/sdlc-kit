@@ -14,6 +14,42 @@ non-installed reference docs, which are read at `/sdlc-setup` time and never re-
 to an already-adopted project; where one changes a project-owned file's template, the
 update command's version note says what to carry over by hand.
 
+## 0.43.1 — unreleased
+
+What the three 0.43.0 updates ran into (`FEATURE_PLAN.md` §101.9). Every adopter is on
+0.43.0; this release changes what their next update does and closes one hazard in the
+checker.
+
+### Fixed
+- **[installable]** **A closing marker off an entry's numbered line is reported.**
+  Every adopter's entries wrap (TFit's 250 take 1,229 lines), and `docs-check` reads the
+  marker only on the numbered line, so an entry closed on a continuation line counted
+  open and never retired. The `backlog:` line now reads `MISPLACED` naming the entry; a
+  heading ends an entry. `tools/close-out-check.py`: 3 new docs cases, 3 new mutations,
+  all caught; none of the three adopters' backlogs reads anything but `OK`.
+- **[adoption-only]** **An entry may wrap.** `BACKLOG.template.md` and *Bookkeeping
+  rules* said an entry "is one line", which no adopter's entries are and TFit's could
+  not be without losing their structure. An entry now *starts* on a line with its
+  number and closes on that line; `/end-slice` and `/end-phase` say the same.
+- **[installable]** **`Fold marker answered:` lines leave *Records*.** Only
+  `/sdlc-update` reads them, and ten of them put TFit's *Records*, which every slice
+  loads, over its budget. They live in `spec/PROJECT_INDEX_HISTORY.md` under *Fold
+  markers answered*; the 0.43.1 note moves existing ones under the move check.
+- **[installable]** **The marker search folds line breaks.** Seven rules TFit held, and
+  two at ai-news, read as absent because a hard wrap split the phrase.
+- **[installable]** The 0.43.0 note now says what to do with a non-entry line in the
+  old backlog section (chainmail's "New entries continue at 19" read `UNNUMBERED`),
+  that the move's commit reads `docs budget: OVER` once, and that a comment matching an
+  older release's template, or setup's rewording of a placeholder inside it, is still
+  the kit's to remove. The hook walk-through's syntax check for a `.py` parses without
+  writing a `__pycache__`.
+- **From the release review:** the marker search reads the marker from a file (seven
+  markers hold a `'`) and folds tabs and CRs too; three 0.43.1 marker rows; setup's
+  Existing mode seeds entries in the new shape; the history file's header, `/end-phase`
+  and `CLAUDE.template.md`'s row name `/sdlc-update` as a reader; the answered-marker
+  move is put to the owner; and a closed entry quoting another's marker in its detail
+  no longer reads `MISPLACED` (a fourth mutation, caught).
+
 ## 0.43.0 — 2026-11-28
 
 Three held designs, built together (`FEATURE_PLAN.md` §100). An adopter update is owed
