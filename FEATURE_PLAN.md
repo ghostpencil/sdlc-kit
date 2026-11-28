@@ -10324,3 +10324,19 @@ run 46199639211 green on its first run. The published archive was downloaded and
 checked: both checksums OK, `VERSION` 0.43.1, `MANIFEST.sha256` 46 of 46 inside the
 unpacked tarball, 47 files, and step 4's marker command shipped with literal `\r\n\t`
 (read with `od -c`). Owed: the three adopter updates to 0.43.1.
+
+### 102.2 The 0.43.1 update runs — 2026-11-28, three PRs open
+
+TFit [tfit-qa-app#81](https://github.com/ghostpencil/tfit-qa-app/pull/81), chainmail
+[chainmail-webfactory#9](https://github.com/ghostpencil/chainmail-webfactory/pull/9),
+ai-news [ai-news-dashboard#29](https://github.com/ghostpencil/ai-news-dashboard/pull/29).
+Each: 0 drifted, hooks CURRENT, the three 0.43.1 folds in, all 84 markers present or
+answered under the folded search, stamps 0.43.1, bundle 46 of 46, `backlog: OK`, gate
+green locally (TFit 5,224 + 2 skipped; chainmail 216; ai-news 104).
+
+- **The answered-marker move:** TFit moved 10 lines (1,961 bytes); *Records* 42,316 →
+  40,504, still `ABOVE` by 504 — the rest waits for the next phase close's move check.
+  ai-news moved 1 and its *Records* grew 47 bytes, because the new preamble sentence is
+  longer than the line it displaced; the note's "shrinks by what moved" is true of the
+  moved bytes only (measured, minor). chainmail had none.
+- No kit defect found by any run.
