@@ -10259,3 +10259,31 @@ and `CLAUDE.md`, zero `{{` in the instantiated files, clean tree. (ai-news's two
 TFit's `.github/hooks/__pycache__` is from 2026-11-02 and git-ignored.) The PRs'
 listed decisions were not taken by the merge and stay the owner's. Owed: a ruling on
 1–7.
+
+**The PRs' owed decisions, taken 2026-11-28** at the owner's request ("decide on what is
+best for the project and the kit"), each in a follow-up PR with a comment on the original:
+TFit [#80](https://github.com/ghostpencil/tfit-qa-app/pull/80), chainmail
+[#8](https://github.com/ghostpencil/chainmail-webfactory/pull/8), ai-news
+[#28](https://github.com/ghostpencil/ai-news-dashboard/pull/28).
+
+- **Leftover template comments (TFit 2, ai-news 3): removed**, each checked against the
+  body text beside it first.
+- **Wrapped backlog entries, all three: not reflowed.** Measured: no closing marker on a
+  continuation line at any adopter, so nothing is miscounted today. TFit's entries carry
+  sub-bullets, blank-line paragraphs and indented detail (1,229 lines for 250 entries);
+  joining them would destroy them. **The kit's rule is the defect, not the entries:**
+  item 1 above is now directed at the template — an entry *starts* on a line with its
+  number and may continue below it; its closing marker goes on that numbered line, and
+  the checker should say so loudly when it finds one on a continuation line.
+- **TFit's *Records* `ABOVE`: accepted, no trim.** The ten `Fold marker answered:` lines
+  are about 2 KB and only `/sdlc-update` reads them; rewording the project's lines saves
+  about 1 KB and leaves it above. **Item 6 is directed at the kit:** those lines need a
+  home outside *Records*.
+- **chainmail's quoted-pipe friction entry: closed `ruled unpreventable`**, citing 0.42.1.
+  The guard re-derive stays.
+- **ai-news's START HERE: rewritten** to point at `spec/BACKLOG.md` with no count (it
+  also asked for a Phase 05 retro that ran 2026-08-17). The model-pin fold answer is
+  confirmed.
+
+Owed: the three follow-up merges; building items 1 and 6 in the kit (with 2–5 and 7) as
+the next patch release.
