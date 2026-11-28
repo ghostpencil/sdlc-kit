@@ -14,7 +14,7 @@ non-installed reference docs, which are read at `/sdlc-setup` time and never re-
 to an already-adopted project; where one changes a project-owned file's template, the
 update command's version note says what to carry over by hand.
 
-## 0.43.1 — unreleased
+## 0.43.1 — 2026-11-28
 
 What the three 0.43.0 updates ran into (`FEATURE_PLAN.md` §101.9). Every adopter is on
 0.43.0; this release changes what their next update does and closes one hazard in the
