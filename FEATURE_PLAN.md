@@ -10198,3 +10198,55 @@ Commit 3312fff, fast-forwarded onto `main`; annotated tag `v0.43.0`; release run
 both checksums OK, `VERSION` 0.43.0, `MANIFEST.sha256` 46 of 46 inside the unpacked
 tarball, 47 files with the manifest, `templates/BACKLOG.template.md` present. Owed: the
 three adopter updates of §101.6, each with the backlog move and the comment decision.
+
+### 101.9 The 0.43.0 update runs — 2026-11-28, three PRs open
+
+TFit [tfit-qa-app#79](https://github.com/ghostpencil/tfit-qa-app/pull/79), chainmail
+[chainmail-webfactory#7](https://github.com/ghostpencil/chainmail-webfactory/pull/7),
+ai-news [ai-news-dashboard#27](https://github.com/ghostpencil/ai-news-dashboard/pull/27),
+each 0.42.0 → 0.43.0, none merged. Each run reports both stamps at 0.43.0, the bundle 46
+of 46 (47 files), zero `{{` and zero `<!-- SETUP:`, kit-owned files byte-identical, all
+81 fold markers present or answered, and the guard re-derived for 0.42.1's message with
+0 conflicts (TFit's leading-`cd` amendment carried).
+
+| | TFit | chainmail | ai-news |
+|---|---|---|---|
+| classification (old manifest) | 21 / 0 / 1 unknown (its own) | 19 / 0 | 20 / 0 |
+| `backlog:` after | OK — 248 open of 250, highest 522 | OK — 9 of 9, highest 19 | OK — 3 of 3, highest 3 |
+| migration | amendment retired, 250 entries byte-identical | 10 lines moved, bullet prefix dropped | 3 moved, then numbered |
+| comments | not held; 2 left in the contract | 29 removed: *Records* 39,295 → 25,325, index 25,327 → 14,827 | not held; 3 left |
+| markers answered | 9 (7 more were held but wrapped) | 0 (1 rewrapped) | 1 (17 folded, 10 of them pre-0.15.0) |
+| gate | 5,224 passed + 2 skipped; CI pending at writing | 216/216, coverage above floor; CI pass | 104 tests; CI pass |
+
+The pre-0.15.0 marker rows did what §100.6 registered: ai-news folded ten rules from
+0.3.0–0.11.0 that its spec had dropped or wrapped out of reach. That clock is read.
+
+**Defects the runs measured, none yet ruled:**
+
+1. **"An entry is one line" holds at no adopter.** TFit has 886 continuation lines,
+   chainmail entries wrap over 2–9, ai-news's three wrap. §100.1's "one line each" for
+   TFit was wrong. The 0.43.0 note moves entries verbatim and says nothing about joining.
+   The count is right (it reads the prefix), but `close-out.template.sh:243-245` looks for
+   the closing marker on the numbered line only: an entry closed on a continuation line
+   counts open and never retires. Read from the code at ai-news; no instance yet.
+2. **A non-entry line in the old section reads `UNNUMBERED` after the move.** chainmail's
+   "New entries continue at 19" (a stale second home for the maximum) did; the note does
+   not say to drop such lines.
+3. **The comment-removal rule is too strict as written.** "Matching the installed
+   version's template" would keep six unedited kit comments at chainmail: four where
+   setup had resolved a placeholder inside the comment, two in older releases' wording.
+4. **The hook walk-through's `py_compile` writes `.github/hooks/__pycache__`**, which a
+   broad `git add` ships. Deleted by hand at chainmail.
+5. **The migration commit reads `docs budget: OVER`** (ai-news 42 lines, chainmail 87);
+   the note does not say that one-time reading is expected.
+6. **`Fold marker answered:` lines grow *Records*.** TFit's nine added 2,482 bytes and
+   put *Records* at 42,316 of 40,000, so `docs-check` reads `ABOVE`. The placement is
+   `sdlc-update.md`'s since 0.41.0 and the template's since §101.7; a loaded section is the
+   wrong home for a record only an update reads.
+7. **Wrapped lines hide markers** — seven at TFit, two at ai-news. The table states the
+   risk; it is now the common case, not the exception.
+
+Owed: the owner's merges and the decisions each PR lists (remaining contract comments at
+TFit and ai-news; reflowing wrapped entries; TFit's *Records* `ABOVE`; chainmail's
+quoted-pipe friction entry; ai-news's START HERE line); then the post-merge check (stamps,
+bundles, clean `main`); then a ruling on 1–7.
