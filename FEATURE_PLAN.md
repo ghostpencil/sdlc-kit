@@ -96,7 +96,8 @@ entries below carry its results, and the table that follows is §87's, kept as h
 Claude Code, a new-project adoption on 0.43.1 (2026-11-28) — has closed Phases 01–04 and
 filed #23–#26, triaged in §103. All three earlier adopters are on 0.43.1 (§102.2). Those
 four arcs are the first any adopter ran under the 0.41.0 and 0.42.0 rules, so both
-two-arc clocks below are readable and **the reading is owed now** (§103.5 item 6).
+two-arc clocks below were readable; **§104 read them, with TFit's Phases 33–41, on
+2026-12-02 — seven rulings owed (§104.3), and the entries below are not yet updated.**
 
 **Four arcs have run since the §76.5 reading, and §87 read them (2026-10-23, ruled the
 same day — §87.6, §87.7; built as §88, shipping as 0.38.0).** Three controls are retired
@@ -10753,3 +10754,187 @@ the review on the owner's behalf — and an **explicit owner delegation** gets a
 form, `met — agent-run at owner's request (<date>)`, naming the shell the run used and
 saying the owner's shell was not exercised. Homes: `end-phase.md` step 3 and
 `SDLC.template.md` halt 4, joining row J. All four dispositions of 103.5 are now ruled.
+
+---
+
+## 104. Thirteen arcs read against the standing clocks — three clocks close, the graph's
+## two controls reach their last reading with nothing to show, and four new rules were
+## never tested by the adopter that needed them — 2026-12-02, rulings owed
+
+The reading §103.5 item 6 owed. By the denominator ruling (§87.2 (B)) every eligible arc
+since the last reading is the reading, whichever adopter ran it, and an arc counts toward
+a clock only when it ran under the release the clock starts from:
+
+| Arcs | Merged | Kit they ran under | Counts toward |
+|---|---|---|---|
+| TFit Phases 33–41 (nine; 39 in three parts) | 2026-11-22 → 11-28 | 0.40.1 | every clock older than 0.41.0 |
+| bench Phases 01–04 (four) | 2026-11-29 → 12-02 | 0.43.1 | every clock |
+
+TFit took 0.42.0, 0.43.0 and 0.43.1 on 2026-11-28, after Phase 41 merged, and has run no
+arc since; ai-news and chainmail have run none since §87. So the 0.41.0, 0.42.0 and
+0.43.0 rules were read on the fourth adopter alone — a five-day-old project with a small
+index and no stacked history — and that is the fact under four of the verdicts below.
+
+**How it was read.** Mechanically, from each clone: the `lenses:` and `verify:` lines of
+every slice commit (52 on bench, 57 on TFit), `docs-check` run over each of bench's 84
+docs commits, both guard logs, both state logs, the history files, and TFit's friction
+log for the graph. Nothing here comes from a hand-back, because none is recorded — which
+is itself verdict (vi).
+
+### 104.1 Clock by clock
+
+**(i) Replace, not stack (0.42.0) — SATISFIED.** Catch as pre-registered (§98.3): a phase
+close reading a negative index delta, or the history file gaining a `## Superseded`
+section. bench's Phase 03 close reads −626 bytes, and its history file holds a
+`## Superseded at Phase NN close` section for each of the four closes, with a `Retired`
+section beside each. No index line is marked Previous or Superseded. Clock closed.
+
+**(ii) *Test-double fidelity* (0.41.0) — KEPT on lens-named catches.** Applied at 37 of
+bench's 52 slices, 11 not clean. The criterion asks for a finding about where a double's
+answer comes from, and they are that: "the stand-in's live group is modelled on S2's
+kill/ps captures, not the controller"; a fake that "records no live group, so a
+scenario Coder's timeout kill reads 'No such process'". One limit, and it is §103's B:
+at S16 and S17 the lens named the Docker stand-in's unpinned assumptions and deferred
+them "until checklist 2", and both halt-4 breaks came through exactly there. The lens
+saw the gap; nothing carried it.
+
+**(iii) STATE (§89.11) — SATISFIED.** Every adopter is on 0.39.0 or later, so it is
+readable. In windows where the state read `off` or `paused` (27 on TFit since
+2026-11-02, 5 on bench) the guard logs hold no denial, no licence and no spoken notice —
+30 and 5 lines in all: session starts, two greens, two writes outside the repository. Over
+thirteen arcs the state moved
+by the daily commands alone: 179 transitions on bench and 210 on TFit in this window,
+none by hand. One owner pause in TFit's whole log (2026-11-02, reason given, resumed an
+hour later), with one `paused: unguarded production write` line inside it — the §16
+catch, a write the armed guard would otherwise have denied. The counter-check holds:
+no unguarded-while-paused count at any slice close in the window. Clock closed.
+
+**(iv) The backlog's own file (0.43.0) — passes; the entry line has no arc catch.** The
+layout's clock fails on a denominator defect in two arcs: 84 `backlog:` readings across
+four arcs, every one `OK`, 117 ids and none used twice. The entry line's catch is a
+duplicate or an unnumbered entry; none arose. Its one catch on record is update-time
+(chainmail's `UNNUMBERED` after the 0.43.0 move, §101.9), before the clock started.
+
+**(v) The loaded-size line (0.42.0) — not readable here.** Its catch needs an `ABOVE`
+reading; bench produced 84 readings and every one is `within` (index 12.7 KB of 64,
+*Records* 19 KB of 40). The failure condition — two arcs of `ABOVE` with no reduction —
+cannot arise either. TFit's *Records* reads `ABOVE` at 40,504 and waits for its next
+close. Carries, by the facts and not by a ruling.
+
+**(vi) *Search again* and the consequence sweep's write question (0.41.0) — not
+readable, and the reason is the finding.** *Search again* runs at the phase close and
+reports in the hand-back; no artifact records that it ran, what it searched, or that it
+found nothing. Four closes, no catch visible, and no way to tell *ran and clean* from
+*never ran* — the defect 0.29.0 fixed for the lenses, standing here. The write question
+is answered in one phase spec (bench Phase 03: "Verification writes only under
+`tmp_path`; the real runs write only under …"); its catch is a verification step
+*changed* by the answer, and a spec records the plan as approved, not what it replaced.
+
+**(vii) *Nothing owed is lost* (0.42.0) — no catch in four arcs.** Catch: a backlog entry
+whose provenance names a status line. None. bench never stacked a status line, so the
+rule met nothing to rescue; the population it was written for is TFit's.
+
+**(viii) The guards' first-editor-write question (0.41.0) — no catch in four arcs, on
+the adopter without the hazard.** bench's log holds no `outside-early` line and no stop
+report. TFit's nine arcs ran on 0.40.1, and its friction log records the hazard at eight
+slices in them (P33 S2, P38 S1, P39 S3, P40 S3 and S4, P41 S1, S2 and S4): four stopped
+by the auto-mode classifier, the rest by nothing, and the old detector reported none of
+them — the blind route §95.2 fixed, unmet by any arc that has the fix. **Shell-write
+prevention's hold** (§93.7 ruling 4) was conditioned on the count the fix produces in
+its first arc. That count is zero, from the wrong adopter. The hold stands unread.
+
+**(ix) IMPACT — the condition was met, and the reading it bought shows no event.** §94.4
+ruling 3 deleted IMPACT and the coverage trigger unless the graph was rebuilt before the
+next arc closed. It was: TFit's `.ua/` carries rebuild remnants dated 2026-11-21, hours
+after the ruling, and `meta.json` was last analyzed 2026-11-28 over 438 files. Nine arcs
+then ran with a graph. No artifact records a comprehension event — a footprint that
+changed what the owner looked at or decided — and there was no retro to ask. What the
+log does record is a **false `current`**: at P41 S5 the view read "current at the base"
+in both footprints while the graph's content was thirty commits stale, because an
+earlier run had advanced `meta.json` alone and the adapter reads only that. And the
+plugin's own hooks said "you MUST update the graph" against the kit's rule in thirty-one
+friction entries, and were followed five times. bench declined the graph at adoption.
+
+**(x) The phase-end coverage trigger — no catch in nine arcs on a rebuilt graph.** Its
+catch (§83) is `full-rebuild: needed`, the step running `/understand --full`, then
+`COMPLETE`. P36's close read `COMPLETE … full-rebuild: not needed` and ran nothing — a
+correct negative. P41's close recorded `OWNER: /understand --full` and the owner rebuilt
+four hours later. In twenty-two arcs the step has never run the rebuild its text says it
+runs. It reports the gap accurately; the rebuild is an owner action every time.
+
+**(xi) The 0.36.0–0.37.1 rules — criteria written now, as §94 left owed.**
+- *The baseline stamps.* Criterion: a later step comparing a measured count against the
+  stamped commit. Met: bench's row is re-stamped at each close (`@ b9d27cc`), and two
+  retros read their own gate run as equal to it at a named commit.
+- *The coverage floor's recorded catch.* Criterion: the row carries the failing line.
+  Met, constructed: bench's Phase 01 close records "FAIL Required test coverage of 99%
+  not reached. Total coverage: 98.41%".
+- *The fold markers and the optional-hook record check.* Update-time rules; an arc
+  cannot read them. Their readings are the update runs (§102.2: all 84 markers present
+  or answered on three adopters). Read as fixes, no arc clock.
+
+**(xii) The lenses — all kept.**
+
+| lens | bench: applied / not clean | TFit P33–41: applied / not clean |
+|---|---|---|
+| `untrusted input` | 38 / 19 | 31 / 0 |
+| `error propagation` | 39 / 10 | 10 / 3 |
+| `logging and swallowed errors` | 35 / 7 | 13 / 3 |
+| `disposal-intent` | 10 / 3 | 17 / 6 |
+| `verify the denominator` | 11 / 7 | 10 / 1 |
+| `shared state under concurrency` | 2 / 0 | 10 / 1 |
+| `unconsumed artifact` (slice level) | 0 | 1 / 0 |
+
+Four of bench's 52 lines read `no lens triggered`, sixteen of TFit's 57. The whole-arc
+*unconsumed artifact* lens has catches in all three bench retros (§103.3).
+
+**(xiii) Settled clocks, for the record.** `mutation-testing`: zero dispatches again;
+bench's retros report twenty first-run survivors found under the inlined rules.
+`change-verify`: one dispatch in bench's 52 slices, 46 inline, 5 skipped with a reason.
+R3.8's aging rule: working where a retro runs (bench's Phase 03 retro carried Phase 02's
+two entries by age) and still without a reader on TFit, which ran no retro over nine
+arcs. It also re-raised the hook finding past a remedy already shipped (§103.1 G) — the
+ninth report's observation, again.
+
+### 104.2 The fact under (v)–(viii)
+
+Four rules shipped for defects measured on one adopter and were then read on another
+that does not have them: a 460 KB index, stacked status lines holding owed work, shell
+writes to test files. The denominator ruling is right that any adopter's arc is an arc.
+It does not follow that an arc on a project without the hazard is a test of the rule
+written for it, and reading it as one would delete four rules for failing an exam they
+were never set. §16's "no confirmed catch after two field arcs" needs one more word —
+*eligible* already carries the release; it should also carry the hazard.
+
+### 104.3 Rulings owed
+
+1. **Close the three satisfied clocks** — replace-not-stack (i), STATE (iii), the backlog
+   file's layout (iv) — and keep *test-double fidelity* (ii). *Recommended.*
+2. **Carry (v), (vii), (viii) and the entry line of (iv) to TFit's first arc on 0.43.1**,
+   as one reading, with 104.2's sentence added to the clocks preamble: an arc counts
+   toward a rule's clock when the project has the condition the rule was written for.
+   *Recommended.* The alternative is the §16 letter: all four are deletion candidates
+   today.
+3. **Shell-write prevention (viii).** Keep the hold until that same arc produces the
+   detector's count — or open the pre-registered design section now on TFit's eight
+   recorded shell writes in nine arcs, four of them stopped only by a control outside
+   the kit. *Recommended: keep the hold; one arc settles it and the design should start
+   from the detector's own number.*
+4. **Give *Search again* and the write question a record (vi)** — one clause in the
+   phase-close docs commit body for the search (`search again: N values, <files | none>`)
+   and nothing for the write question, whose catch cannot be recorded without a
+   before-and-after no plan keeps. *Recommended: the clause, and read the write question
+   as a fix with no clock.*
+5. **IMPACT (ix).** On §87.7 ruling 6's terms this is its third reading with no
+   comprehension event, and it now has a false-`current` defect and a standing conflict
+   with the plugin's hooks. The one fact no artifact holds is whether a footprint ever
+   changed what the owner looked at. *Recommended: retire it unless the owner names such
+   an event — and if it is kept, the adapter reads the graph's own commit, not only
+   `meta.json`'s.*
+6. **The phase-end coverage trigger (x).** Retire it with IMPACT; or, if IMPACT is kept,
+   rewrite it to what twenty-two arcs show it is — a report and a marked owner action,
+   never a rebuild the step runs. *Recommended: follows ruling 5.*
+7. **The docs-check lines (§103.2's last item).** 84 runs, three lines each, not one
+   reading other than `OK` or `within`. Quote a line in full only when it is not; state
+   the three verdict words otherwise. The docs commit stays separate. *Recommended, into
+   the §103 batch.*
