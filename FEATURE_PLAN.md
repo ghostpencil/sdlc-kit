@@ -10711,3 +10711,37 @@ made before this number existed, and is put again:**
 project whose owner wants a behavioral red, and (c) designed in its own section — it is
 the only option that makes the difference visible without refusing a legitimate first
 red.* The batch row for the pytest recipe waits on this.
+
+### 103.8 Ruling 2 taken again, 2026-12-02 — (a), with three additions that give the
+### strict pattern an occasion
+
+Option (a) of 103.7 alone leaves the strict pattern in `GATE_RECIPES.md`, which an
+adopter reads at setup and at update and at no other time; the fourth adopter's owner
+reached their ruling by reading a friction log across six slices. Ruled: (a), and with
+it —
+
+1. **Setup offers the choice where the runner is pytest**, with what each pattern admits
+   stated (the default counts a new module's import failure as a red; the strict one
+   needs a stub before the first counted red), and the answer is a line in `spec/SDLC.md`
+   *Records* like any other offer — the same shape row G gives the half-way lint variant.
+   The strict choice adds a third case to setup's report-pattern proof: a test whose
+   import fails must read `NOT counted`.
+2. **`/sdlc-update` re-offers it where *Records* carries no such line.** The guard files
+   are project-owned and an update already carries the resolved patterns over, so a
+   project's choice is never overwritten.
+3. **`/end-slice` step 1 counts the reds that were collection errors**, in the pass that
+   row A adds for `VIOLATION` lines, and states the number beside the RED evidence. A
+   count above zero is the owner's cue. It reads the log and changes no guard. The
+   signal is pytest's — `RED observed (exit 2)` — so what to count is a value the pytest
+   recipe row supplies and *Records* holds; the command names no exit code (commands
+   state no project facts), and a runner whose row supplies none has no such line.
+
+The full form of (c) — the guard speaking what it counted — is not opened. It is held
+behind addition 3's count on its first arc, which is the measurement that would justify
+a guard change. The batch row for the pytest recipe is no longer waiting; its homes are
+`GATE_RECIPES.md`, `sdlc-setup.md` step 6, `sdlc-update.md`, `SDLC.template.md`
+*Records*, and `end-slice.md` steps 1 and 10. Catch criterion, written now (§16): a
+slice whose count is above zero and whose owner then either adopts the strict pattern or
+records keeping the default — a count read by nobody for two arcs is the failure.
+
+**Still open in §103:** item 3, the delegated-acceptance form.
