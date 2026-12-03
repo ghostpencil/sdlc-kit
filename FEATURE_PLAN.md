@@ -11232,3 +11232,29 @@ checked: both assets match `CHECKSUMS.txt`, `VERSION` 0.44.1, 46 manifest entrie
 §103.6's order: TFit, chainmail-webfactory and ai-news-dashboard from 0.43.1 to 0.44.1;
 then the three field-report files, the replies on #23–#26, and the clause-enumeration
 design section.
+
+### 106.3 TFit updated to 0.44.1 (2026-12-03)
+
+tfit-qa-app 0.43.1 → 0.44.1, [PR #82](https://github.com/ghostpencil/tfit-qa-app/pull/82), CI
+gate green (run 47150679356); open for the owner's merge. 21 of 21 installed files
+UNCHANGED at both manifests (9 change content), kept bundle 47 = 46 + the manifest. Owner
+rulings, all as recommended: RED pattern strict, the `CLAUDE.md` backlog row, all 24
+absent markers folded (23 rules from 0.44.0 and the graph switch line, which replaces the
+0.35.1 ruling that the agent runs the phase-end rebuild), and the 2026-08-31 graph-adapter
+friction entry flipped to `implemented in kit v0.44.0`. The guard was re-derived for the
+strict pattern and proved in a headless session. **This was the first use of §106's
+proof-state rule, and it worked as written:** `off` → `set phase` → proof → `set off`,
+with no stage left over. Three things for the kit:
+
+- **The marker `quotes its evidence` is not distinctive.** It matched an unrelated
+  friction-log sentence in TFit's spec, so a missing rule read as present. Reading each
+  hit's context found it. The row wants a longer phrase, for example `measured figure —`
+  or `A claim about a tool nobody ran`.
+- **TFit's log answers the strict-vs-default question.** 111 of 2,961 counted reds were
+  collection errors (93 since 2026-10-21), each a licence with no assertion seen to fail.
+- The fold pass worked from anchors in the template's surrounding text: 20 of 25 matched
+  TFit's text exactly, and 5 needed TFit's own wording read first. No hunk applied
+  mechanically, which is what the 0.35.1 note predicted for TFit.
+
+Owed: chainmail-webfactory and ai-news-dashboard (0.43.1 → 0.44.1); then the three
+field-report files, the replies on #23–#26, and the clause-enumeration design section.
