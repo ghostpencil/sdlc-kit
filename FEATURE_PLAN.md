@@ -11222,3 +11222,13 @@ cases, 7 mutations), `sdlc-state` 0, `cosmetic` 0 after finding 4 (typescript 5.
 6.0.3, JDK and .NET present). Manifest 46 of 46 against the index, text mode. Owed:
 the commit, the merge and the tag, on the owner's word. After it: the three adopter
 updates go straight from 0.43.1 to 0.44.1.
+
+### 106.2 Released (2026-12-03)
+
+`761666b` on main by fast-forward, the `0.44.1` branch deleted (never pushed), tag
+`v0.44.1`, release run 47146771092 green. The published archive was downloaded and
+checked: both assets match `CHECKSUMS.txt`, `VERSION` 0.44.1, 46 manifest entries, all
+46 verify, and the new proof-state text is in `commands/sdlc-update.md`. Owed, in
+§103.6's order: TFit, chainmail-webfactory and ai-news-dashboard from 0.43.1 to 0.44.1;
+then the three field-report files, the replies on #23–#26, and the clause-enumeration
+design section.
