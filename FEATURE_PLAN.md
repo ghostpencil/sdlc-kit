@@ -10660,3 +10660,54 @@ mode speaks (A) touch shipped hook artifacts and carry proof cases in the suites
 line, the collection-error count); the clock reading (item 6); the build; item 3's
 ruling; the three report files (item 5); replies on #23–#26; and the plan-time clause
 enumeration's design section, now with two adopters behind it.
+
+### 103.7 The two unchecked items, checked 2026-12-02 — the checker read correctly, and
+### the collection-error count reopens ruling 2
+
+**The `backlog:` line (103.4, first item): not a checker defect.** The adopter's commit
+`b471e36` wrote one Windows path into three backlog entries with its `\t` and `\r` read
+as escapes — a TAB and a bare CR in the middle of each line. The file's line structure
+is untouched: 35 lines start with a number, counted with the CR as it is and again with
+every CR turned into a newline, and the adopter's own checker run on that commit prints
+`backlog: OK - 29 open of 35 entries, highest id 49 … no id used twice`. "A numbered
+line split onto an unindented continuation" is what a viewer that honors a bare CR
+draws; nothing that reads lines sees it. The line promises a count, a maximum and
+uniqueness, and all three were right. What it does not promise is content: a control
+character inside an entry. One occurrence on one adopter, from the write route the
+heredoc trap already describes; held, no rule.
+
+**The collection-error count (103.4, second item): larger than 103.2 assumed.** Read
+from the adopter's guard log (721 counted REDs, 2026-11-29 to 2026-12-02):
+
+- 639 REDs exited 1, **81 exited 2** (pytest's code for a collection error), 1 exited 4.
+- Grouped into red-to-green episodes (first RED after a GREEN, to the next GREEN): 579
+  episodes. 503 saw only exit-1 reds. 15 saw an exit-2 red and then an exit-1 red before
+  the green — the two-step first red the recipe's measurement set had in mind (module
+  missing, stub written, assertion fails, implementation). **59 had production writes
+  and reached green with no exit-1 red at all** — one in ten: the import failed, the
+  implementation was written, the test passed, and no assertion was ever seen to fail.
+  32 on 2026-11-29, 18 on 2026-12-01, 9 on 2026-12-02.
+- Limits of the reading: the log carries the exit code, not the report, so an exit-1 red
+  made only of setup errors (the S10 case) counts here as behavioral, and the 59 is a
+  floor on that side; an episode is this section's construction, not the guard's state.
+
+So 103.2's first item stands on its facts — the default is deliberate, the exit code
+does not separate setup errors, the value is per-project — and its weight was wrong. The
+recipe counts a collection error so that a new module's first red is not refused; on the
+only Python adopter measured, that admission licensed the whole implementation four
+times as often as it led to a behavioral red. **Ruling 2 was taken on a recommendation
+made before this number existed, and is put again:**
+
+- (a) as ruled: keep the default, document a strict variant and what each admits;
+- (b) narrow the pytest default to `=+ FAILURES =+`, so a new module needs a stub before
+  its first counted red — a cost every Python adopter pays at every new module, and one
+  that needs the same measurement on vitest, jest and Maven before it is a kit rule;
+- (c) keep counting, and have the guard say what it counted: an exit-2 red on pytest is
+  spoken as *counted — a collection error, the assertion has not been seen to fail*, and
+  `/end-slice` counts such reds beside the `VIOLATION` lines. A guard change with proof
+  cases, and it needs the runner's collection marker as a second per-project pattern.
+
+*Recommended: (a) now, with the strict variant named as the recommended one for a
+project whose owner wants a behavioral red, and (c) designed in its own section — it is
+the only option that makes the difference visible without refusing a legitimate first
+red.* The batch row for the pytest recipe waits on this.
