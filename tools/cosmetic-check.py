@@ -813,13 +813,21 @@ def unit(src, ts_dirs, verbose=True, counter=None):
             code, detail = m.classify(os.path.join(plain, "A.java"), JAVA,
                                       r(JAVA, "// sum them", "// x"), cache, plain)
             case("...and the next call rebuilds it", code == COSMETIC, detail)
-            # A half-written entry (no `ok` marker) is rebuilt, not trusted.
-            os.remove(os.path.join(cache, entry, "ok"))
-            io.open(os.path.join(cache, entry, "SdlcJavaCmp.class"), "wb").write(b"\0garbage")
-            code, detail = m.classify(os.path.join(plain, "A.java"), JAVA,
-                                      r(JAVA, "// sum them", "// x"), cache, plain)
-            case("a half-written cache entry is rebuilt, not trusted", code == COSMETIC,
-                 detail)
+            # A half-written entry (no `ok` marker) is rebuilt, not trusted. The rebuild
+            # above may have dropped the entry (a mutant whose runtime cannot load the
+            # class does): that is a failed case, never a crash, since a crashed pass
+            # loses the cases that had already caught the mutant.
+            ok = os.path.join(cache, entry, "ok")
+            case("the rebuilt java entry carries its ok marker", os.path.isfile(ok),
+                 sorted(os.listdir(cache)))
+            if os.path.isfile(ok):
+                os.remove(ok)
+                io.open(os.path.join(cache, entry, "SdlcJavaCmp.class"),
+                        "wb").write(b"\0garbage")
+                code, detail = m.classify(os.path.join(plain, "A.java"), JAVA,
+                                          r(JAVA, "// sum them", "// x"), cache, plain)
+                case("a half-written cache entry is rebuilt, not trusted",
+                     code == COSMETIC, detail)
         if tc.cs:
             entry = [n for n in os.listdir(cache) if n.startswith("csharp-")][0]
             io.open(os.path.join(cache, entry, "SdlcCsCmp.dll"), "wb").write(b"\0garbage")

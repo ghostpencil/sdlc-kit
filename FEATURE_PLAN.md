@@ -11169,3 +11169,56 @@ headless Claude Code sessions. Three things the run showed about the release:
 
 Owed: TFit, chainmail-webfactory and ai-news-dashboard (all on 0.43.1); then the three
 field-report files, the replies on #23–#26, and the clause-enumeration design section.
+
+## 106. 0.44.1 — the hook proof's state, and why the strict pattern keeps its clause —
+## 2026-12-03, branch `0.44.1`
+
+Two of §105.8's three findings. Both are text in `commands/sdlc-update.md`, built before
+the three remaining adopter updates so none of them runs into the first.
+
+1. **The hook proof's state.** The walk-through's step 4 now reads `sdlc-state.py
+   status` before the proof. On `off` or `paused` it runs `set phase --by sdlc-update
+   --reason "hook proof"` and afterward writes the word it read back, pass or fail:
+   `set off` after an `off`, or after a `paused`, `set` the kept stage with its phase
+   and slice, then `pause` with the reason it held. It names why `on` and `off --force`
+   are wrong. The sequence was run against the shipped helper in a scratch repo: both
+   cases end byte-for-byte in the state they started from apart from `since:`/`by:`,
+   with no stage the project was never in. The README's update procedure gains the
+   clause.
+2. **The collection-error clause under the strict pattern** was not a defect of the
+   note alone. Setup, the template's guard-note rule and `GATE_RECIPES.md` all write it
+   regardless of the pattern, and the recipe says it reads `0` under strict. Ruled at
+   build (reversible): keep it. A `0` there is a check that can fail, because a count
+   above `0` means the strict pattern stopped refusing collection errors. The note now
+   says so, where it used to say "either way" with no reason.
+
+The third finding (thirteen of eighteen hunks applied mechanically) needs no change.
+
+### 106.1 The release `/kit-check` (2026-12-03)
+
+Mechanical checks ran in full. The reading passes covered the only bundle change since
+§105.6's full pass (the 15 lines of `sdlc-update.md`), and that pass's verdicts carry
+for every unchanged file. Four findings, all fixed in the session:
+
+1. **(1)** "an update usually runs between arcs" guessed at timing. It now states the
+   condition: an update between arcs finds `off`, which `/end-phase` writes.
+2. **(15)** The state is per clone and per worktree, and a proof session started in
+   another checkout reads a different one. The step now says to read and write it in
+   the checkout the proof session runs in.
+3. **(8)** The README's clause named only `off`; it now says `off` and `paused`.
+4. **(13) `cosmetic-check` exited 1 on one mutation, and the defect was the suite's.**
+   *run the java on PATH* (this host has a Java 8 JRE ahead of JDK 20) made the
+   classifier drop the cache entry, as it should. The half-written-entry case then
+   removed that entry's `ok` marker unconditionally and crashed. A crashed pass returns
+   no failures, so three cases that had already caught the mutant were discarded, and
+   it read as SURVIVED. The case now fails, as a new case (*the rebuilt java entry
+   carries its ok marker*), instead of crashing. Re-run: 344 of 344 unit cases, 20 of
+   20 mutations, the java mutant caught by three cases, exit 0.
+
+Suites, each run alone: `tdd-guard` 0 (238 s), `tdd-guard-claude` 0, `close-out` 0 (28
++ 28 cases, 47 mutations), `impact` 0 (47 cases, 57 mutations), `gate-hook` 0,
+`skill-ledger` 0 (18 cases), `shipped-lint` 0 (4 files, 5 mutations), `rederive` 0 (8
+cases, 7 mutations), `sdlc-state` 0, `cosmetic` 0 after finding 4 (typescript 5.9.3 and
+6.0.3, JDK and .NET present). Manifest 46 of 46 against the index, text mode. Owed:
+the commit, the merge and the tag, on the owner's word. After it: the three adopter
+updates go straight from 0.43.1 to 0.44.1.

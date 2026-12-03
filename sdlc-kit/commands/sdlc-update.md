@@ -1045,7 +1045,10 @@ their release's note, which is how they were missed. A note dated before 0.32.0 
       walk-through, then prove the third case setup proves (a failed import reads `NOT
       counted`). Default → the line alone. Either way, on pytest the guard note gains
       one clause, `collection-error red signal: RED observed (exit 2)`, which
-      `/end-slice` step 1 reads; without it that count reads `n/a`.
+      `/end-slice` step 1 reads; without it that count reads `n/a`. Under the strict
+      pattern the count reads `0` by construction, as setup also writes it: the clause
+      stays because a count above `0` there means the pattern stopped refusing those
+      runs.
   - **The guard note gains the date its mode began**, where the guards are installed
     and the note has none: read it from the adoption or arming commit, or ask.
     `/end-phase` quotes it in `guard mode: logging since <date>, …`.
@@ -1134,6 +1137,18 @@ their release's note, which is how they were missed. A note dated before 0.32.0 
      `python -c "import ast, sys; ast.parse(open(sys.argv[1], encoding='utf-8').read())" <file>`,
      which parses without writing — `py_compile` leaves a `__pycache__` beside the hook
      that a broad `git add` commits), then run the proof `sdlc-setup.md` runs when it installs that file.
+     **The hooks stand down while the SDLC state reads `off` or `paused`**, and an
+     update run between arcs finds `off`, which `/end-phase` writes: a proof run there
+     proves nothing. The state is per clone and per worktree, so read it, and write it,
+     in the checkout the proof session runs in. Read
+     `python .github/hooks/sdlc-state.py status` first; on `off` or
+     `paused`, run `python .github/hooks/sdlc-state.py set phase --by sdlc-update
+     --reason "hook proof"` for the proof, then write the word you read back, pass or
+     fail — `set off --by sdlc-update --reason "hook proof done"` after an `off`; after
+     a `paused`, `set` the stage it kept (with its `--phase` and `--slice`), then
+     `pause` with the reason it held. Not `on` and not `off --force`: `on` refuses where
+     no stage was saved, and `off` over the proof's `phase` needs `--force` and keeps a
+     stage the project was never in. An absent state file needs none of this.
      Record the proof's catch, named, and its reach note, where setup records them.
      **A re-derive record replaces the last one.** The row keeps one current record —
      the kit version the script was last derived at, the date, the catch and its reach

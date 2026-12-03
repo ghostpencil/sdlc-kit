@@ -664,8 +664,10 @@ handed to you to fold in — and the per-version transition notes name each one.
    edit and whether it is carried, each merge conflict with both sides and a
    recommended resolution, what keeping the script costs, and the full diff of the file
    it would write. On your yes it writes that file, checks its syntax, runs the proof
-   setup runs for it and records the catch, named, with its reach note — replacing the
-   record an earlier update left, which moves verbatim to
+   setup runs for it — with the SDLC state set to guard for the proof and set back
+   after it, since the hooks stand down on `off` and `paused` — and records the catch,
+   named, with its reach note — replacing the record an earlier update left, which moves
+   verbatim to
    `spec/PROJECT_INDEX_HISTORY.md`; a failing proof
    puts the committed script back and reports. On your no it records the decline in
    `spec/SDLC.md`, one dated line per declined offer, so it is not re-asked until the

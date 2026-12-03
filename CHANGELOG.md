@@ -14,6 +14,30 @@ non-installed reference docs, which are read at `/sdlc-setup` time and never re-
 to an already-adopted project; where one changes a project-owned file's template, the
 update command's version note says what to carry over by hand.
 
+## 0.44.1 — 2026-12-03
+
+What the first 0.44.0 update ran into (`FEATURE_PLAN.md` §105.8, §106). Text only, in
+one installable command; no adopter update is owed for it, and the three still owed
+0.44.0 take it in the same run.
+
+### Fixed
+- **[installable]** **A hook proof run by `/sdlc-update` between arcs proved nothing.**
+  The hooks stand down while the SDLC state reads `off` or `paused`, and an update
+  usually runs between arcs. The walk-through's step 4 now reads the state first, sets
+  `phase` for the proof, and writes the word it read back afterward, pass or fail. It
+  names the two verbs that do not work here: `on` refuses where no stage was saved,
+  and `off --force` over the proof's `phase` keeps a stage the project was never in.
+  Both were what the fourth adopter's run found. The README's update procedure says
+  the same.
+- **[installable]** The 0.44.0 note now says why the `collection-error red signal:`
+  clause is written under the strict RED pattern too: its count reads `0` there by
+  construction (as setup and `GATE_RECIPES.md` already state), and a count above `0`
+  means the pattern stopped refusing those runs.
+- `tools/cosmetic-check.py`: a mutant that drops the Java cache entry crashed the
+  half-written-entry case, and the crash discarded the three cases that had already
+  caught it, so it read as SURVIVED. That case is now a failing case, not a crash
+  (344 cases, 20 mutations).
+
 ## 0.44.0 — 2026-12-02
 
 The fourth adopter's first four arcs (`sdlc-kit#23`–`#26`, `FEATURE_PLAN.md` §103) and
