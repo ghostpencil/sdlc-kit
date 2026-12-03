@@ -10745,3 +10745,11 @@ slice whose count is above zero and whose owner then either adopts the strict pa
 records keeping the default — a count read by nobody for two arcs is the failure.
 
 **Still open in §103:** item 3, the delegated-acceptance form.
+
+### 103.9 Item 3 ruled, 2026-12-02 — the delegated-acceptance form
+
+As this section's lean stated it: halt 4's sentence stays — the agent does not perform
+the review on the owner's behalf — and an **explicit owner delegation** gets a recorded
+form, `met — agent-run at owner's request (<date>)`, naming the shell the run used and
+saying the owner's shell was not exercised. Homes: `end-phase.md` step 3 and
+`SDLC.template.md` halt 4, joining row J. All four dispositions of 103.5 are now ruled.
