@@ -11258,3 +11258,26 @@ with no stage left over. Three things for the kit:
 
 Owed: chainmail-webfactory and ai-news-dashboard (0.43.1 → 0.44.1); then the three
 field-report files, the replies on #23–#26, and the clause-enumeration design section.
+
+### 106.4 chainmail-webfactory and ai-news-dashboard updated to 0.44.1 (2026-12-03)
+
+- **chainmail** — [PR #10](https://github.com/ghostpencil/chainmail-webfactory/pull/10), CI
+  green. 19 of 19 UNCHANGED, the same 24 markers absent and all folded, the `CLAUDE.md`
+  row, no recipe question (vitest), no live friction entry, hooks CURRENT. Gate: lint and
+  format, typecheck, depcruise, 216 of 216 tests with coverage. Graph `may be stale`, 65
+  files behind.
+- **ai-news** — [PR #30](https://github.com/ghostpencil/ai-news-dashboard/pull/30), CI
+  green. 20 of 20 UNCHANGED (Copilot: 8 packaged commands with their frontmatter kept, and
+  the explore agent), the same 24 folds, the row, no recipe question (Maven), no live
+  friction entry, hooks CURRENT. Gate: checkstyle, compile, spotbugs, 104 tests. Graph
+  `may be stale` on the two-commit rule (`e288932c` against `c088525b`).
+- **A method finding, not a kit defect: `patch -F3` misplaces hunks and reports success.**
+  On ai-news it put the CI-read paragraph mid-sentence in slice step 12 and the
+  merge-halt paragraph inside step 6's search. It was reverted and every rule folded by an
+  exact-once anchor. Chainmail's fuzzed hunks were each re-read and are in place. The
+  command never prescribes `patch`; the fourth adopter's run used it. A run that does
+  must re-read every fuzzed hunk's landing.
+
+All four adopters are now on 0.44.x: the fourth on 0.44.0 (merged), and TFit, chainmail
+and ai-news on 0.44.1, with PRs open for the owner's merge. Owed: the three field-report
+files, the replies on #23–#26, and the clause-enumeration design section.
