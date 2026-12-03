@@ -11141,3 +11141,11 @@ Suites, each run alone on the final tree: `tdd-guard` exit 0 (64 mutations caugh
 mutations), `gate-hook` 0, `skill-ledger` 0 (18 cases), `shipped-lint` 0 (4 files, 5
 mutations), `rederive` 0 (8 cases, 7 mutations) after finding 1, `sdlc-state` 0,
 `cosmetic` 0 on TypeScript 6.0.3 and 5.8.3. Manifest 46 of 46, text mode.
+
+### 105.7 Released (2026-12-03)
+
+`cedf617` on main by fast-forward, the `0.44.0` branch deleted (it was never pushed),
+tag `v0.44.0`, release run 47094730551 green. The published archive was downloaded and
+checked: `VERSION` 0.44.0, 46 manifest entries, all 46 verify. Owed, in §103.6's
+order: the four adopter updates, the three field-report files, the replies on #23–#26,
+and the clause-enumeration design section.
