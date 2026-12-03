@@ -11281,3 +11281,13 @@ field-report files, the replies on #23–#26, and the clause-enumeration design 
 All four adopters are now on 0.44.x: the fourth on 0.44.0 (merged), and TFit, chainmail
 and ai-news on 0.44.1, with PRs open for the owner's merge. Owed: the three field-report
 files, the replies on #23–#26, and the clause-enumeration design section.
+
+### 106.5 The three 0.44.1 updates merged (2026-12-03)
+
+On the owner's word: TFit #82 → `2d36c7d`, chainmail #10 → `ce1f80a`, ai-news #30 →
+`fb4979d`, each a merge commit, the update branches deleted. Verified on `main` after
+the merge: each clone sits at `origin/main` with a clean tree, both stamps (`sdlc-kit/VERSION`,
+`spec/SDLC.md`) read 0.44.1, all 46 bundle files verify, and no placeholder is left. The
+state reads `off` on TFit and chainmail, and absent on this ai-news clone (it guards, as
+before). **All four adopters are on 0.44.x.** Owed: the three field-report files, the
+replies on #23–#26, and the clause-enumeration design section.
