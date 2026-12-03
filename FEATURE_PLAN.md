@@ -97,7 +97,7 @@ Claude Code, a new-project adoption on 0.43.1 (2026-11-28) — has closed Phases
 filed #23–#26, triaged in §103. All three earlier adopters are on 0.43.1 (§102.2). Those
 four arcs are the first any adopter ran under the 0.41.0 and 0.42.0 rules, so both
 two-arc clocks below were readable; **§104 read them, with TFit's Phases 33–41, on
-2026-12-02 — seven rulings owed (§104.3), and the entries below are not yet updated.**
+2026-12-02 — five rulings taken (§104.4), two open (IMPACT and the coverage trigger).**
 
 **Four arcs have run since the §76.5 reading, and §87 read them (2026-10-23, ruled the
 same day — §87.6, §87.7; built as §88, shipping as 0.38.0).** Three controls are retired
@@ -121,32 +121,38 @@ starts from. **The next reading is owed at the next arc any adopter closes.**
 
 **Clocks still running:**
 
-- **The 0.42.0 rules — §16 clock, two arcs, from 0.42.0** (§98.3): the loaded-size
-  line, replace-not-stack, and nothing-owed-is-lost, each with its catch stated there.
-  0.42.0 was released 2026-11-28 (§98.4); no arc has run on it.
+**An arc counts toward a rule's clock only when the project has the condition the rule
+was written for** (§104.2, ruled 2026-12-02 — §104.4). The release is one half of
+*eligible*; the hazard is the other.
 
-- **IMPACT and the phase-end coverage trigger — one more reading, on a condition**
-  (§94.1 (v)–(vi), §94.4 ruling 3). Neither has been tested: TFit's graph was not
-  rebuilt across twenty-one arcs, so no arc ran on a current graph and every
-  `full-rebuild: needed` was deferred to the owner. **If the graph is not rebuilt before
-  the next arc closes, both are deleted at that reading without a further ruling.** If
-  it is, IMPACT needs a comprehension event and the trigger its §83 catch.
-- **Rules shipped in 0.36.0–0.37.1 fall under the §16 regime with no catch criterion
-  written yet.** These are the guards' outside-the-editor report (§85), `/sdlc-update`'s
-  fold markers (§84.18) and its standing optional-hook record check, the setup and
-  phase-close baseline stamps, and the coverage floor's recorded catch (§86.9). Each needs
-  its catch stated at its first reading. The launcher anchor is a fix and carries no
-  clock. 0.38.0 adds no rule; it removes three. §94.1 (viii) wrote the outside-the-editor
-  report's criterion and read it met (four blocks naming real shell writes); the rest
-  were not read in §94 and carry.
-- **STATE — §89.11, not yet readable** (§94.1 (ix)): it waits for ai-news and chainmail
-  to take 0.39.0 or later.
-- **The 0.41.0 rules — §16 clock, two arcs, from 0.41.0** (§95.3): the *test-double
-  fidelity* lens, the guards' first-editor-write question, *Search again*, and the
-  consequence sweep's write question, each with its catch stated there.
+- **Four rules carried to TFit's first arc on 0.43.1, as one reading** (§104.4 ruling
+  2): the loaded-size line (§98.3; TFit's *Records* reads `ABOVE`), *nothing owed is
+  lost* (§98.3), the guards' first-editor-write question (§95.3), and the backlog
+  entry line (§100.6). The fourth adopter's four arcs produced no reading other than
+  `OK`, `within` and silence, on a project with none of the four hazards.
+- **Shell-write prevention — still held, on that same arc** (§93.7 ruling 4, §104.4
+  ruling 3): it opens, or does not, on the count the 0.41.0 detector fix produces there.
+- **IMPACT and the phase-end coverage trigger — read in §104.1 (ix)–(x), not ruled.**
+  The §94.4 condition was met (the graph was rebuilt 2026-11-21), so neither was deleted.
+  Nine arcs with a graph show no recorded comprehension event, one false `current`, and
+  a rebuild that is an owner action every time. Rulings 5 and 6 of §104.3 are open.
+- **The §103 batch's new rules** start their clocks at release, each with its catch
+  written at build (§103.6).
 
 **Settled clocks and contingent keeps:**
 
+- **Replace, not stack — clock satisfied** (§104.1 (i)): a negative index delta at a
+  phase close and a `## Superseded` section at each of four closes.
+- **STATE — clock satisfied** (§104.1 (iii)): no denial, licence or notice in any `off`
+  or `paused` window on two adopters, every transition over thirteen arcs a command's.
+- **The backlog's own file — clock passed** (§104.1 (iv)): 84 `backlog:` readings, no
+  denominator defect.
+- ***Test-double fidelity* — kept on lens-named catches** (§104.1 (ii)): 11 in 37.
+- **The baseline stamps and the coverage floor's recorded catch — criteria written and
+  met** (§104.1 (xi)). The fold markers and the optional-hook record check are
+  update-time rules, read at update runs, with no arc clock. *Search again* now writes
+  a clause into the phase-close commit body, and the consequence sweep's write question
+  is read as a fix with no clock (§104.4 ruling 4).
 - **`change-verify` — clock satisfied** (§30.4): confirmed field catch at slice level,
   arc one, 2026-08-06 (§32.3).
 - **CONTRACT — clock satisfied** (§87.3 (iii), §87.7 ruling 5): the #161 contract walk
@@ -10938,3 +10944,17 @@ were never set. §16's "no confirmed catch after two field arcs" needs one more 
    reading other than `OK` or `within`. Quote a line in full only when it is not; state
    the three verdict words otherwise. The docs commit stays separate. *Recommended, into
    the §103 batch.*
+
+### 104.4 Ruled 2026-12-02 — five of seven
+
+Rulings 1, 2, 3, 4 and 7 as recommended. The three satisfied clocks close and
+*test-double fidelity* is kept (1). The four untested rules carry to TFit's first arc on
+0.43.1 as one reading, and the clocks preamble gains 104.2's sentence (2).
+Shell-write prevention stays held on that arc's detector count (3). *Search again*
+writes one clause into the phase-close docs commit body, and the write question is read
+as a fix (4) — the clause joins the §103 batch. The `docs-check` lines are quoted in
+full only when one is not `OK` or `within`, the verdict words stated otherwise, the docs
+commit kept separate (7) — also into the §103 batch.
+
+**Rulings 5 and 6 — IMPACT and the phase-end coverage trigger — are not ruled; the owner
+asked to discuss them.**
