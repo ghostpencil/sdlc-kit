@@ -11551,3 +11551,12 @@ and template agree, and the template now states the rule it never had (invariant
 mirror); the *Records* pointer exists after setup (the close-out note lives there, and
 the checker is installed always, never offered); no new placeholder, install path or
 record. The unchanged text was passed at 0.44.1's release check (§106) and not re-read.
+
+### 108.5 Released (2026-12-03)
+
+`0226134` fast-forwarded to `main`, tag `v0.45.0`, release run 47219997863 green.
+Verified from the download: both archive checksums, `VERSION` 0.45.0, 46 of 46 manifest
+entries, and `plan-check` present in the shipped checker. The local branch is deleted.
+Owed: the four adopter updates (the bench 0.44.0 → 0.45.0, the other three 0.44.1 →
+0.45.0), each running `plan-check` once on its latest phase spec and showing the owner
+the line.
