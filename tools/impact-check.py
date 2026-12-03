@@ -223,6 +223,17 @@ class Bench(object):
         with io.open(path, "wb") as fh:
             fh.write((json.dumps(meta, indent=2) + "\n").encode("utf-8"))
 
+    def set_graph_commit(self, sha):
+        """Write the build commit the graph file ITSELF records (project.gitCommitHash).
+        The frozen fixture records none, so every older case dates the graph by the
+        metadata alone; these cases edit the bench's copy, never the fixture."""
+        path = os.path.join(self.ua, "knowledge-graph.json")
+        with io.open(path, "rb") as fh:
+            graph = json.loads(fh.read().decode("utf-8"))
+        graph.setdefault("project", {})["gitCommitHash"] = sha
+        with io.open(path, "wb") as fh:
+            fh.write((json.dumps(graph, indent=2) + "\n").encode("utf-8"))
+
     def commit(self, message="c"):
         run_git(self.root, "add", "-A")
         run_git(self.root, "commit", "-q", "-m", message)
@@ -392,6 +403,60 @@ def c_graph_current_at_base(b):
     b.set_meta_commit(at_base)
     b.adapt("record-base")
     b.write("usage_store.py", "this slice's own change, unseen by the graph\n")
+    return ("slice",)
+
+
+def two_commit_bench(b):
+    """An older commit and the slice base, with a project file changed between them."""
+    b.install_graph()
+    b.write("usage_store.py", "original\n")
+    old = b.commit("an older commit")
+    b.write("usage_store.py", "changed between the two\n")
+    at_base = b.commit("the slice base")
+    return old, at_base
+
+
+def c_meta_ahead_of_graph(b):
+    """The field case (2026-11-28): an update advanced meta.json alone. The metadata
+    names the base, so the old reading was `current at the base`; the graph file still
+    records the older commit, and its content is that commit's."""
+    old, at_base = two_commit_bench(b)
+    b.set_meta_commit(at_base)
+    b.set_graph_commit(old)
+    b.adapt("record-base")
+    b.write("usage_store.py", "this slice's change\n")
+    return ("slice",)
+
+
+def c_graph_ahead_of_meta(b):
+    """The other way round: the graph file names the base and the metadata an older
+    commit. Neither record is believed - the line names the disagreement rather than
+    measuring from one of them."""
+    old, at_base = two_commit_bench(b)
+    b.set_meta_commit(old)
+    b.set_graph_commit(at_base)
+    b.adapt("record-base")
+    b.write("usage_store.py", "this slice's change\n")
+    return ("slice",)
+
+
+def c_graph_and_meta_agree(b):
+    """Both records name the base: current, exactly as a metadata-only graph reads."""
+    old, at_base = two_commit_bench(b)
+    b.set_meta_commit(at_base)
+    b.set_graph_commit(at_base)
+    b.adapt("record-base")
+    b.write("usage_store.py", "this slice's change\n")
+    return ("slice",)
+
+
+def c_graph_commit_abbreviated(b):
+    """One record abbreviated: the same commit, not a disagreement."""
+    old, at_base = two_commit_bench(b)
+    b.set_meta_commit(at_base)
+    b.set_graph_commit(at_base[:12])
+    b.adapt("record-base")
+    b.write("usage_store.py", "this slice's change\n")
     return ("slice",)
 
 
@@ -882,6 +947,22 @@ CASES = [
       "graph-coverage: not checked by this view"],
      ["may be stale", "PARTIAL"], None),
 
+    ("meta_ahead_of_the_graph_never_reads_current", c_meta_ahead_of_graph,
+     ["SDLC IMPACT: PARTIAL", "may be stale", "itself records"],
+     ["current at the base", "SDLC IMPACT: COMPLETE"], None),
+
+    ("graph_ahead_of_meta_never_reads_current", c_graph_ahead_of_meta,
+     ["SDLC IMPACT: PARTIAL", "may be stale", "itself records"],
+     ["current", "between graph commit", "SDLC IMPACT: COMPLETE"], None),
+
+    ("graph_and_meta_agreeing_read_current", c_graph_and_meta_agree,
+     ["SDLC IMPACT: COMPLETE", "current at the base"],
+     ["may be stale", "itself records"], None),
+
+    ("abbreviated_graph_commit_is_the_same_commit", c_graph_commit_abbreviated,
+     ["SDLC IMPACT: COMPLETE", "current at the base"],
+     ["may be stale", "itself records"], None),
+
     ("phase_scope_spans_the_arc", c_phase_scope,
      ["scope: phase", "changed-files: 2", "untracked-files: 0",
       "graph-coverage: not checked by this view"], ["scope: slice"], None),
@@ -1119,6 +1200,15 @@ MUTATIONS = [
     ("staleness_never_detected",
      '    if not since:\n        return "current at the base',
      '    since = []\n    if not since:\n        return "current at the base'),
+    ("graph_own_commit_never_read",
+     '    if own and not same_commit(own, commit):',
+     '    if False:'),
+    ("commit_disagreement_not_counted_stale",
+     '                % (META_NAME, commit[:8], GRAPH_NAME, own[:8])), True',
+     '                % (META_NAME, commit[:8], GRAPH_NAME, own[:8])), False'),
+    ("abbreviated_hash_read_as_a_disagreement",
+     '    return a == b or (len(a) >= 7 and b.startswith(a)) or (len(b) >= 7 and a.startswith(b))',
+     '    return a == b'),
     ("freshness_measured_against_the_working_tree",
      '    code, out = git("-C", root, "diff", "--name-only", commit, base, "--")',
      '    code, out = git("-C", root, "diff", "--name-only", commit, "--")'),

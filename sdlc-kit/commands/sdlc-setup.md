@@ -334,8 +334,14 @@ Keep interviewing until a round surfaces nothing new. Then scaffold, in order:
    only where the gate you just established runs one, and give the hook no check wider
    than the file unless its block filters to the edited file — the TypeScript recipe's
    block does; an unfiltered project-wide typecheck stays with the gate. For Python,
-   offer the opt-in half-way-state lint variant with its cost stated; the default is
-   the plain one.
+   offer the two opt-in half-way-state variants the recipe carries — the lint one, and
+   the typecheck one where the hook runs mypy — each with its cost stated; the default is
+   the plain value in both slots. **Each offer leaves a dated line in `spec/SDLC.md`
+   *Records*, after the edit-time hook's record, whichever way it went**: `Half-way lint
+   variant: offered <date> — adopted | declined`, `Half-way typecheck variant: offered
+   <date> — adopted | declined`. A stack whose recipe has no such variant gets no line.
+   An offer that leaves no line cannot later be told from one never made, and
+   `/sdlc-update` re-offers on exactly that absence.
 
    **Measure the hook's environment first** — *The hook environment* in
    `reference/GATE_RECIPES.md` carries the one-line probe and how to read it. A hook runs
@@ -439,7 +445,14 @@ Keep interviewing until a round surfaces nothing new. Then scaffold, in order:
      regular expression the runner's own failure report prints *first* — comes from the
      recipe's runner table for the framework Round 2 named (pytest, vitest and jest are
      measured; another runner needs the first line its failure report prints and that
-     a pass, a wrapper error and "no tests" never print). **`{{GUARD_EXEMPT_PATTERN}}`**
+     a pass, a wrapper error and "no tests" never print). **Where the runner is pytest,
+     the value is a choice you put to the owner, never one you make**: the recipe's
+     default counts a collection error — a new module's failed import — as a red, and its
+     strict pattern counts only a failure inside a test, at the price of a stub before
+     each new module's first counted red. State both with what each admits and the
+     measured cost the recipe gives, resolve the placeholder to the answer, and write
+     `RED pattern: default (offered <date>)` or `RED pattern: strict (offered <date>)` in
+     *Records* beside the two lines above. **`{{GUARD_EXEMPT_PATTERN}}`**
      — repo-relative paths that are neither production nor tests — is a proposal you
      build from the tree, not a question: `*.config.*|.*` plus each directory of
      one-off scripts you find (`tools/*`, `scripts/*`), leaving out any script
@@ -458,6 +471,9 @@ Keep interviewing until a round surfaces nothing new. Then scaffold, in order:
      that misses the first refuses every red the project will ever produce; one that
      matches the second is the defect it exists to close. Fix the value before going
      further — the guard's messages will not tell anyone it is wrong.
+     **A project that chose pytest's strict pattern proves a third case**: a test file
+     whose import fails, run bare, must read `NOT counted` — that refusal is the whole
+     difference the owner chose, and under the default the same run reads `RED observed`.
    - They install in **logging mode** and stay there. Never create the
      `.git/sdlc-tdd/deny-enabled` flag during setup: deny is armed by the owner after
      reading a few sessions of `.git/sdlc-tdd/guard.log` and confirming the guard
@@ -476,7 +492,10 @@ Keep interviewing until a round surfaces nothing new. Then scaffold, in order:
      which CLI they run on, logging or deny mode, whether the installed guard bodies
      consult the cosmetic classifier (every body instantiated from a 0.34.0 or later
      template does), the proof you just ran — the report-pattern proof's catch
-     included, the refused wrapper failure's `NOT counted` line quoted — and the
+     included, the refused wrapper failure's `NOT counted` line quoted — the date the
+     mode began, the runner's collection-error signal where the recipe's row supplies one
+     (`collection-error red signal: <the log text>`; pytest's does, and `/end-slice`
+     reads the text from this clause), and the
      **reach note** *Records* requires — this proof constructs its own violation, so
      say whether one has been seen to arise on its own. Everything else the note states
      is listed **once**, in the comment under the placeholder in
@@ -617,8 +636,9 @@ Keep interviewing until a round surfaces nothing new. Then scaffold, in order:
    clean tree and re-asserts it before the merge. If theirs is tracked, the summary
    still prints and the overlay does not — say so at the feedback halt rather than
    letting them discover it at a phase close. Tell them too that the instantiated
-   process file carries the `Graph refresh:` line with its switch on — a full rebuild
-   at the phase end only when code files are missing from the graph — and that it can
+   process file carries the `Graph refresh:` line with its switch on —
+   at the phase end the graph's coverage is checked and reported, and a rebuild it shows
+   is needed is marked as the owner's action, never run — and that it can
    be set `off` there.
    Do not ask: on is the default for every new adoption. Where Copilot CLI is a
    runtime, also offer `python .github/hooks/sdlc-impact.py plugin-fix` at the same

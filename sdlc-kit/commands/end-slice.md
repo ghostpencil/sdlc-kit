@@ -29,6 +29,20 @@ operator-performed, the policy names the moment to set it).
   the slice's base commit, and carry that count to step 10. A nonzero count is
   stated beside the RED evidence with the pause's reason from `sdlc-state.log`; whether
   it was a sanctioned pause or a forgotten one is the retro's reading, not this step's.
+- **Count two more things in the same pass over that log**, same window, where the TDD
+  guards are installed (the guard note in `spec/SDLC.md` *Records* says; no guards, no
+  log, one stated line). **`VIOLATION` lines** — `VIOLATION production write without
+  observed red` — each a production write the guard would have denied if armed. In
+  logging mode the guard records them and says nothing, and until this step no command
+  read them: one adoption's log held 26. Carry the count and the files named to
+  step 10. **And the reds that were collection errors**, where that guard note carries a
+  `collection-error red signal:` clause: count the log lines containing the text the
+  clause gives. Such a red is counted by the default pattern on purpose — a new
+  module's first failure is its import — and it licenses a production write with no
+  assertion yet seen to fail. A note with no such clause has no count; say `n/a`, never
+  `0`. Neither count refuses anything or reopens the slice: the first is the owner's
+  evidence for arming deny (`/end-phase` asks), the second for the strict RED pattern
+  (*Records*).
 - `git status` + `git diff --stat`. If the working tree is clean and the slice has
   made no commit on the branch — nothing since `<base>`, defined below — report that
   there is no slice to close and stop. A slice that already committed everything is
@@ -152,7 +166,10 @@ under armed TDD-ordering guards and a new test reaches into internals the mock
 policy fences off), also apply the matching lens from
 `.claude/commands/REVIEW_LENSES.md`; otherwise skip that file. **Each applied lens
 reports by name with its verdict** — `<lens>: <finding, file and line | clean>` —
-and a review that
+**the verdict and its anchor, nothing more**: the reasoning goes in the hand-back and a
+deferred finding's goes in its backlog entry, and a `lenses:` line that carries either
+is a paragraph the retro's sweep has to parse (two arcs' medians were 549 and 485
+characters). A review that
 applied none writes `no lens triggered`; an unnamed lens verdict cannot be credited
 to the lens (the file's own preamble states the contract). **That verdict goes into
 the slice commit body as the `lenses:` line (step 7), where the other per-slice
@@ -180,10 +197,13 @@ that did, never dropped silently.
   decision numbered and marked, options with a recommendation.
 
 One finding class overrides the buckets: a finding that contradicts a **ratified spec
-decision** (`diff-review` names these as spec conflicts, CRITICAL). It is neither
+decision** (`diff-review` names these as spec conflicts, CRITICAL) **or a convention
+recorded in `CLAUDE.md`'s *Runtime Conventions*** — the owner's ruling at setup on how
+the software logs and fails, which the Standards axis reads first. It is neither
 fixed silently under Fix-now nor deferred — it takes halt 3 (`spec/SDLC.md`): fix the
-code now, or amend the decision it contradicts, and which one yields is the owner's
-call, not the review's.
+code now, or amend the decision or convention it contradicts, and which one yields is
+the owner's call, not the review's. A convention violation filed as a style deferral
+is how one arc reached acceptance with the logging the owner had specified absent.
 
 If fixes were applied, re-run the gate.
 
@@ -553,7 +573,10 @@ the index predates 0.43.0: say so, write there, and expect `backlog: n/a` below.
   arc's own records (`git log <base>..HEAD`; the earlier slices' commit bodies). One
   adoption skipped one step at all eleven slice closes, each with a stated cost
   reason, and never wrote a line, because a stated skip does not read as friction from
-  inside one slice.
+  inside one slice. **The same count covers `not exercised:`**: one dependency named
+  there in this slice's `verify:` line and the two before it is one friction line,
+  written once, naming the dependency and the slices — three slices that could not
+  reach the real thing is a harness gap, whatever each slice's own verdict was.
 - Note the next slice up, so `/next-slice` in a fresh session can orient without help.
 
 Commit the docs change separately (`docs: PROJECT_INDEX — <slice> done; next up <next>`).
@@ -561,7 +584,10 @@ Commit the docs change separately (`docs: PROJECT_INDEX — <slice> done; next u
 Then run the close-out checker's **`docs-check`** mode on that commit — in **the
 agent's shell tool**, the same scope as step 8 and the gate, using the invocation
 recorded in `spec/SDLC.md` (*Records*) with `docs-check` where step 8's line says
-`check` — and quote all three of its lines in the hand-back. The first counts the lines the
+`check`. **Quote a line in full only when its verdict is not `OK` or `within`**;
+otherwise the hand-back states the three verdict words (`docs budget: OK · loaded size:
+within · backlog: OK`) and nothing more — one adoption quoted all three lines at 84
+closes running, and none ever read anything else. The first counts the lines the
 commit added to `spec/PROJECT_INDEX.md` and `spec/BACKLOG.md` together and reports them
 against the budget. The
 second, `loaded size:`, reports the bytes every session pays for at that commit: the
@@ -601,6 +627,30 @@ the work is not stranded locally. Never a PR here; that is `/end-phase` (Notes).
 return the state to between-slices: `python .github/hooks/sdlc-state.py set phase --by
 end-slice`.
 
+**Then read CI for the head just pushed**, where the project's CI line (`spec/SDLC.md`
+*Records*) says CI runs on the arc branch or on a draft PR for it; where it runs only
+on the main branch, say so in one line and skip the read. Step 2's green is green in
+this session's shell, and nothing between here and `/end-phase` otherwise looks at the
+platform CI runs on — one arc closed three slices green locally with CI red. On GitHub
+Actions (another provider: its own equivalent, named in the hand-back):
+
+```
+gh run list --commit <the pushed head's full sha> --limit 1 --json databaseId,status,conclusion
+gh run watch <databaseId> --exit-status     # only when status is not yet completed
+```
+
+Filter by `--commit` alone: adding `--branch` to it returned nothing for a green head
+three times on one adoption. State exactly one of three outcomes in the hand-back:
+
+- **`CI: green`** — the run for this head completed with success.
+- **`CI: red — <the failing job>`** — the slice stays closed, and the failure is **the
+  next slice's first work**. Say so in the summary, not the detail; nothing is
+  rewritten here, because `/next-slice` reads CI itself at orient and takes a red run
+  before the slice's own work.
+- **`CI not observed — <no run for this head | run still in progress>`** — never
+  rendered as green, and never as the slice being incomplete either. `/next-slice`
+  reads it again at orient.
+
 Report per the hand-back standard (`spec/SDLC.md`, *Owner halt points*). Open with a
 plain-English executive summary in bullets: what the slice now does, gate green (test
 count), and what is next — with any decision the owner still owes **numbered and
@@ -610,12 +660,17 @@ deferred / N discarded as unverified, naming those), mutation-check outcome (N g
 checked, each seen to fail), **RED evidence per behavior batch** (the command, the failing
 line, the exit code — with `not observed` stated, never omitted), **verification outcome**
 (the verdicts, or skipped with the reason), **the record check's quoted output** (step 8 —
-COMPLETE, or how an INCOMPLETE was remediated), **the docs budget lines** (step 9 — all three quoted,
+COMPLETE, or how an INCOMPLETE was remediated), **the docs budget lines** (step 9 — the
+three verdict words, a line quoted in full only when it is not `OK` or `within`,
 an `OVER` or `ABOVE` answered rather than merely reported, and a `DUPLICATE`,
 `UNNUMBERED` or `MISPLACED` fixed), **`unguarded while paused: N`**
-(step 1's count, with each pause's logged reason when it is not `0`), **the final architecture footprint**
-(below, where the project has one), any tool substituted for one this file names, and
-commit hashes. End with: **safe to `/clear`**.
+(step 1's count, with each pause's logged reason when it is not `0`), **`guard
+violations: N`** (step 1 — the files named when it is not `0`, and the mode the guard
+is in), **`collection-error reds: N`** (step 1 — or `n/a`; when it is above `0`, one
+sentence saying the strict RED pattern exists and where the choice is recorded),
+**the CI outcome** (this step's read, one of its three forms), **the final architecture
+footprint** (below, where the project has one), any tool substituted for one this file
+names, and commit hashes. End with: **safe to `/clear`**.
 
 **Regenerate the architecture impact view before handing back**, where the project
 carries one — after the record check and the docs commit, so it describes the slice as

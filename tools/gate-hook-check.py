@@ -64,6 +64,14 @@ TYPECHECKER = ("#!/bin/sh\nif grep -q TYPE \"$1\" 2>/dev/null; then\n"
 NPX = ("#!/bin/sh\necho \"$@\" > .npx-args\n"
        "if [ -s .tsc-out ]; then cat .tsc-out; exit 2; fi\nexit 0\n")
 
+# Stands in for `python -m mypy` under the recipe's opt-in Python typecheck block
+# (0.44.0): records its arguments, replays .mypy-out and exits with .mypy-rc. A stub
+# `python` would be picked up as the hook's own JSON parser, so the suite swaps the
+# block's launcher for this name; what is proven is the selection and the routing.
+MYPY = ("#!/bin/sh\necho \"$@\" > .mypy-args\n"
+        "if [ -s .mypy-out ]; then cat .mypy-out; fi\n"
+        "if [ -s .mypy-rc ]; then exit \"$(cat .mypy-rc)\"; fi\nexit 0\n")
+
 # The stderr-writing command goes FIRST: a trailing `2>&1` without the hook's group
 # attaches to the last command only, so with the formatter last the group was untested.
 LINT_CMD = 'stubfmt "$f" && stublint "$f"'
@@ -99,6 +107,19 @@ def ts_block():
     s = s[s.index("## TypeScript / JavaScript (Node)"):]
     s = s[s.index("```sh\n") + len("```sh\n"):]
     return s[:s.index("```")]
+
+
+def py_block():
+    """The opt-in Python typecheck block exactly as GATE_RECIPES.md prints it, with its
+    two per-project patterns resolved and the launcher swapped for the stub."""
+    s = io.open(RECIPES, encoding="utf-8").read()
+    s = s[s.index("Opt-in typecheck variant"):]
+    s = s[s.index("```sh\n") + len("```sh\n"):]
+    s = s[:s.index("```")]
+    assert s.count("python -m mypy") == 1 and s.count("<tests>") == 2 \
+        and s.count("<package>") == 1, "the recipe block changed shape"
+    return (s.replace("python -m mypy", "stubmypy").replace("<package>", "src/*")
+             .replace("<tests>", "tests/*|*/test_*.py"))
 
 
 def guarded(label, default, fn, *a, **kw):
@@ -162,7 +183,8 @@ class Project:
         self.script = os.path.join(base, "hook.sh")
         io.open(self.script, "w", encoding="utf-8", newline="\n").write(body + "\n")
         for name, src in (("stublint", LINTER), ("stubfmt", FORMATTER),
-                          ("stubtc", TYPECHECKER), ("npx", NPX)):
+                          ("stubtc", TYPECHECKER), ("npx", NPX),
+                          ("stubmypy", MYPY)):
             p = os.path.join(self.root, name)
             io.open(p, "w", encoding="utf-8", newline="\n").write(src)
             os.chmod(p, os.stat(p).st_mode | stat.S_IEXEC)
@@ -616,6 +638,80 @@ def ts_recipe_suite(parser, check):
             rmtree(base)
 
 
+def py_recipe_suite(parser, check):
+    """GATE_RECIPES.md's opt-in Python typecheck block, read from the file, in both
+    dialect bodies (FEATURE_PLAN.md 103.1 G). A production file blocks on what mypy
+    reports; a test file's type errors (exit 1) pass as the non-blocking note, because
+    a test written first names what does not exist yet; a mypy that could not run
+    blocks on any file; a file outside both patterns is not typechecked at all.
+    """
+    block = py_block()
+    check("recipe block found in GATE_RECIPES.md",
+          "--disable-error-code name-defined" in block and "tn=" in block, block[:120])
+    for dialect, tpl in (("claude", CLAUDE_SH_TPL), ("copilot", COPILOT_SH_TPL)):
+        body = instantiate(io.open(tpl, encoding="utf-8").read(), glob="*.py", block=block)
+        base = tempfile.mkdtemp(prefix="gatehook-py-")
+        try:
+            pj = Project(base, body)
+
+            def go(rel, report, code):
+                """-> (blocked, failure text, note, stub args or '' when not run)."""
+                for name, text in ((".mypy-out", report), (".mypy-rc", code)):
+                    io.open(os.path.join(pj.root, name), "w", encoding="utf-8",
+                            newline="\n").write(text)
+                pj.put(rel, False)
+                path = os.path.join(pj.root, rel.replace("/", os.sep))
+                if dialect == "claude":
+                    p = pj.run({"tool_name": "Edit", "tool_input": {"file_path": path}},
+                               parser, extra_env={"CLAUDE_PROJECT_DIR": pj.root})
+                    err = p.stderr.decode("utf-8", "replace")
+                    out = p.stdout.decode("utf-8", "replace").strip()
+                    note = json.loads(out)["hookSpecificOutput"]["additionalContext"] \
+                        if out else ""
+                    res = (p.returncode == 2, err, note)
+                else:
+                    p = pj.run({"cwd": pj.root, "toolName": "apply_patch",
+                                "toolArgs": patch(("Update", path))}, parser)
+                    out = p.stdout.decode("utf-8", "replace").strip()
+                    t = json.loads(out)["additionalContext"] if out else ""
+                    res = ("failed on the file" in t, t if "failed" in t else "",
+                           t if "Not blocking" in t else "")
+                a = os.path.join(pj.root, ".mypy-args")
+                args = io.open(a, encoding="utf-8").read().strip() \
+                    if os.path.exists(a) else ""
+                if os.path.exists(a):
+                    os.remove(a)
+                return res + (args,)
+
+            err = 'x.py:3: error: "Foo" has no attribute "bar"  [attr-defined]\n'
+            bl, txt, note, args = go("src/pkg/a.py", err, "1")
+            check("[%s] production file, type error -> blocks with mypy's text" % dialect,
+                  bl and "attr-defined" in txt and not note, (txt, note))
+            check("[%s] ...mypy run with name-defined disabled" % dialect,
+                  "--disable-error-code name-defined" in args, args)
+            bl, txt, note, args = go("tests/test_a.py", err, "1")
+            check("[%s] test file, type error -> passes, the errors in the note" % dialect,
+                  not bl and not txt and "attr-defined" in note
+                  and "left to the gate" in note, (txt, note))
+            bl, txt, note, args = go("src/pkg/test_b.py", err, "1")
+            check("[%s] test file matched by the second alternative -> note, not block"
+                  % dialect, not bl and "attr-defined" in note, (txt, note))
+            bl, txt, note, args = go("tests/test_a.py", "mypy: error: bad flag\n", "2")
+            check("[%s] test file, mypy could not run (exit 2) -> blocks, never a note"
+                  % dialect, bl and "bad flag" in txt and not note, (txt, note))
+            bl, txt, note, args = go("src/pkg/a.py", "sh: mypy: not found\n", "127")
+            check("[%s] production file, mypy missing -> blocks with its output" % dialect,
+                  bl and "not found" in txt, (txt, note))
+            bl, txt, note, args = go("src/pkg/a.py", "", "0")
+            check("[%s] clean -> silent" % dialect,
+                  not bl and not txt and not note and args, (txt, note, args))
+            bl, txt, note, args = go("scripts/tool.py", err, "1")
+            check("[%s] file outside the package and the tests -> not typechecked"
+                  % dialect, not bl and not note and not args, (txt, note, args))
+        finally:
+            rmtree(base)
+
+
 CR = chr(13)
 
 
@@ -768,7 +864,8 @@ def main():
                 continue
             for label, suite in (("copilot gate hook", copilot_suite),
                                  ("claude code gate hook", claude_suite),
-                                 ("typescript recipe block", ts_recipe_suite)):
+                                 ("typescript recipe block", ts_recipe_suite),
+                                 ("python opt-in typecheck block", py_recipe_suite)):
                 jobs.append((parser, label, pool.submit(run_suite, label, suite, parser)))
         for parser, label, fut in jobs:
             if fut is None:

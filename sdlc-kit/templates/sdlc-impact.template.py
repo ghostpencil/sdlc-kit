@@ -316,7 +316,22 @@ def layers_for(graph, node_ids):
     return names
 
 
-def freshness(root, ua_path, base):
+def graph_commit(graph):
+    """The build commit the graph file itself records, or None where it records none."""
+    project = graph.get("project") if isinstance(graph, dict) else None
+    if not isinstance(project, dict):
+        return None
+    value = project.get("gitCommitHash") or project.get("commit")
+    return value.strip() if isinstance(value, str) and value.strip() else None
+
+
+def same_commit(a, b):
+    """Two recorded hashes name one commit: equal, or one an abbreviation of the other."""
+    a, b = a.strip().lower(), b.strip().lower()
+    return a == b or (len(a) >= 7 and b.startswith(a)) or (len(b) >= 7 and a.startswith(b))
+
+
+def freshness(root, ua_path, base, graph=None):
     """v1 freshness: had the tree already moved on from the graph BEFORE this work began?
 
     A graph built between the base and HEAD answers no: it is newer than the start of
@@ -345,6 +360,17 @@ def freshness(root, ua_path, base):
     commit = meta.get("gitCommitHash") or meta.get("commit")
     if not commit:
         return "unknown - no build commit recorded in %s" % META_NAME, False
+    # The graph file records its own build commit, and the metadata is a second file
+    # an update can advance alone. One adoption's view read "current at the base" at
+    # both ends of a slice over a graph thirty commits behind, because only meta.json
+    # had moved. Where the two records differ, neither is believed: the line names
+    # both and never reads current. A graph that records no commit of its own (an
+    # older plugin, a hand-built fixture) is dated by the metadata alone, as before.
+    own = graph_commit(graph)
+    if own and not same_commit(own, commit):
+        return ("may be stale - %s records %s and %s itself records %s; the graph's "
+                "content may not be at the commit its metadata names"
+                % (META_NAME, commit[:8], GRAPH_NAME, own[:8])), True
     code, out = git("-C", root, "cat-file", "-e", commit + "^{commit}")
     if code != 0:
         return "unknown - graph commit %s not in this repository" % commit[:8], False
@@ -757,7 +783,7 @@ def run(scope, root, base, base_branch):
     changed_ids, unmatched = map_nodes(graph, changed)
     affected = one_hop(graph, changed_ids)
     layer_names = layers_for(graph, changed_ids + affected)
-    fresh_text, stale = freshness(root, ua_path, base)
+    fresh_text, stale = freshness(root, ua_path, base, graph)
     overlay = write_overlay(root, ua_path, ua_name, base_branch,
                             changed, changed_ids, affected)
 

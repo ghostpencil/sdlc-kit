@@ -105,9 +105,17 @@ rather than chaining into `/end-slice` (see *Slice loop*).
    is a spec conflict and takes this halt — fix the code now, or amend the decision
    it contradicts — never a backlog line by default: a decision the owner ratified
    does not get un-decided by deferral.
+   **A convention recorded in `CLAUDE.md`'s *Runtime Conventions* is a ruling of the same
+   kind**: the owner made it at setup, so a finding that the code breaks one is fixed now
+   or the convention is amended, and it is never deferred as style.
 4. **Acceptance review** — the owner personally exercises the phase's visible behavior at
    phase end ({{ACCEPTANCE_SURFACE}}). The agent does not perform this review on the
-   owner's behalf. When no slice's exit criteria required running the application — an
+   owner's behalf. **An item the owner explicitly asks the agent to run is recorded as
+   what it was** — `met — agent-run at owner's request (<date>)`, naming the shell the
+   run used and saying the owner's shell was not exercised — never as a plain `met`: a
+   delegated acceptance and a performed one are different evidence, and the record is
+   what tells them apart. When no slice's exit criteria required running the application
+   — an
    arc behavior-neutral by construction — `/end-phase` first runs the composed system
    locally against real data before the PR: the halt otherwise passes vacuously on a
    phase with no visible behavior yet, which is exactly when nothing has ever run
@@ -167,7 +175,16 @@ are this project's own once instantiated, so a kit fix reaches them only through
 after the edit-time hook's record —
 `Hook re-derive declined: <script> at kit <the target offered> (<date>)` — which stops
 the question being asked again until that script's template changes, and a later
-accepted re-derive marks it superseded rather than removing it. A process rule the
+accepted re-derive marks it superseded rather than removing it. **A recipe choice setup
+offers leaves a dated line in the same place, whichever way it went** — `Half-way lint
+variant: offered <date> — adopted | declined`, `Half-way typecheck variant: offered
+<date> — adopted | declined`, `RED pattern: default | strict (offered <date>)` — written
+only where setup had such a choice to offer for this project's stack, so `/sdlc-update`
+re-offers where the line is absent and never where it is present. The line records the
+offer; what enforces the answer is the hook script or the guard's pattern, and where
+the two disagree the script is right and the line is corrected. An offer that left no
+line had one adoption ask twice, in filed findings, for a variant the kit already
+shipped: nothing could tell *declined* from *never offered*. A process rule the
 owner says this file holds in other words is answered once, and the answer is
 not kept here: it is one dated line in `spec/PROJECT_INDEX_HISTORY.md` under *Fold
 markers answered* — `Fold marker answered: <version> "<marker>" — reworded on purpose
@@ -246,7 +263,9 @@ lint error, naming the file), and the **reach note** the rule above requires:
 
 {{TDD_GUARD_NOTE}}
 <!-- SETUP: Setup resolves the line above to a statement of whether the TDD-ordering guards
-     are installed, which CLI they run on, and whether they are in logging or deny mode.
+     are installed, which CLI they run on, and whether they are in logging or deny mode
+     — with the date that mode began, which the phase close quotes when it asks
+     whether to arm deny.
      When installed, the note also states the rules the guards impose on a coding
      session — the note is the proactive statement; the guard's own messages state them
      only reactively, at a refusal or a counted run (field, 2026-08-08 — before the
@@ -256,7 +275,11 @@ lint error, naming the file), and the **reach note** the rule above requires:
      command that only names the runner (a reader, `git`, an install, a heredoc) is
      never one; a failing run is a RED only when the runner's own report is in its
      output (the resolved TEST_REPORT_PATTERN, named), so a wrapper's failure is
-     refused out loud and a red a long output cut off is re-run quieter; files matching
+     refused out loud and a red a long output cut off is re-run quieter; where the
+     runner's recipe row supplies a collection-error signal (pytest's does), the note
+     names it in one clause — `collection-error red signal: <the log text>` — because
+     `/end-slice` counts the reds carrying it and reads the text from here, and a
+     runner whose row supplies none has no such clause; files matching
      the resolved GUARD_EXEMPT_PATTERN (named) and the graph tool's directory are
      neither production nor tests — code is SOURCE_GLOB minus that pattern; the
      stop guard's green is ANY counted green, full-suite assurance being the end-slice
@@ -631,33 +654,44 @@ Its four states are worth knowing apart:
   belongs in the friction log; a graph that exists and will not parse reports here and
   never as a silent COMPLETE.
 
-Graph refresh: phase-end full-when-code-missing on
+Graph refresh: phase-end coverage-report on
 
-**One refresh keeps the graph complete, and it is this process's, not the graph tool's.**
+**One check says whether the graph is complete, and it is this process's, not the graph
+tool's.**
 The line above is its switch: set it to `off` and `/end-phase` skips the check, saying
 so in one line. `on` and `off` are the only values. A process file without the line
-predates the rule, and the command then refreshes nothing and says that — it never
-refreshes on its own say-so. It runs where the work is merged and nothing is
-mid-flight. Between phase ends the graph is the owner's to refresh. (A `slice-end
-incremental` half on this line is from kits 0.35.0–0.40.1: the slice-end refresh was
+predates the rule, and the command then checks nothing and says that. It runs where the
+work is merged and nothing is
+mid-flight. **The check reports; it never rebuilds.** A rebuild is an owner-typed plugin
+command that spends model tokens, so at phase end, as between phase ends, the graph is
+the owner's to refresh. (A line reading `full-when-code-missing` where this one reads
+`coverage-report` is from kits 0.35.0–0.43.1, whose text had the step run the rebuild
+itself; across twenty-two arcs of one adoption it never did, the rebuild being the
+owner's every time, and the old line is read as this one. A `slice-end
+incremental` half is from kits 0.35.0–0.40.1: the slice-end refresh was
 retired in 0.41.0, never having run to its reading on any adopter, and that half is
 inert.)
 
-- **Phase end — full, only when code went missing.** An incremental analysis cannot be
+- **Phase end — coverage reported, a needed rebuild marked for the owner.** An
+  incremental analysis cannot be
   trusted to add a file. Understand Anything 2.9.4 batches only the files its saved
   inventory lists, and 2.9.7 still skips a file that inventory listed but the graph never
   got. So a graph can read `current` while whole files are absent: one adoption found ten
   at a phase close. After `/end-phase`'s post-merge bookkeeping,
   `python .github/hooks/sdlc-impact.py coverage` compares the plugin's own deterministic
-  scan (no model, no tokens) with the graph's file nodes. If code or script files are
-  missing, `/understand --full` runs; if not, the graph is complete and nothing runs. It
-  measures what is **missing**, not what this phase added, so an earlier gap heals at
-  the next close. Docs and config never trigger it. A doc missing from the graph shows
+  scan (no model, no tokens) with the graph's file nodes, and its block is quoted. If
+  code or script files are
+  missing it reads `full-rebuild: needed` and the hand-back carries `OWNER: /understand
+  --full`; if not, the graph is complete. Either way the step runs nothing. It
+  measures what is **missing**, not what this phase added, so an earlier gap is named
+  again at
+  the next close until a rebuild heals it. Docs and config never mark a rebuild. A doc
+  missing from the graph shows
   in the view as an unmatched file (`PARTIAL`), and that is stated.
 - **It never blocks.** Where node or the plugin is absent, coverage reports
-  `UNAVAILABLE … cannot check`. In that case, or where the graph tool cannot run in the
-  session's CLI, the command states one line and marks an owner action in the hand-back;
-  the next session that can, runs it.
+  `UNAVAILABLE … cannot check`. The command states one line and marks an owner action in
+  the hand-back:
+  the coverage check, run where the plugin is installed.
 - **On Copilot CLI the skill needs the kit's fix first.** Measured 2026-10-19: Copilot
   CLI refuses Understand Anything's `understand` skill, whose `argument-hint` is a list
   where Copilot requires a string, so a session reports `Skill not found`.
@@ -710,6 +744,11 @@ newer than the start of the work and reads current; one built on a sibling branc
 descends from the base but describes a tree this branch never had, and reads stale. The
 graph directory's own files never count. No build metadata means `freshness unknown`
 with the reason, never "current".
+**The build commit is read from two places, and they must agree.** The graph tool records
+it in its metadata file and again inside the graph file itself, and an update that
+touches only the metadata leaves the graph's content where it was: one adoption's view
+read `current` at both ends of a slice while the graph was thirty commits behind. Where
+the two differ the freshness line names both commits and reads `may be stale`.
 
 **The overlay is written only where the UA directory is git-ignored.** *Phase end*
 requires a clean tree and re-asserts it before the merge, so writing into a tracked UA
@@ -753,6 +792,14 @@ Run `/plan-phase` at a phase boundary (after `/end-phase` post-merge bookkeeping
    acceptance-checklist step that runs a command, says what it **writes and where**
    when run against real data: a rehearsal pointed at a copy is safe only if the copy
    covers every store the command touches.
+   The sweep also asks **whether the phase puts production code under a path the guards
+   exempt or the scope excludes** (the guard note and *Scope* in *Records*): a directory
+   exempted when it held one-off scripts stops being exempt-worthy the day a module lands
+   in it, and nothing else re-reads the pattern. And a decision that rests on what
+   something outside the codebase does — an external tool's flag or output, a measured
+   figure — **quotes its evidence**: the tool's own output from a probe run now, or the
+   raw capture the figure was read from. A claim about a tool nobody ran is an assumption
+   with a decision number.
 3. Spec written to `spec/PHASE_NN_*.md` only once open questions are resolved: goal,
    numbered owner decisions (every library the phase adds that *Approved libraries*
    does not list is one, named, joining that list on approval), behaviors, non-goals,
@@ -762,7 +809,10 @@ Run `/plan-phase` at a phase boundary (after `/end-phase` post-merge bookkeeping
    *Product contract* above), user-visible surface + acceptance-review checklist, slices
    with exit criteria that name **what observes them and when** (a criterion naming an
    observer that does not run at that point — CI on an arc branch, typically — is a
-   planning defect) and a test approach (`none` is reserved for a slice touching no
+   planning defect, and so is a ratified test the phase's own harness decisions cannot
+   run), **a size line each** (behaviors, decisions it implements, estimated TDD cycles —
+   reported so an outlier is visible at approval, with no bound that forces a split) and
+   a test approach (`none` is reserved for a slice touching no
    production source — comment and layout edits excepted — and no test file: the
    docs-only slice of *Slice loop* step 4), risks. A behavior assigned to the acceptance
    checklist rather than pinned by a test **names the path a real caller reaches it by,
@@ -786,9 +836,18 @@ Run `/next-slice` in a **fresh session**:
 
 1. Read `CLAUDE.md` + `spec/PROJECT_INDEX.md`, then the phase spec. Load no other specs
    until needed (context-minimization rule).
+   Two reads belong to orient because nothing else would make them. **Search
+   `spec/BACKLOG.md` for this slice's own identifier** (a search, never a load): an entry
+   an earlier close addressed to this slice is read by its number, and a slice cannot go
+   looking for an entry nobody told it exists. **And read CI for the branch head** where
+   CI runs on it — the same three outcomes step 12 states; a red run is this slice's
+   first work, before its own.
 2. Identify the next unstarted slice and its exit criteria; confirm scope with the owner
    in one question *(halt 2 — skipped when the slice is recorded OWNER-DECIDED with
-   scope)*. If the slice comes from the backlog, **re-derive the entry's stated cause
+   scope)*. **A slice that reads as more than one session is split here, at the halt**:
+   name the halves, and on the owner's yes record them in the phase spec's slice list
+   before any work starts — a split made mid-slice is the fallback, not the plan. If the
+   slice comes from the backlog, **re-derive the entry's stated cause
    before writing any fix, proportionally to its marker** — a `measured` cause gets a
    spot-check that its cited anchors and behavior still hold; a `suspected` cause, or a
    `measured` one whose anchors drifted or whose spot-check surprises, gets the full
@@ -815,7 +874,11 @@ Run `/next-slice` in a **fresh session**:
    recorded as it happens — the exact test command, the failing test's line, the exit
    code — in a running record the session keeps for `/end-slice`, which writes it into
    the slice commit body. An observed red cannot be reconstructed at close-out; a red
-   never recorded reads later as a red never run. **A characterization test — one
+   never recorded reads later as a red never run. **A run that dies of an interrupt
+   escaping the runner is not a red** — the runner reported nothing, and where the guards
+   are installed they rightly do not count it; convert it, by having the test catch the
+   interrupt and fail on it, so the runner's own report carries the failure. **A
+   characterization test — one
    written against behavior that already exists — has no natural red, and passing on
    its first run is not evidence that it pins anything.** Its red is manufactured and
    still observed: assert the wrong value first (or break the behavior for one run),
@@ -868,6 +931,15 @@ daily loop, not a sixth halt.
 Run `/end-slice` when the slice's exit criteria are met:
 
 5. Run the gate.
+   **Where the TDD guards are installed, the close first reads the guard's log for this
+   slice** — the lines dated since the slice's base — and carries three counts to the
+   hand-back: production writes made while paused; `VIOLATION` lines, each a production
+   write with no observed red and no licence, which a guard in logging mode records and
+   never speaks; and, where the guard note in *Records* names a collection-error signal,
+   the reds that carried it — a red in which no assertion was seen to fail. Each is a
+   report, never a refusal. A nonzero collection-error count is the owner's cue to take
+   the strict RED pattern or record keeping the default (*Records*); before this read
+   existed, one adoption's log held 26 violations no step had ever opened.
 6. Close-out licence, where the TDD guards are installed: declared once, before step
    7's first edit, and covering steps 7 through 9 — their review fixes, mutations and
    probes are all production writes made after the gate has run. It is the close-out
@@ -891,7 +963,9 @@ Run `/end-slice` when the slice's exit criteria are met:
    `<lens>: <finding, file and line | clean>`, and `no lens triggered`
    when none did — the verdict recorded on the slice commit's `lenses:` line, since
    the review hand-back is not retained and only a lens *finding* otherwise travels
-   under its own name). The review is **read-only in the shared tree** —
+   under its own name; the line holds each verdict and its anchor and nothing more, the
+   reasoning going in the hand-back and a deferred finding's in its backlog entry). The
+   review is **read-only in the shared tree** —
    the reviewer reviews the uncommitted working diff, so no `git checkout/restore/stash`;
    fixes come back as findings, never as edits. One question the diff alone cannot answer,
    asked explicitly: who **consumes** each changed error/return path, and what did that
@@ -1003,21 +1077,26 @@ Run `/end-slice` when the slice's exit criteria are met:
     and any friction with the process itself written to the Kit friction log now,
     while the evidence is still accurate, in the log's one-line shape
     (`- <date> — <friction> — open`; a step skipped for the same reason three slices
-    running is friction too, written once per reason per arc) — then commit the docs change. That rule
+    running is friction too, written once per reason per arc, and so is one dependency
+    named in `not exercised:` three slices running) — then commit the docs change. That
+    rule
     carries a **budget of 25 added lines** for this commit, counted over the index
     and `spec/BACKLOG.md` together — the status line
     plus whatever backlog, gotcha, and friction entries the slice genuinely produced
     — and the close-out checker's `docs-check` mode counts them and reports against
-    it: run it on the docs commit, in the agent's shell like the record check above,
-    and quote its first line. The number here is a copy; the enforcing home is that
+    it: run it on the docs commit, in the agent's shell like the record check above. **A
+    line is quoted in full only when its verdict is not `OK` or `within`**; otherwise the
+    hand-back states the three verdict words
+    and nothing more — one adoption quoted 252 such lines across four arcs and not one
+    read anything else. The number here is a copy; the enforcing home is that
     script's own `BUDGET` constant, and the mode's output quotes the budget it used.
     The mode's second line, `loaded size:`, reports the bytes every session pays for
     at that commit — the index, the instruction files together, and this file's
     *Records* section, each against a constant in the same script — because a line
-    budget is met by longer lines; quote it too, and say what grew when it reads `ABOVE`.
+    budget is met by longer lines; say what grew when it reads `ABOVE`.
     Its third line, `backlog:`, reads `spec/BACKLOG.md` at that commit: the open entries,
     the highest number over the backlog and the history file, and any number used twice.
-    Quote it; `DUPLICATE`, `UNNUMBERED` or `MISPLACED` is fixed in this close, before the
+    `DUPLICATE`, `UNNUMBERED` or `MISPLACED` is fixed in this close, before the
     push.
     **Log-only**, always: it
     never fails the step and never blocks, because a number cannot tell a heavy but
@@ -1026,6 +1105,13 @@ Run `/end-slice` when the slice's exit criteria are met:
     force the whole time an adoption wrote 404 index lines across seven close-outs;
     a rule with no observer is a wish. Push the branch (no PR — that is phase end; a
     draft opened only so CI runs is not one, *Shape*).
+    **Then read CI for the pushed head, and state one of three outcomes**: green; red,
+    which is the next slice's first work and is said so in the hand-back; or `CI not
+    observed — <no run for this head | run still in progress>`, which is never rendered
+    as green and which the next slice's orient reads again. A gate green in the session's
+    shell says nothing about the platform CI runs on: one arc closed three slices green
+    on one operating system with CI red on another, and nothing read it until the phase
+    close.
 13. Owner clears context (`/clear`). Every slice starts from a fresh window.
 
 ## Phase end
@@ -1056,12 +1142,23 @@ Run `/end-phase` when the last slice is done:
    not enter the product contract), or dropped (the ratifying decision amended — an
    owner ruling).** An unmet item with no recorded disposition is this halt not
    finished; an acceptance that waves one through silently is how a ratified behavior
-   first goes missing. Findings become fix commits
+   first goes missing. **The list the owner is handed also carries what the arc's own
+   slices said they never ran**: every `not exercised:` clause in the arc's slice commit
+   bodies other than `nothing`, grouped by the dependency it names — `never run against
+   the real <X>: slices A, B, C` — because each clause is a slice telling this halt where
+   to look, and until this list existed nothing carried it here: on one arc seventeen
+   slices deferred the same real dependency to acceptance, and both breaks the owner then
+   found came through it. Findings become fix commits
    (back to the slice loop if large). This is the one step in the *slice and phase loop*
    that runs in the **owner's** shell rather than an agent's — setup has its own
    owner-shell asks, for the same reason — and the two are different
    environments: different `PATH`, an unloaded profile, sometimes a different
-   interpreter of the same name. A command that fails here is a defect in the
+   interpreter of the same name. **What the owner is asked to type is one short command
+   that writes its own transcript to a file**, which the agent then reads and checks for
+   the interpreter it expected — a multi-line paste and a result relayed from memory are
+   how the two environments get confused, and a `bash` typed into PowerShell on Windows
+   opens WSL, a third environment neither of you meant. A command that fails here is a
+   defect in the
    instructions: fix `{{RUN_COMMAND}}` against the owner's result and record the
    resolved toolchain path in Environment gotchas. The run command has **two homes** —
    here and `CLAUDE.md` (*Commands*) — so fix both in the same pass; fixing one and
@@ -1097,6 +1194,17 @@ Run `/end-phase` when the last slice is done:
    that ran is named in the hand-back, because a review nobody can tell the depth of
    is a review nobody can weigh.
 5. **Merge approval** *(halt 5)*, then merge.
+   **The halt carries the acceptance delta.** Acceptance came before the whole-arc
+   review, so where that review's fixes added a slice, changed behavior on the acceptance
+   surface, or amended a ratified decision, the owner accepted something other than what
+   is about to merge. Each checklist item the delta touches is named here and takes a
+   fresh verdict, or the owner records `acceptance delta waived — <reason>` in the
+   checklist — inside this halt, as the merge decision's missing input, never as a sixth.
+   One arc merged three must-fix defects on the acceptance surface and an amended
+   decision the owner had not seen run. **A must-fix deferred past the merge carries its
+   operating restriction as a line of its own in this hand-back** — what must not be done
+   with the merged code until the fix lands. The merge deletes the arc branch, remote and
+   local, unless the owner says keep.
 6. Post-merge bookkeeping on `{{MAIN_BRANCH}}`. It **opens with the reconcile pass**,
    which runs before any bullet below asks the owner anything: every recorded number
    and carried claim re-derived from the tree and from this close's own gate evidence,
@@ -1121,7 +1229,10 @@ Run `/end-phase` when the last slice is done:
      whole spec set for the **old** value and report every file still carrying it.
      The search runs again as the close's last bookkeeping act, over every value this
      close itself superseded: a search run before a write cannot see the value that
-     write makes old. `spec/PROJECT_INDEX_HISTORY.md` is not reported by either
+     write makes old. That second search writes one clause into the bookkeeping commit's
+     body — `search again: N values, <files still carrying one | none>` — because a
+     search that reports only in a hand-back cannot later be told from one that never
+     ran. `spec/PROJECT_INDEX_HISTORY.md` is not reported by either
      search — it holds old values by construction.
      Reconciling one home says nothing about a second one three hundred lines away in
      the same file. An unstamped gate baseline is stamped here, green or red, from step
@@ -1175,8 +1286,13 @@ Run `/end-phase` when the last slice is done:
    archived out of PROJECT_INDEX into the phase spec**, **closed items retired to
    `spec/PROJECT_INDEX_HISTORY.md`** and **the text this close replaced moved there
    with them** (see *Bookkeeping rules*), spec cleanup, memory
-   updates worth keeping. The close-out checker's `docs-check` mode is run on the
-   bookkeeping commit, in the agent's shell as at slice step 12, and all three of its lines quoted.
+   updates worth keeping. Where the TDD guards are installed in logging mode, the close
+   states one line from the guard's log — `guard mode: logging since <date>, N violations
+   this arc — arm deny?` — the occasion the owner was promised for reading that log
+   before arming, which otherwise never comes. The close-out checker's `docs-check` mode
+   is run on the
+   bookkeeping commit, in the agent's shell as at slice step 12, its lines quoted by that
+   step's rule.
 7. `/sdlc-retro` is **offered**, not required — it extracts the phase's lessons while
    the evidence is fresh, sorting each into a project lesson (into PROJECT_INDEX) or a
    kit lesson (into a report). Declining is the right answer when the phase has nothing

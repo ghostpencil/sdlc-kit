@@ -132,8 +132,8 @@ was written for** (§104.2, ruled 2026-12-02 — §104.4). The release is one ha
   `OK`, `within` and silence, on a project with none of the four hazards.
 - **Shell-write prevention — still held, on that same arc** (§93.7 ruling 4, §104.4
   ruling 3): it opens, or does not, on the count the 0.41.0 detector fix produces there.
-- **The §103 batch's new rules** start their clocks at release, each with its catch
-  written at build (§103.6).
+- **The 0.44.0 rules** (§105) start their clocks at release. Each has its catch and
+  its eligibility condition written at build, in the table at §105.4.
 
 **Settled clocks and contingent keeps:**
 
@@ -150,9 +150,9 @@ was written for** (§104.2, ruled 2026-12-02 — §104.4). The release is one ha
   a clause into the phase-close commit body, and the consequence sweep's write question
   is read as a fix with no clock (§104.4 ruling 4).
 - **IMPACT — kept by owner ruling, without a recorded comprehension event** (§104.5).
-  Three readings showed none; the owner keeps the view. Owed in the §103 batch: the
-  adapter reads the graph's own commit, and the phase-end coverage step becomes a
-  report with a marked owner action. A contingent keep, not a satisfied clock.
+  Three readings showed none; the owner keeps the view. Built in 0.44.0 (§105): the
+  adapter reads the graph's own commit, and the phase-end coverage step is a report
+  with a marked owner action. A contingent keep, not a satisfied clock.
 - **`change-verify` — clock satisfied** (§30.4): confirmed field catch at slice level,
   arc one, 2026-08-06 (§32.3).
 - **CONTRACT — clock satisfied** (§87.3 (iii), §87.7 ruling 5): the #161 contract walk
@@ -10986,3 +10986,127 @@ second.**
   finding for a `CLAUDE.template.md` sentence, not for the adapter.
 
 Both changes join the §103 batch. All seven rulings of 104.3 are taken.
+
+---
+
+## 105. The §103–§104 batch built as 0.44.0 — text, two recipe blocks and one adapter
+## change; every new rule's catch criterion written before its first arc — 2026-12-02
+
+Built on branch `0.44.0` from `3c4193d`. Not committed, tagged or released at the time
+of writing; the release steps are 105.5.
+
+### 105.1 The edit map, derived at build
+
+§103.6's homes column was a reading (§4a). What the build actually touched:
+
+| File | Rows it carries |
+|---|---|
+| `templates/SDLC.template.md` | A, B, C, D, E, F, G (the line), H, I, J, K, pytest (the guard-note clause), *search again*, `docs-check` quoting, the two-commit freshness rule, the report-only coverage step and its switch line |
+| `commands/end-slice.md` | A and the collection-error count (step 1, step 10), E and verdict-only `lenses:` (step 4), the `not exercised:` friction clause and `docs-check` quoting (step 9), C (step 10) |
+| `commands/end-phase.md` | B, J and the delegated form (step 3), F and K's branch delete (step 6), E, the report-only coverage step, the *search again* clause, the guard-mode line and `docs-check` quoting (step 7), the stale-graph wording (step 2) |
+| `commands/next-slice.md` | D and C (step 1), H's split (step 2), G's false sentence (step 4) |
+| `commands/plan-phase.md` | K's exempt-path question and I (step 4), H's size line (step 5) |
+| `commands/sdlc-setup.md` | G and pytest: the three offers and their lines, the third proof case, the guard note's two new items (step 6); the graph line's description |
+| `commands/sdlc-update.md` | the 0.44.0 note, 23 marker rows and one moved marker (step 4), the offers' lines among what an update may write (step 6) |
+| `reference/GATE_RECIPES.md` | G's false sentence, the opt-in typecheck block, pytest's two patterns and the collection-error signal, *Reading CI for a pushed head* |
+| `templates/sdlc-impact.template.py` | the graph's own commit read beside the metadata's |
+| `templates/CLAUDE.template.md` | D (the backlog row) |
+| `skills/change-verify/SKILL.md` | K (the encoding gap as a product path) |
+| root: `README.md`, `KIT_INVARIANTS.md`, `.claude/commands/kit-check.md` | the update procedure's list of writes; invariant 13's list and its copy, eight checks added |
+| root: `tools/impact-check.py`, `tools/gate-hook-check.py` | the proofs (105.3) |
+
+Three homes §103.6 named that the build did not find: *What counts as a RED* is not a
+heading in `SDLC.template.md` — the interrupt sentence went into slice-loop step 4
+beside *RED is observed, not assumed*; the feasibility rule had no template twin and now
+has one in *Phase start* step 2; and the guard-log counts had no template step, so
+slice-loop step 5 carries them.
+
+### 105.2 Decisions taken at build, each one the owner can reverse
+
+1. **The CI read does not wait at slice close.** §103.1 C gave three outcomes. A run
+   still in progress is reported as the third (`CI not observed — run still in
+   progress`) and `/next-slice` reads it again at orient, rather than the close-out
+   blocking on a watch. `gh run watch` is in the recipe for a session that chooses to
+   wait.
+2. **A red CI rewrites nothing.** The slice stays closed and the hand-back says the
+   failure is the next slice's first work; `/next-slice` finds it itself. The
+   alternative — writing it into the index after the push — amends a pushed commit.
+3. **The commands name `gh`.** `/end-phase` already does (`gh pr checks`, `gh pr
+   merge`); another provider's equivalent is the project's, named in the hand-back.
+4. **A graph that records no commit of its own is dated by the metadata alone**, as
+   before. The kit's frozen fixture graph records none, and an older plugin may not;
+   reading that as a disagreement would mark every such graph stale.
+5. **Either disagreement reads stale** — metadata ahead of the graph (the field case)
+   and the graph ahead of the metadata. Neither record is believed over the other.
+6. **The switch line is `Graph refresh: phase-end coverage-report on`**, and
+   `/end-phase` reads the old `full-when-code-missing` wording as the same switch, so
+   an unfolded process file loses nothing.
+7. **The opt-in typecheck block routes on mypy's exit code.** Exit 1 on a test file is
+   the note; any other non-zero exit blocks on any file, so a mypy that could not run
+   never reads as a pass.
+8. **The arm-deny line recurs at every phase close while the mode is logging**, with no
+   decline record. It is one line and a question; a record of "no" would be a second
+   home for a fact the flag file already holds.
+9. **The collection-error count reads `n/a`, not `0`, without the clause.** A project
+   whose guard note was never updated has not been measured.
+
+### 105.3 Proofs run
+
+- `tools/impact-check.py` — **47 cases, 57 mutations, all caught, exit 0.** Four new
+  cases (metadata ahead of the graph; the graph ahead of the metadata; the two
+  agreeing; one abbreviated) and three new mutations (the graph's commit never read; a
+  disagreement not counted stale; an abbreviation read as a disagreement).
+- `tools/gate-hook-check.py` — **exit 0, `OK`**, with a new suite for the opt-in Python
+  block: eight checks in each dialect body under each parser. The suite has no mutation
+  pass for recipe blocks, so the block was broken four ways by hand, one at a time,
+  with the file's hash asserted restored after each — test errors made to block, a
+  failed mypy on a test made to read as a note, `name-defined` not disabled, every file
+  typechecked — and each run exited 1 naming the case.
+- The fold-marker table, checked mechanically: 107 rows; the 23 new rows and the moved
+  0.35.0 row each occur exactly once in the template, whitespace folded as the command
+  folds it. **Three older rows occur twice** (`made to disagree`, 0.5.0; `commit it was
+  measured at`, 0.29.0; `A close replaces; it does not stack`, 0.42.0) — true at `HEAD`
+  before this batch, harmless to the search (it asks only whether a marker is absent),
+  and contrary to the table's own sentence that each occurs once. Not fixed here.
+- Not run: the other eight suites under `tools/` (no file they prove changed), and
+  `/kit-check`, which is owed before the tag.
+
+### 105.4 Catch criteria, written now (§16, §103.6)
+
+Each rule below is a deletion candidate after two eligible arcs with no catch. *Eligible*
+carries the hazard as well as the release (§104.2).
+
+| Rule | Its catch | Eligible only where |
+|---|---|---|
+| `VIOLATION` count at slice close | a nonzero count stated in a hand-back, followed by an owner action or a recorded reason | guards installed, logging mode |
+| The arm-deny line | the owner arms deny at a close, or a retro cites the line | guards installed, logging mode |
+| Collection-error reds (§103.8) | a nonzero count, then the strict pattern adopted or the default recorded as kept; **unread for two arcs is the failure** | pytest, guards installed, default pattern |
+| CI read at close and orient | a `CI: red` stated at a slice close and taken first by the next slice | CI runs on the arc branch or a draft PR |
+| `not exercised:` in halt 4's list | an acceptance finding on a dependency the list named | an arc with at least one such clause |
+| The slice-ID backlog search | a slice inheriting an entry it was not otherwise told about | an arc that addressed an entry forward |
+| Runtime Convention override | a convention finding taken to halt 3 instead of the backlog | *Runtime Conventions* recorded |
+| Acceptance delta | a re-verdict or a recorded waiver at a merge halt | a whole-arc review that changed the acceptance surface |
+| The restriction line | a deferred must-fix whose restriction appears on its own line | such a deferral |
+| Half-way and RED-pattern lines | an update or a retro reading the line instead of re-asking | update-time; no arc clock |
+| The size line; the scope-halt split | an owner splitting at approval or at the halt on a named outlier | any BUILD arc |
+| External-tool evidence; test against its own harness | a decision changed at planning by a quoted probe, or a ratified test reworded there | a phase with either |
+| The exempt-path question | a pattern narrowed or code moved at planning | guards installed |
+| Owner command form; delegated form | a transcript read at halt 4; a `met — agent-run` verdict in a checklist | any arc; a delegation |
+| `search again:` clause | the clause present in a phase-close commit body | any phase close |
+| `docs-check` quoting | no catch owed — a reduction; its failure is a not-`OK` line left unquoted | — |
+| Two-commit freshness | a `may be stale` line naming two commits on a real graph | a project with a graph |
+| Report-only coverage step | `OWNER: /understand --full` in a hand-back, then the owner's rebuild | a project with a graph |
+
+TFit's graph is the first real reading of the two-commit rule, and it is already
+available: at this build its `meta.json` names `eb933db` (2026-11-28) and its
+`knowledge-graph.json` names `b86b266` (2026-11-25). After the update its view reads
+`may be stale` until the owner rebuilds.
+
+### 105.5 Owed before the tag, and after
+
+Before: `/kit-check`; `VERSION` is 0.44.0 and `MANIFEST.sha256` is regenerated in the
+build's own commit (invariant 10, `sha256sum --text`); the commit, the merge to `main`,
+the tag and the release run are the owner's word. After: the four adopter updates (TFit
+and the fourth adopter each get all three recipe questions; ai-news and chainmail get
+none of the Python ones); then, in §103.6's order, the three field-report files, the
+replies on #23–#26, and the plan-time clause enumeration's design section.

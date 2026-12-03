@@ -365,7 +365,26 @@ or with slice work logged under it, is reported as a finding — a missed one re
 clean caller count over a log that holds it), the guards' **first-editor-write
 question** (0.41.0, both guard suites: a shell-written test touched once through the
 editor must be seen to report at the stop, once, and an ordinary editor write must be
-seen to report nothing) — the
+seen to report nothing), the impact adapter's **two-commit freshness rule** (0.44.0,
+`tools/impact-check.py`: metadata naming a newer commit than the graph file records,
+and the reverse, must each be seen to read `may be stale` naming both and never
+`current`; two agreeing records, one abbreviated, must be seen to read current), the
+recipe's **opt-in Python typecheck block** (0.44.0, `tools/gate-hook-check.py`, both
+dialect bodies: a type error in a test file must be seen to pass as the note, the same
+error in a production file to block, a mypy that could not run to block on a test
+file too, and a file outside both patterns not to be typechecked), setup's **strict
+RED-pattern proof** (0.44.0: under pytest's strict pattern a test whose import fails
+must be seen to read `NOT counted`), the slice close's **guard-log counts** (0.44.0:
+a `VIOLATION` line in the slice's window must be seen as a nonzero count with its
+file named, and a guard note with no collection-error clause must be seen to read
+`n/a`, never `0`), the **CI read** at slice close and at orient (0.44.0: a head with
+no run, or one still running, must be seen stated `CI not observed`, never green),
+the phase close's **`not exercised:` search** (0.44.0: a clause in an arc commit body
+must be seen in halt 4's list under its dependency, and an arc with none seen stated),
+its **acceptance delta** (0.44.0: a post-acceptance fix on the acceptance surface
+must be seen named at the merge halt with a verdict or a recorded waiver) and its
+**`search again:` clause** (0.44.0: a close that ran the second search must be seen to
+leave the clause in the docs commit's body, `0 values` included) — the
 `tools/` proof suites, and `/kit-check` itself — must state how it is
 proven to **fail**, and is trusted only once it has been made to disagree.
 **This list is the check's denominator and goes stale silently**: a check added without

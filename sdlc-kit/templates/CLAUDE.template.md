@@ -161,7 +161,7 @@ Load a spec file ONLY for its trigger. If you open a spec, say which one.
 | `spec/PHASE_NN_*.md` | working the current phase (pointer in PROJECT_INDEX) — the phase spec itself, not its appendix (next row) |
 | `spec/PHASE_NN_*_NOTES.md` | any phase's appendix: only when a slice needs the evidence behind a decision the phase spec records — never at session start, never in place of the phase spec. This one row covers every phase; do not add a row per appendix unless its trigger differs from this one |
 | `spec/PRODUCT_CONTRACT.md` | phase boundaries only — `/plan-phase` and `/end-phase` read it; slices get its entries via the phase spec's *Preserved Behaviors*. One exception: `/end-slice`'s review opens it when the slice deleted, skipped, or gutted a test (the pin check) |
-| `spec/BACKLOG.md` | the deferred backlog: `/plan-phase`, `/end-phase` and `/sdlc-retro` read it; a slice working an entry reads that one entry by its number, by search; `/end-slice` appends to it and searches it — never at session start, and never loaded by `/next-slice` |
+| `spec/BACKLOG.md` | the deferred backlog: `/plan-phase`, `/end-phase` and `/sdlc-retro` read it; a slice working an entry reads that one entry by its number, by search; `/next-slice` searches it for its own slice identifier at orient, and reads only the entries that name it; `/end-slice` appends to it and searches it — never at session start, and never loaded by `/next-slice` |
 {{EXTRA_SPEC_ROWS}}
 
 A new spec file gets one row here, with a precise trigger. Precise triggers are what

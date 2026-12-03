@@ -105,8 +105,17 @@ adopters on two stacks hit all three independently):
 
 Half-way states are the remaining source of blocks no edit caused: an import in one edit
 and its use in the next, a type member used before it is added. `/next-slice` step 4
-asks for providers before consumers and one edit per file, which costs nothing in any
-language. Python has an opt-in recipe variant for the rest (below).
+asks for providers before consumers and one edit per file. That ordering is cheap, not
+free, and it does not reach every case: through 0.43.1 this paragraph said it "costs
+nothing in any language", and when the provider and its consumer are in one file — an
+import at the top, its use six hundred lines below — neither order avoids the block.
+Python has two opt-in recipe variants for the rest (below), one for the lint slot and
+one for the typecheck slot. **An opt-in variant is offered, and the offer leaves a
+dated line in `spec/SDLC.md` *Records* whichever way it goes** (`Half-way lint variant:
+offered <date> — adopted | declined`, `Half-way typecheck variant: offered <date> —
+adopted | declined`): the lint variant shipped in 0.35.0 with no such line, and one
+adopter then asked for it twice in filed findings, nothing in its records being able
+to tell *declined* from *never offered*.
 
 The instantiated `CLAUDE.md` restates the same facts in prose (`{{HOOK_TOOLS}}`,
 `{{SOURCE_EXT}}`); resolve both from this table's values, so the prose and the hook
@@ -629,7 +638,7 @@ a pass, a missing wrapper binary and a CLI usage error):
 
 | Runner | `{{TEST_REPORT_PATTERN}}` | Quiet re-run when a noisy red is refused |
 |---|---|---|
-| pytest | `=+ (FAILURES\|ERRORS) =+` | not needed unless `-s` (drop it); `--tb=no` prints no report header, so a red run under it is refused — use `--tb=line`, which keeps it (measured, pytest 9.0.3) |
+| pytest | `=+ (FAILURES\|ERRORS) =+` (strict: `=+ FAILURES =+`, below) | not needed unless `-s` (drop it); `--tb=no` prints no report header, so a red run under it is refused — use `--tb=line`, which keeps it (measured, pytest 9.0.3) |
 | vitest | `^\s*FAIL\s\|Test Files +\d+ failed` | `--silent=true --reporter=dot` (`--silent` alone keeps a failing test's console output in 4.1) |
 | jest | `^\s*FAIL\s\|Test Suites: \d+ failed` | `--silent` |
 | Maven (Surefire) | `<<< (FAILURE\|ERROR)!\|COMPILATION ERROR` | `-q` |
@@ -640,6 +649,39 @@ does not compile prints `[ERROR] COMPILATION ERROR :` at character 8. Neither ma
 appears in a pass (quiet or not), an unrecognised flag, `-Dtest=` matching no test, or a
 missing `mvn` (`bash` exit 127, PowerShell's *not recognized*). Its cost: a compile
 error in **production** code also counts as a RED, just as pytest counts an import error.
+
+**pytest has a strict pattern, and the choice is the owner's** (0.44.0). The two
+differ in one section header:
+
+| | Counts as a RED | Refuses |
+|---|---|---|
+| default, `=+ (FAILURES\|ERRORS) =+` | an assertion failure; an exception in a test; **a collection error** (a test module whose import fails, a syntax error); **a fixture or setup error** | a pass, "no tests ran", a wrapper or usage error |
+| strict, `=+ FAILURES =+` | an assertion failure; an exception in a test body | everything above, **and** a collection error, **and** a fixture or setup error |
+
+The default counts a collection error on purpose: the first red of a new Python module
+is its `ImportError`, and refusing it means a stub has to exist before any red counts.
+Its cost was measured on one adopter's log (721 counted reds over four arcs): of 579
+red-to-green episodes, 59 — one in ten — wrote production code and reached green having
+seen only collection errors, so no assertion was ever seen to fail; and one slice
+counted five reds that were a removed fixture. The strict pattern closes both, and
+charges a stub (the module, the name, a body that fails the assertion) before the first
+counted red of every new module. Neither is the kit's ruling: **setup states both and
+asks, and the answer is a *Records* line** — `RED pattern: default (offered <date>)` or
+`RED pattern: strict (offered <date>)` — which `/sdlc-update` asks for where it is
+absent. A project on the strict pattern proves one more case at setup: a test whose
+import fails must read `NOT counted`.
+
+**The collection-error signal** is what lets a project on the default see the cost in
+its own log. pytest exits 2 when collection is interrupted by errors and 1 when tests
+fail, and the guard logs the exit code, so on pytest the signal is the log text
+`RED observed (exit 2)`. The guard note in *Records* carries it in one clause —
+`collection-error red signal: RED observed (exit 2)` — and `/end-slice` step 1 counts
+the lines containing it for the slice, stating the number beside the RED evidence. The
+command reads the text from the note and names no exit code of its own; a runner whose
+row here supplies no signal (vitest, jest and Maven do not separate the two by exit
+code) has no clause and no count. Its limits: a fixture or setup error exits 1 and is
+not in the count, so the number is a floor; and under the strict pattern it reads `0`,
+those runs being refused rather than counted.
 
 vitest's ` RUN  v…` start line is **not** a marker: it prints on every run, a pass and
 "No test files found" included. The value is a regular expression in the subset Python
@@ -843,6 +885,31 @@ this correctly.
 
 ---
 
+## Reading CI for a pushed head
+
+`/end-slice` reads CI after its push and `/next-slice` reads it again at orient, where
+the project's CI runs on the arc branch or on a draft PR for it (`spec/SDLC.md`
+*Records*, the CI line; *Shape* for the draft PR). The gate is green in the session's
+shell, and that is one platform: one adopter closed three slices green on Windows while
+CI was red on Linux, and nothing read CI until the phase close. On GitHub Actions:
+
+```
+gh run list --commit <full sha> --limit 1 --json databaseId,status,conclusion
+gh run watch <databaseId> --exit-status       # only while status is not completed
+```
+
+- **Filter by `--commit` alone.** `gh run list --branch <branch> --commit <sha>`
+  returned an empty list for a head whose run was green — measured three times on one
+  adopter, which read each as "no run".
+- **Three outcomes, and the third is not a pass.** `green`; `red`, naming the failing
+  job, which becomes the next slice's first work; and `CI not observed`, for a head
+  with no run or a run still in progress. A project whose CI runs only on the main
+  branch has no run for an arc head by design: its CI line says so, the commands skip
+  the read with one stated line, and the phase close's `gh pr checks` is the first CI
+  reading the arc gets.
+- Another provider supplies its own two commands — the run for a commit, and its
+  conclusion — and the three outcomes are unchanged.
+
 ## Python
 
 ```
@@ -857,8 +924,8 @@ Hook: `SOURCE_GLOB` = `*.py`; lint = `python -m ruff check "$f"`, or
 typecheck block = `case "$f" in *<package>*) t=$(python -m mypy "$f" 2>&1); trc=$? ;; esac;`
 (through 0.34.x this read `m=`, and the hook prints `t`, so a mypy failure printed its
 failure line with none of mypy's errors under it). mypy follows the file's imports, so
-an error in an imported module blocks this file too; a project where that bites leaves
-mypy to the gate.
+an error in an imported module blocks this file too; a project where that bites takes
+the typecheck variant below, or leaves mypy to the gate.
 
 Opt-in variant, offered and never the default: lint =
 `python -m ruff check --ignore F401,F821,F841 "$f"`. An import before its use (F401), a
@@ -866,6 +933,37 @@ use before its import (F821) and a mutation's throwaway local (F841) are the sta
 change passes through between two edits — one adopter logged about 21 such blocks over
 two slices, all moot by the next edit. **The cost:** a misspelled name and a genuinely
 dead import wait for the gate, which still runs all three.
+
+Opt-in typecheck variant (0.44.0), offered and never the default — the same two
+half-way states, seen by mypy. The lint variant above silences ruff's report of a name
+used before its import; mypy reports the same state as `name-defined`, and one adopter
+that had taken the lint variant logged about 255 such blocks in its next phase. And a
+test written first, as TDD asks, names a function or attribute that does not exist
+yet, which mypy refuses before the test can be run red. The block, in place of the
+default typecheck block, with `<package>` and `<tests>` resolved to this project's
+package directory and its test paths as shell `case` patterns against the
+repo-relative path (`src/*`, `tests/*|*/test_*.py`):
+
+```sh
+case "$r" in <package>|<tests>)
+  a=$(python -m mypy --disable-error-code name-defined "$f" 2>&1); arc=$?
+  if [ $arc -ne 0 ]; then
+    it=0; case "$r" in <tests>) it=1 ;; esac
+    if [ $arc -eq 1 ] && [ $it -eq 1 ]; then
+      tn="type errors in this test file, left to the gate (a test written first names what does not exist yet): $a"
+    else t=$a; trc=$arc; fi
+  fi ;;
+esac;
+```
+
+A production file still blocks on every mypy error except `name-defined`. A test file
+with type errors (mypy's exit 1) passes, and the errors go back as the hook's
+non-blocking note, so the session reads them and the edit lands. A mypy that could not
+run — any other exit, on any file — blocks with its output: a check that did not run
+never reads as clean. **The cost:** an undefined name in production code and every
+type error in a test wait for the gate, which still runs full mypy over both.
+Proven by the kit's gate-hook suite in both dialect bodies against a stub `mypy`; what
+that proves is the selection and the routing, not mypy.
 
 ## TypeScript / JavaScript (Node)
 

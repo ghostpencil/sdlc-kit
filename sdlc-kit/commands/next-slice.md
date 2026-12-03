@@ -24,6 +24,24 @@ section and START HERE, determine:
 Load no other spec files yet (context-minimization rule); pull them in later only when the
 slice touches their area.
 
+**Search the backlog for this slice's own identifier** — `spec/BACKLOG.md`, for the
+slice ID as the phase spec writes it (`S3`, or `P04 S3` where entries name the phase),
+by search and never by loading the file. An earlier close can address an entry to a
+later slice ("fix in S5"), and the rule above reads an entry only once something has
+named it; nothing did. Read each hit by its number, say which entries the slice
+inherits in the scope question below, and say `none addressed to this slice` when the
+search is empty.
+
+**Read CI for the branch head**, where the project's CI line (`spec/SDLC.md`
+*Records*) says CI runs on the arc branch or on a draft PR for it — the read
+`/end-slice` step 10 makes after its push, repeated here because a run still in
+progress then has finished by now: `gh run list --commit <HEAD's full sha> --limit 1
+--json databaseId,status,conclusion` on GitHub Actions, filtered by `--commit` alone.
+Green → one line. **Red → that failure is this slice's first work**, before its own
+scope, and the scope question says so. No run for the head, or one still running →
+`CI not observed — <which>`, stated and never read as green. A branch with no pushed
+commit yet has nothing to read.
+
 ### 2. Confirm scope — the ONE owner halt
 
 Ask one question (AskUserQuestion on Claude Code; plain chat where the CLI lacks
@@ -33,6 +51,16 @@ the hand-back standard (`spec/SDLC.md`, *Owner halt points*), the decision expli
 marked. Offer the next-best alternative
 slice as a second option. Do not proceed until answered; do not ask anything else unless a
 genuine design question surfaces later.
+
+**A slice that reads as more than one session is split here, not discovered at
+close-out.** Read the slice's size line in the phase spec (`/plan-phase` writes one;
+an older spec has none — count its behaviors and decisions yourself) against what
+earlier slices of this arc actually took. Where it stands well clear of them, name the
+split in the same question — the two halves, each with its own exit criteria, and
+which goes first — as an option beside taking it whole. On the owner's yes, **record
+the halves in the phase spec's slice list before starting**, renumbering nothing that
+already shipped (`S4a`, `S4b`), in the docs commit `/end-slice` makes. The Notes cover
+the other case, a second behavior found mid-slice.
 
 **Skip the question when the slice is already owner-decided.** If PROJECT_INDEX records
 this slice as OWNER-DECIDED with its scope and constraints spelled out, re-asking "is
@@ -189,8 +217,13 @@ skip.
    (`spec/SDLC.md` *Records*), it checks every file as it lands, so a consumer written
    first is reported as broken until the provider exists:
    on one adopter that ordering alone produced 9 of 20 blocks in a slice, none a
-   defect, and a stream of moot blocks is how a real one gets skimmed past. It costs
-   nothing in any language.
+   defect, and a stream of moot blocks is how a real one gets skimmed past. The
+   ordering is cheap, not free, and it does not reach every case: when the provider and
+   its consumer are in **one** file — an import at the top, its use far below — neither
+   order avoids the block, and one edit spanning both is a large edit. Where that
+   recurs, the remedy is the recipe's opt-in half-way variant for the stack, whose
+   offer and answer are a dated line in `spec/SDLC.md` *Records*; a project with no
+   such line was never offered it, and `/sdlc-update` makes the offer.
 
    **Settle the hook's formatting demands on a test before running its red.** Where the
    TDD guards are installed, any test edit makes every earlier red stale — a

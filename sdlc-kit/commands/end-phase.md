@@ -75,9 +75,11 @@ picture the owner is about to accept against was drawn from a tree older than th
 A stale line means the graph was built before this arc branched and has not been
 rebuilt since, or was built on a sibling branch, or the main branch has moved since the
 arc branched (a hotfix merged in) — say which. Do not refresh here: the owner is mid-review
-(`spec/SDLC.md`, *Architecture impact view*). The phase-end refresh is a full rebuild
-only when code went missing, so a stale graph with complete coverage is an owner
-decision: name `/understand` as the remedy rather than running it.
+(`spec/SDLC.md`, *Architecture impact view*). The phase-end check reports coverage and
+rebuilds nothing, so a stale graph is an owner decision at every point in this
+command: name `/understand` as the remedy rather than running it. A line saying the
+metadata and the graph file record different commits is the same finding, named the
+same way.
 
 This is what step 3 draws on. An arc that reaches the acceptance halt with nothing
 observed puts the owner in front of a system no one has run, and the halt passes
@@ -111,13 +113,42 @@ hand-back standard (`spec/SDLC.md`, *Owner halt points*): a plain-English execut
 summary in bullets — what the phase delivers, what to exercise, the exact command to
 run — with the checklist as detail below it. List what to
 look at: the phase's user-visible behaviors from the spec's acceptance checklist, plus
-any live-data notes from PROJECT_INDEX. The owner exercises the product themselves (run
-command in CLAUDE.md) — do not perform this review on the owner's behalf. **The run's
+any live-data notes from PROJECT_INDEX, **plus what the arc's own slices said they
+never ran**:
+
+```
+git log <main>..HEAD --format='%h %s%n%b' | grep -E '^[0-9a-f]{7,} |not exercised:'
+```
+
+Every `not exercised:` clause other than `nothing`, grouped by the dependency it names
+and listed under the checklist as `never run against the real <X>: slices A, B, C`. A
+clause is a slice telling this halt where to look, and until this search nothing
+carried it here: on one arc seventeen slices deferred the same real dependency to
+acceptance, three named the very fact that then broke, and the list the owner was
+handed mentioned none of it. An arc with no such clause says `not exercised: nothing,
+at every slice` — a search that found nothing is stated, not skipped.
+
+The owner exercises the product themselves (run command in CLAUDE.md) — do not perform
+this review on the owner's behalf. **If the owner explicitly asks you to run an item
+for them, run it and record it as what it was**: `met — agent-run at owner's request
+(<date>)`, naming the shell the run used and saying the owner's shell was not
+exercised. Never a plain `met`, and never offered — the delegation is the owner's to
+make, and the record is what lets a later reader tell a delegated acceptance from a
+performed one. **The run's
 log output is part of the acceptance surface**: point the owner at it (or read the
 composed run's log yourself, when this step ran one) and check it against the logging
 conventions recorded in `CLAUDE.md` — a run that starts, finishes, or fails without
 the log saying so is a finding. Absence never appears in a diff, so no review before
 this halt can catch a promised log line that was never written.
+
+**Give the owner one short command to type, and have it write its own transcript.**
+Not a multi-line paste and not a result relayed from memory: a single line that sends
+its output to a file under the repo's ignored scratch or a temp path, which you then
+read — checking first that it ran under the interpreter you expected (the transcript's
+first lines, or a version line the command prints). Name the shell the command is
+written for. On Windows, `bash` typed into PowerShell opens WSL, a third environment
+that is neither the owner's shell nor yours; write the command for the shell the owner
+is actually in.
 
 If that command fails in the owner's shell, treat it as a defect in the instructions,
 not as the owner's problem: the shell an agent runs commands in and the shell the owner
@@ -257,16 +288,43 @@ would surface it. No halt is added and nothing gates on it; this halt is the mer
 decision, exactly as before. A `may be stale` line here is named, not acted on, for the
 same reason as at step 2.
 
+**Then the acceptance delta — what changed after the owner accepted.** Step 3 came
+before step 5, so the owner accepted the arc as it stood before the whole-arc review.
+List what step 5's fixes did since: `git log <the commit acceptance was given at>..HEAD
+--oneline`, and for each fix whether it **added a slice, changed behavior on the
+acceptance surface, or amended a ratified decision**. For every checklist item such a
+fix touches, name the item and ask for a fresh verdict — the owner re-runs it, or
+records `acceptance delta waived — <reason>` on that item in the spec's checklist.
+This is asked **inside this halt**, as a numbered decision beside the merge, because
+it is the merge decision's missing input; it is not a sixth halt and it does not
+return to step 3. A review that changed nothing on the acceptance surface says
+`acceptance delta: none` and asks nothing. One arc merged two slices and a fix the
+owner had never exercised; the next merged three must-fix defects on the acceptance
+surface and an amended decision.
+
+**A must-fix that is deferred past this merge carries its operating restriction on a
+line of its own** in the summary below — `until <backlog N> lands: do not <what>` —
+never inside the deferral's rationale, where the owner approving the merge will not
+read it as an instruction.
+
 Present per the hand-back standard: a plain-English executive summary in bullets — PR
 link, review outcome (N fixed / N deferred-to-backlog), final gate results, CI status
-(`gh pr checks`) — then the merge approval as an explicitly marked decision
-(`Decision 1: merge?`). On approval:
+(`gh pr checks`), any restriction line — then the merge approval as an explicitly
+marked decision (`Decision 1: merge?`), with the acceptance-delta verdicts as the
+decisions after it where there are any. On approval:
 
 ```
-gh pr merge <PR#> --merge   # or --squash / --rebase: use the strategy the repo's
-                            # settings allow; if several do, the owner's call at this halt
+gh pr merge <PR#> --merge --delete-branch   # or --squash / --rebase: use the strategy
+                            # the repo's settings allow; if several do, the owner's
+                            # call at this halt
 git checkout <main> && git pull
+git fetch --prune
 ```
+
+`--delete-branch` removes the arc branch on the remote and locally, and the prune
+drops the stale remote-tracking ref: a merged arc branch left behind is what the next
+`/next-slice` trips over when it checks for an unmerged one. Drop the flag only when
+the owner says to keep the branch.
 
 ### 7. Post-merge bookkeeping (on the main branch)
 
@@ -405,10 +463,10 @@ read before it is reconciled is a decision taken twice.
   "A big enough
   pile becomes a cleanup slice" defers indefinitely when nothing ever presents the
   pile; this is the presentation point. One class is exempt from default deferral: an
-  entry that contradicts a **ratified spec decision** is a spec conflict (halt 3),
-  and it takes an explicit owner ruling — fix now, or amend the decision it
-  contradicts — because a decision the owner ratified does not get un-decided by
-  deferral.
+  entry that contradicts a **ratified spec decision**, or a convention recorded in
+  `CLAUDE.md`'s *Runtime Conventions*, is a spec conflict (halt 3), and it takes an
+  explicit owner ruling — fix now, or amend the decision or convention it contradicts
+  — because a ruling the owner made does not get un-made by deferral.
 - **Product-contract reconcile:** fold halt 4's verdicts into
   `spec/PRODUCT_CONTRACT.md`. Every item recorded **met** enters or updates its
   entry — decision pointer and enforcement named (`pinned: <test>` or `claim-only
@@ -580,29 +638,33 @@ read before it is reconciled is a decision taken twice.
   step do not report it.
 - Trim/align the phase spec if the review changed behavior described there.
 - **Check the architecture graph's coverage**, where the project carries one — the
-  phase-end refresh (`spec/SDLC.md`, *Architecture impact view*). The tree is settled and no slice is mid-flight. Read the
+  phase-end check (`spec/SDLC.md`, *Architecture impact view*). **It reports; it runs
+  no rebuild.** The tree is settled and no slice is mid-flight. Read the
   `Graph refresh:` line there first. No such line → the project predates the rule: say
-  so and run nothing. `phase-end full-when-code-missing off` → one line. `on` → run
+  so and run nothing. A line ending `off` → one line. A line ending `on` — `phase-end
+  coverage-report on`, or `phase-end full-when-code-missing on` on a process file not
+  yet folded past 0.43.1, which reads the same — → run
   `python .github/hooks/sdlc-impact.py coverage` and quote its block:
-  - `full-rebuild: needed` → run `/understand --full`, then re-run `coverage` once and
-    quote its block: `COMPLETE` is this step's evidence that the rebuild added the
-    files. If it still reads `PARTIAL`, name the files it still lists as an owner
-    action. Never run a second `--full`.
-  - `full-rebuild: not needed` → the graph is complete. Say so and run nothing. Files
-    it lists under `missing-other` are docs or config: name them, never rebuild for them.
+  - `full-rebuild: needed` → the graph is missing code or script files. Name them and
+    write `OWNER: /understand --full` in the hand-back. Run nothing: a rebuild is an
+    owner-typed plugin command that spends model tokens. Until 0.44.0 this bullet said
+    the step ran it; across twenty-two arcs of one adoption it never once did.
+  - `full-rebuild: not needed` → the graph is complete. Say so. Files
+    it lists under `missing-other` are docs or config: name them, they mark no rebuild.
     Files under `gone` are ones the graph still describes and the tree no longer holds.
-    Name them as well; they trigger nothing, because the next full rebuild drops them.
-  - `UNAVAILABLE … cannot check`, or the tool cannot run in this CLI → state one line
-    and mark an owner action in the hand-back (`OWNER: run /understand --full` where the
-    block named missing files, otherwise `OWNER: run the coverage check where the plugin
-    is installed`). It never blocks the close. On Copilot CLI a `Skill not found` for
-    `understand` is the known plugin defect: the action is
-    `python .github/hooks/sdlc-impact.py plugin-fix`, then a new session. Offer it;
-    never run it yourself, because it writes outside the repository.
+    Name them as well; the next full rebuild drops them.
+  - `UNAVAILABLE … cannot check` → state one line and mark `OWNER: run the coverage
+    check where the plugin is installed`. It never blocks the close. On Copilot CLI,
+    where the owner's rebuild meets `Skill not found` for `understand`, that is the
+    known plugin defect: the action is `python .github/hooks/sdlc-impact.py
+    plugin-fix`, then a new session. Offer it; never run it yourself, because it
+    writes outside the repository.
 
   Do not skip this because the tool advertises an auto-update. That setting writes
   nothing: it tells the agent to run an incremental update unprompted, which may or
-  may not happen, and incremental cannot add a file. The template says why. A graph missing whole files reads
+  may not happen, and incremental cannot add a file. An instruction from the plugin's
+  own hooks to update the graph mid-arc is not this step and is not followed on the
+  hook's say-so. The template says why. A graph missing whole files reads
   `current` while the view leaves those files out, which is what one real adoption
   measured: ten files absent at a phase close.
 - **Search again for every value this close superseded — the last check before the
@@ -616,25 +678,41 @@ read before it is reconciled is a decision taken twice.
   closes and found each time by the *next* close's search, one arc late: the search
   had run on time and in the wrong order. Where a number has several homes, a gate
   test asserting they agree is the better fix, and worth a backlog entry the first
-  time this search finds one.
-- Commit the docs change (`docs: PROJECT_INDEX — Phase NN merged; next up <next>`).
-- **Run the close-out checker's `docs-check` mode on that commit and quote all three
-  of its lines** — the invocation recorded in `spec/SDLC.md` (*Records*), `docs-check` in place
-  of `check`, in the agent's shell, as `/end-slice` runs it. The second line,
-  `loaded size:`, is the reading this close is for: the bytes of the index, the
-  instruction files and *Records* at this commit, each against its budget. A close that
-  replaced rather than stacked usually reads a negative index delta; a positive one is
-  answered by saying what was added. `ABOVE` after the moves
-  above is reported to the owner with the section that holds the bytes — it is
-  log-only and blocks nothing, and it is the one place growth made of individually
-  reasonable additions becomes visible. The first line's budget of 25 is a slice's:
-  a phase close adds the history row and folds the backlog, so `OVER` here is
-  expected and is answered in one clause. The third line, `backlog:`, is read again
-  here because this commit retired entries and appended others: its open count is the
-  number the next arc starts from, and `DUPLICATE`, `UNNUMBERED` or `MISPLACED` is fixed before this
-  step ends, as `/end-slice` fixes it. An install older than 0.42.0 prints one
-  line, one older than 0.43.0 two, and a project whose `spec/SDLC.md` has no checker note has no line to run —
-  say so either way; never guess an invocation.
+  time this search finds one. **The search leaves one clause in the commit body
+  below** — `search again: N values, <files still carrying one | none>`, with `0
+  values` where this close changed no number — because a search that reports only in
+  a hand-back cannot later be told from one that never ran: four closes of one
+  adoption left no trace of it either way.
+- **State the guard's mode line**, where the TDD guards are installed and
+  `.git/sdlc-tdd/deny-enabled` is absent: count the `VIOLATION` lines in
+  `.git/sdlc-tdd/guard.log` dated since the arc branched, and say `guard mode: logging
+  since <the date the guard note in *Records* gives>, N violations this arc — arm
+  deny?`. Setup installed the guards in logging mode on the promise that the owner
+  would arm deny after reading the log, and no later step gave that reading an
+  occasion; this is it. The log is this clone's, so say whose. Arming is the owner's
+  act, and on a yes the guard note is updated in this docs commit (*Records*: a note
+  naming a mode is updated by whoever changes it). Armed already → nothing to state.
+- Commit the docs change (`docs: PROJECT_INDEX — Phase NN merged; next up <next>`),
+  the `search again:` clause in its body.
+- **Run the close-out checker's `docs-check` mode on that commit**, quoting a line in
+  full only when its verdict is not `OK` or `within` — `/end-slice` step 9's rule,
+  with one difference: the first line's `OVER` is expected here and is answered in one
+  clause, not quoted. The invocation is the one recorded in `spec/SDLC.md` (*Records*),
+  `docs-check` in place of `check`, in the agent's shell, as `/end-slice` runs it. The
+  second line, `loaded size:`, is the reading this close is for: the bytes of the index,
+  the instruction files and *Records* at this commit, each against its budget. A close
+  that replaced rather than stacked usually reads a negative index delta; a positive one
+  is answered by saying what was added. `ABOVE` after the moves above is reported to the
+  owner with the section that holds the bytes — it is log-only and blocks nothing, and it
+  is the one place growth made of individually reasonable additions becomes visible. The
+  first line's budget of 25 is a slice's: a phase close adds the history row and folds
+  the backlog, so `OVER` here is expected and is answered in one clause. The third line,
+  `backlog:`, is read again here because this commit retired entries and appended others:
+  its open count is the number the next arc starts from, and `DUPLICATE`, `UNNUMBERED` or
+  `MISPLACED` is fixed before this step ends, as `/end-slice` fixes it. An install older
+  than 0.42.0 prints one line, one older than 0.43.0 two, and a project whose
+  `spec/SDLC.md` has no checker note has no line to run — say so either way; never guess
+  an invocation.
 - Then end the arc's state: `python .github/hooks/sdlc-state.py set off --by end-phase`
   — the kit's hooks stand down until `/plan-phase` begins the next one.
 - Suggest any durable lessons worth saving to auto-memory.

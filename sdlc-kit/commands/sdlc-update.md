@@ -336,7 +336,7 @@ their release's note, which is how they were missed. A note dated before 0.32.0 
 | 0.32.0 | the docs-only slice | `A docs-only slice is declared here` |
 | 0.33.0 | a graph built inside the change set reads current | `one built on a sibling branch` |
 | 0.34.0 | a cosmetic edit keeps a slice docs-only | `docs-only only on the cosmetic` |
-| 0.35.0 | the graph refresh switch line | `phase-end full-when-code-missing` |
+| 0.35.0 | the graph refresh switch line | `phase-end coverage-report` |
 | 0.35.0 | the scripted mutation runner | `whole-file restore is a scripted runner's, byte-exact` |
 | 0.35.0 | the approved libraries record | `### Approved libraries` |
 | 0.35.0 | a draft PR for CI is not the phase PR | `PR opened only so CI runs` |
@@ -371,6 +371,29 @@ their release's note, which is how they were missed. A note dated before 0.32.0 
 | 0.43.1 | a closing marker goes on the entry's numbered line | `any closing marker off its entry` |
 | 0.43.1 | `MISPLACED` is fixed before the push | `MISPLACED` |
 | 0.43.1 | answered fold markers live in the history file | `is answered once, and the answer is` |
+| 0.44.0 | a Runtime Convention is a ruling, never deferred as style | `is a ruling of the same kind` |
+| 0.44.0 | a delegated acceptance is recorded as one | `agent-run at owner's request` |
+| 0.44.0 | a recipe choice setup offers leaves a dated line | `A recipe choice setup` |
+| 0.44.0 | the graph's build commit is read from two places | `The build commit is read from two places` |
+| 0.44.0 | the phase-end graph check reports and never rebuilds | `The check reports; it never rebuilds.` |
+| 0.44.0 | the plan asks whether code lands under an exempt path | `production code under a path the guards exempt` |
+| 0.44.0 | a decision about an outside tool quotes its evidence | `quotes its evidence` |
+| 0.44.0 | a ratified test is checked against the phase's own harness | `harness decisions cannot` |
+| 0.44.0 | each slice carries a size line | `a size line each` |
+| 0.44.0 | orient searches the backlog for the slice's own identifier | `for this slice's own identifier` |
+| 0.44.0 | a slice too big for a session is split at the scope halt | `is split here, at the halt` |
+| 0.44.0 | an interrupt escaping the runner is not a red | `escaping the runner is not a red` |
+| 0.44.0 | the slice close reads the guard's log | `guard's log for this slice` |
+| 0.44.0 | the `lenses:` line holds verdict and anchor only | `each verdict and its anchor and nothing more` |
+| 0.44.0 | a `docs-check` line is quoted only when it is not clean | `A line is quoted in full only when` |
+| 0.44.0 | CI is read after the push, three outcomes | `Then read CI for the pushed head` |
+| 0.44.0 | halt 4's list carries the arc's `not exercised:` clauses | `said they never ran` |
+| 0.44.0 | the owner types one command that writes its transcript | `writes its own transcript to a file` |
+| 0.44.0 | the merge halt carries the acceptance delta | `The halt carries the acceptance delta.` |
+| 0.44.0 | a deferred must-fix carries its operating restriction | `carries its operating restriction` |
+| 0.44.0 | the merge deletes the arc branch | `The merge deletes the arc branch` |
+| 0.44.0 | the second old-value search leaves a clause in the commit | `search again: N values` |
+| 0.44.0 | the phase close states the guard's mode line | `arm deny?` |
 
 ### 5. Apply
 
@@ -983,6 +1006,60 @@ their release's note, which is how they were missed. A note dated before 0.32.0 
     numbered line), slice step 12's quote line (`MISPLACED` joins the statuses fixed
     before the push), and the *Records* preamble's sentence naming the answered lines'
     new home.
+- **0.44.0 gives the guard's log, CI and halt 4's blind spots a reader, makes the graph
+  view honest, and records three recipe choices.** Nothing here differs by CLI except
+  where a bullet says so.
+  - **Arrives by copy:** the commands, the `change-verify` skill, and
+    `.github/hooks/sdlc-impact.py`. The adapter now reads the build commit the graph
+    file itself records beside the metadata's; where they differ the freshness line
+    names both and reads `may be stale`, never `current`. A project with a graph: run
+    `python .github/hooks/sdlc-impact.py phase <main>` after the copy and quote its
+    `graph-freshness` line — a graph whose metadata an update advanced alone reads
+    stale from now on, and the remedy is the owner's rebuild.
+  - **The graph switch line is reworded — hand the owner the hunk.** In `spec/SDLC.md`
+    *Architecture impact view*, `Graph refresh: phase-end full-when-code-missing
+    on|off` becomes `Graph refresh: phase-end coverage-report on|off`, the project's own
+    value kept, with the two paragraphs under it from the template: the phase-end step
+    now reports coverage and marks a needed rebuild as `OWNER: /understand --full`, and
+    runs nothing. `/end-phase` reads either wording, so a project that leaves the old
+    line loses nothing but the accurate description. Step 4's 0.35.0 row follows the
+    new wording. An update that also crosses 0.35.0 or 0.41.0 writes the new line once,
+    in place of what those notes give.
+  - **Three recipe choices, each asked only where *Records* has no line for it**, and
+    each answer written as that line (step 6), after the edit-time hook's record:
+    - *Python, edit-time hook installed, no `Half-way lint variant:` line* — the
+      `--ignore F401,F821,F841` lint value 0.35.0 added. Read the installed hook first:
+      a hook already carrying the flags is `adopted`, recorded with today's date and no
+      question asked.
+    - *Python, the hook runs mypy, no `Half-way typecheck variant:` line* — the new
+      opt-in typecheck block (`reference/GATE_RECIPES.md`, *Python*), its cost stated.
+      On a yes it is applied at the hook walk-through below as that script's one
+      decision, and proved as the recipe says: a type error in a production file
+      blocks, the same error in a test file passes with a note.
+    - *pytest, TDD guards installed, no `RED pattern:` line* — the default against the
+      strict pattern, with what each admits (*A RED needs the runner's own report* in
+      `GATE_RECIPES.md`). **The installed guard's pattern is never rewritten without
+      this answer.** Strict → change the pattern in each installed guard script at the
+      walk-through, then prove the third case setup proves (a failed import reads `NOT
+      counted`). Default → the line alone. Either way, on pytest the guard note gains
+      one clause, `collection-error red signal: RED observed (exit 2)`, which
+      `/end-slice` step 1 reads; without it that count reads `n/a`.
+  - **The guard note gains the date its mode began**, where the guards are installed
+    and the note has none: read it from the adoption or arming commit, or ask.
+    `/end-phase` quotes it in `guard mode: logging since <date>, …`.
+  - **`CLAUDE.md` is project-owned: hand the owner one change** from
+    `templates/CLAUDE.template.md` — the `spec/BACKLOG.md` row of the spec-loading
+    table, which gains `/next-slice`'s search for its own slice identifier.
+  - **Rules to fold from `templates/SDLC.template.md`** — step 4's table carries
+    twenty-three new 0.44.0 rows and one moved marker (0.35.0, above). Four changes
+    have no row and fold with their neighbours: the *Records* guard-note comment is
+    setup's (the two bullets above are what a resolved note gains); slice step 12's
+    friction clause for one dependency named in `not exercised:` three slices running;
+    slice step 1's CI read, with step 12's; and the *It never blocks* bullet of the
+    graph section, with the switch line.
+  - **Nothing to prove for the three counts** `/end-slice` now states
+    (`guard violations`, `collection-error reds`, the CI outcome): each reads a log or
+    a run that already exists, and none can fail a step.
 - **Project-owned hook scripts: walk the owner through every template change, and
   offer to apply it — with review.** Five scripts are instantiated from templates and
   then owned by the project: `.github/hooks/sdlc-gate.sh` (from
@@ -1289,13 +1366,16 @@ their release's note, which is how they were missed. A note dated before 0.32.0 
   Do them last, so an aborted update never claims a version it does not hold.
   **More lines join them only when this update actually put an offer to the owner** —
   the TDD-guard and skill-ledger offers (step 5's record-against-artifact
-  bullet), and each declined hook-script re-derive (`Hook re-derive declined:`, step
-  5's walk-through) — then their answer is recorded in `spec/SDLC.md` the way setup records it — a declined
-  re-derive in the form the walk-through gives, since setup writes none — decline
-  included. Each is written only when its offer was made and answered in this session,
-  never inferred and never rewritten: an update that did not ask does not get to record
-  an answer. Without it a decline leaves no trace and every later update re-asks a
-  settled question, which is the whole reason the lines exist.
+  bullet), each declined hook-script re-derive (`Hook re-derive declined:`, step
+  5's walk-through), and the 0.44.0 note's three recipe choices (`Half-way lint
+  variant:`, `Half-way typecheck variant:`, `RED pattern:`, with the guard note's
+  collection-error clause and mode date) — then their answer is recorded in
+  `spec/SDLC.md` the way setup records it — a declined re-derive in the form the
+  walk-through gives, since setup writes none — decline included. Each is written only
+  when its offer was made and answered in this session, never inferred and never
+  rewritten: an update that did not ask does not get to record an answer. Without it a
+  decline leaves no trace and every later update re-asks a settled question, which is the
+  whole reason the lines exist.
 - Land as a normal PR (`chore/update-sdlc-kit-X.Y.Z`).
   Report to the owner what changed *behaviorally* (from the changelog), not just which
   files moved.

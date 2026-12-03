@@ -128,6 +128,16 @@ subagent ever interacts with the owner.
     copied data directory once marked 35 real items as promoted, because a second store
     lived outside that directory; every slice review was clean, the defect being in the
     procedure and not in any diff.
+
+  One more question, asked of the phase rather than of a hit: **does this phase put
+  production code under a path the TDD guards exempt or the process scope excludes?**
+  Read the guard note's exempt pattern and *Scope* (`spec/SDLC.md` *Records*) against
+  where the slices will write. A directory exempted when it held one-off scripts stops
+  deserving it the day a module lands there — one adoption's `scripts/` went from
+  bootstrap scripts to three modules, one under coverage, with the pattern unchanged —
+  and nothing else re-reads the pattern. A yes is a numbered decision: narrow the
+  pattern, or
+  move the code.
 - **Cross-system sweep** — list every existing subsystem the feature reads or writes.
   Each touched system needs a stated interaction rule (or an explicit "unaffected").
 - **Persistence & compatibility sweep** — new/changed models → migration plan, seed/
@@ -149,7 +159,13 @@ subagent ever interacts with the owner.
   as written. "Feels right" is not an exit criterion. Each slice's exit criteria
   name **what observes them and when** — a local
   command, the gate, CI on the main branch, or the owner. A criterion naming an
-  observer that does not run at that point is a planning defect, not a slice problem;
+  observer that does not run at that point is a planning defect, not a slice problem —
+  **and so is a test the phase ratifies that its own harness decisions cannot run**: read
+  each ratified test against what this same spec decided about fakes, isolation and what
+  the suite may reach, since a test promised against a real dependency the phase also
+  decided to stand in for is a criterion nothing will observe (one arc ratified an
+  integration test its own isolation decision made impossible to run, and met the
+  conflict mid-slice, as a halt);
   the kit's own former ratchet phrasing is the recorded exposure — "raise the
   coverage floor from CI's printed number" is unsatisfiable on an arc branch whenever
   CI runs only on the main branch, and unsatisfiable everywhere on a stack whose
@@ -168,7 +184,15 @@ subagent ever interacts with the owner.
 
 Verify feasibility claims against the codebase (does the seam we're assuming exist?)
 before locking decisions that depend on them — quote what is actually there, with its
-path, rather than judging from memory of the code.
+path, rather than judging from memory of the code. **The same holds for what a decision
+assumes outside the codebase.** A claim about an external tool — a CLI's flag, what a
+command prints, what a service returns — is checked by running a probe now and quoting
+the tool's own output, with its version; a decision that rests on a measured figure
+quotes the raw capture the figure was read from, not the summary of it. One adoption
+ratified an option that depended on how an external CLI reads its prompt, unprobed;
+the owner chose it at a slice's scope halt, it could not work, and a second halt
+replaced it. A claim nobody could probe is tagged **estimated**, which step 6 puts in
+front of the owner.
 
 ### 5. Draft the spec
 
@@ -202,8 +226,17 @@ step-6 approval), write `spec/PHASE_NN_<SLUG>.md`:
 
 Slices must each be one-session-sized, with exit criteria a named observer can verify
 at the point they are claimed — a test, the gate, CI on the main branch, or the
-acceptance checklist (step 4's testability sweep is the check). Behaviors map onto
+acceptance checklist (step 4's testability sweep is the check on the observer, not on the
+size). Behaviors map onto
 slices — no behavior left unassigned.
+
+**Each slice carries a size line, and step 6 shows them side by side**:
+`size: <N> behaviors, <N> decisions, ~<N> TDD cycles`. Nothing else measures a slice
+before it starts, and "one-session-sized" was asserted on every slice of an arc that
+then split five of its seventeen at the scope halt. The line sets no bound and forces no
+split — a number that fits one project is wrong for the next — it makes the outlier
+visible to the owner at approval, where splitting costs a line in the spec. `/next-slice`
+step 2 is the second chance.
 
 **Keep the spec lean enough to be read whole at every slice.** Decisions, behaviors,
 slices, and checklists are the spec; interview transcripts, survey output, and other

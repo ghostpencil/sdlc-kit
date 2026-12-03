@@ -14,6 +14,82 @@ non-installed reference docs, which are read at `/sdlc-setup` time and never re-
 to an already-adopted project; where one changes a project-owned file's template, the
 update command's version note says what to carry over by hand.
 
+## 0.44.0 — 2026-12-02
+
+The fourth adopter's first four arcs (`sdlc-kit#23`–`#26`, `FEATURE_PLAN.md` §103) and
+the clock reading over thirteen arcs (§104), built together (§105). Text, two recipe
+blocks and one adapter change; no new hook, no new halt. An adopter update is owed: it
+puts three recipe choices to the owner and rewords one switch line.
+
+### Added
+- **[installable]** **The slice close reads the guard's log.** `/end-slice` step 1
+  counts the `VIOLATION` lines for the slice — production writes a guard in logging
+  mode records and never speaks — and, where the guard note names a collection-error
+  signal, the reds that carried it. Both are stated at step 10. One adopter's log held
+  26 violations no command had ever opened; 59 of its 579 red-to-green episodes reached
+  green on collection errors alone.
+- **[installable]** **The phase close asks whether to arm deny.** `/end-phase` step 7
+  states `guard mode: logging since <date>, N violations this arc — arm deny?` — the
+  occasion setup promised for reading the log.
+- **[installable]** **CI is read at slice close and at orient.** `/end-slice` step 10
+  and `/next-slice` step 1, three outcomes: green, red (the next slice's first work),
+  or `CI not observed`, never rendered green. The measured `gh` shape and the
+  `--branch … --commit` form that read a green head as unobserved are in
+  `GATE_RECIPES.md` (*Reading CI for a pushed head*).
+- **[installable]** **Halt 4's list carries the arc's `not exercised:` clauses**,
+  grouped by dependency (`/end-phase` step 3). Seventeen slices of one arc deferred the
+  same real dependency to acceptance and nothing carried it there.
+- **[installable]** **The merge halt carries the acceptance delta.** Where the
+  whole-arc review's fixes touched the acceptance surface or amended a ratified
+  decision, each touched checklist item takes a fresh verdict or a recorded
+  `acceptance delta waived — <reason>`, inside halt 5. A must-fix deferred past the
+  merge carries its operating restriction on its own line.
+- **[installable]** **`/next-slice` searches the backlog for its own slice ID** and
+  names a split at the scope halt, the halves recorded in the phase spec.
+- **[installable]** **`/plan-phase`** reports a size line per slice (no bound), asks
+  whether the phase puts production code under an exempt path, checks a ratified test
+  against the phase's own harness decisions, and quotes a probe's output for any
+  decision that rests on an external tool.
+- **[installable]** **A delegated acceptance has a recorded form** — `met — agent-run
+  at owner's request (<date>)` — and the owner's command at halt 4 is one line that
+  writes its own transcript.
+- **[adoption-only]** **Three recipe choices leave a dated *Records* line**: the
+  half-way lint variant (shipped in 0.35.0 with no record of the offer), a new opt-in
+  Python typecheck block, and pytest's RED pattern — default or strict, with what each
+  admits. `/sdlc-update` asks each where the line is absent.
+- **[adoption-only]** **The opt-in Python typecheck block** runs mypy with
+  `name-defined` disabled and returns a test file's type errors as the hook's
+  non-blocking note; a mypy that could not run still blocks. `tools/gate-hook-check.py`:
+  8 new checks in each dialect body under each parser, and four deliberate breaks of
+  the block each caught.
+
+### Changed
+- **[installable]** **The impact adapter reads the graph's own build commit.** Where
+  `meta.json` and `knowledge-graph.json` record different commits the freshness line
+  names both and reads `may be stale`; one adoption's view read `current` over a graph
+  thirty commits behind. `tools/impact-check.py`: 4 new cases, 3 new mutations — 47
+  cases, 57 mutations, all caught.
+- **[installable]** **The phase-end graph step reports and never rebuilds.**
+  `full-rebuild: needed` marks `OWNER: /understand --full`; in twenty-two arcs the step
+  had never run the rebuild its text said it ran. The switch line reads
+  `Graph refresh: phase-end coverage-report on`; `/end-phase` reads the old wording too.
+- **[installable]** **`docs-check` lines are quoted in full only when not `OK` or
+  `within`**; the three verdict words are stated otherwise (84 runs on one adopter,
+  none reading anything else). The docs commit stays separate.
+- **[installable]** **A Runtime Convention violation is never deferred as style** — it
+  joins the ratified-decision override in `/end-slice` step 4, `/end-phase` step 7 and
+  halt 3.
+- **[installable]** The `lenses:` line holds each verdict and its anchor only; the
+  second old-value search leaves `search again: N values, …` in the phase-close commit
+  body; `gh pr merge` deletes the arc branch unless the owner says keep; a run that
+  dies of an interrupt escaping the runner is named as not a red; `change-verify` names
+  the console-encoding gap as a path the product takes when piped.
+
+### Fixed
+- **[installable]** `/next-slice` step 4 and `GATE_RECIPES.md` said providers-first
+  ordering "costs nothing in any language". It does not reach an import and its use in
+  one file; both now say so and point at the opt-in variants.
+
 ## 0.43.1 — 2026-11-28
 
 What the three 0.43.0 updates ran into (`FEATURE_PLAN.md` §101.9). Every adopter is on

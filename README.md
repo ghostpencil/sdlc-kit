@@ -706,7 +706,9 @@ handed to you to fold in — and the per-version transition notes name each one.
    an update writes, and the absent-only ones never overwrite an answer already there.
    More
    join them **only when this update actually put an offer to you** — the TDD-guard
-   offer, the skill-ledger offer and each declined hook-script re-derive record your
+   offer, the skill-ledger offer, each declined hook-script re-derive and the 0.44.0
+   note's three recipe choices (the half-way lint and typecheck variants, the RED
+   pattern, with the guard note's collection-error clause and mode date) record your
    answer in `spec/SDLC.md`, a decline included, so no later update re-asks
    it — and an **accepted** offer also installs its artifacts (the guard pair, the
    ledger hook, a hook script re-derived at the walk-through, with its proof's record,

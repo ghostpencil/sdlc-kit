@@ -130,7 +130,12 @@ failed attempts before it works. Three traps, all measured:
 - **Printing the captured bytes can fail after the run succeeded** — captured output is
   usually UTF-8 and a Windows console is usually cp1252, so echoing the evidence raises
   an encoding error on a run that actually passed. Decode explicitly and write the
-  evidence to the report rather than through the console.
+  evidence to the report rather than through the console. **The same gap is a path
+  the product takes**, not only a hazard to your evidence: a CLI whose output is
+  redirected to a file or piped to another program encodes for that stream, not for a
+  terminal. Run one check that way, with non-ASCII input, before calling a CLI's
+  output verified — one adoption's tool crashed on exactly that, found by chance at
+  the whole-arc review.
 
 Where the real path genuinely cannot be driven here — it needs credentials, a deploy, a
 device, another service — **do not substitute the nearest reachable thing and report a
