@@ -27,7 +27,7 @@
 #   A quality: line (the record of the change-simplify pass, retired in 0.38.0) is
 #   ignored: older commits carry one and still read COMPLETE.
 #
-# TWO MODES, AND THEIR FAIL DIRECTIONS DIFFER - deliberately, each for the
+# THREE MODES, AND THEIR FAIL DIRECTIONS DIFFER - deliberately, each for the
 # same reason pointed at its own seat:
 #   check      the /end-slice command step. FAILS CLOSED on its own errors: a
 #              command step's failure is seen and quoted by the session, and a
@@ -46,9 +46,15 @@
 #              Since 0.43.0 the backlog is spec/BACKLOG.md: the line count sums
 #              both files, and a third line reads the backlog itself - open
 #              entries, the highest id, and any id used twice.
+#   plan-check the /plan-phase approval step (0.45.0). Reads a phase spec in the
+#              working tree, not a commit, and FAILS CLOSED like check, for
+#              check's reason: every Owner Decision and Behavior is named in the
+#              spec's Slices section, or it lists those that are not.
+#              Exit codes: 0 OK, 1 uncited, 2 cannot check.
 #
 # Invocation:  sh .github/hooks/sdlc-close-out.sh check [<ref>]      (default HEAD)
 #              sh .github/hooks/sdlc-close-out.sh docs-check [<ref>] (default HEAD)
+#              sh .github/hooks/sdlc-close-out.sh plan-check <spec>
 # This file takes no per-project values - the four keys are fixed by the process,
 # the index path is canonical, and the budgets are constants below - so it is
 # copied verbatim.
@@ -62,7 +68,9 @@ MODE=$1
 # exiting 2 blocks every stop.
 [ "$MODE" = "stop-check" ] && exit 0
 
-cannot() { printf 'close-out record: CANNOT CHECK - %s\n' "$1"; exit 2; }
+# The prefix names the mode's own line, so a CANNOT CHECK reads as what it is.
+CPFX='close-out record'
+cannot() { printf '%s: CANNOT CHECK - %s\n' "$CPFX" "$1"; exit 2; }
 
 # The git directory (0.31.1) - every .git/ path this script names means
 # it. .git is a directory in an ordinary checkout and a one-line "gitdir: <path>"
@@ -290,9 +298,85 @@ SIZES_END
   exit 0
 fi
 
+if [ "$MODE" = "plan-check" ]; then
+  # ---- the plan-time citation check (0.45.0), /plan-phase step 6, before the
+  # approval hand-back. Reads a phase spec in the WORKING TREE - it is written
+  # before it is committed - and asks one question: is every Owner Decision and
+  # every Behavior named somewhere in the spec's Slices section, by a slice row or
+  # on the "Not built by a slice:" line there? "Behaviors map onto slices - no
+  # behavior left unassigned" was a sentence for twenty releases, and read against
+  # 49 adopter specs it was unmet in 26: 129 behaviors no slice row named, many
+  # mapped only through their decisions, which is how a behavior's clauses went
+  # unbuilt with every slice review clean. ITEMS ONLY: whether a slice builds every
+  # clause of what it cites is the planner's split (D15 (shown)) and the owner's
+  # read at approval - nothing here can see a clause. Fails closed like check: a
+  # command step whose output is quoted. Exit codes: 0 OK, 1 UNCITED, 2 cannot.
+  # An item is a line in ## Owner Decisions or ## Behaviors that opens - after an
+  # optional bullet or number - with its bold id, **D7** or **B3**, a letter suffix
+  # allowed (D5a). A range in Slices (D29-D39, or with an en dash) names every id
+  # in it. The en dash is matched by its bytes: this file stays ASCII.
+  SPEC=$2
+  CPFX=plan-check
+  [ -n "$SPEC" ] || cannot "plan-check needs the phase spec's path (usage: sdlc-close-out.sh plan-check spec/PHASE_NN_<SLUG>.md)"
+  [ -f "$SPEC" ] || cannot "no file at '$SPEC'"
+  PSTAT=$(LC_ALL=C awk '
+    function cite(id) { cited[id] = 1 }
+    # No CR strip: a trailing CR is not alphanumeric, so every match below already
+    # ends at it (a CRLF spec is pinned by the proof suite).
+    /^## / {
+      sec = ""
+      if ($0 ~ /^## Owner Decisions/) sec = "items"
+      else if ($0 ~ /^## Behaviors/) sec = "items"
+      else if ($0 ~ /^## Slices/) { sec = "slices"; slices = 1 }
+      next
+    }
+    sec == "items" && /^([-*+][ \t]+|[0-9]+\.[ \t]+)?\*\*[DB][0-9]+[a-z]?([^0-9a-zA-Z]|$)/ {
+      s = $0; sub(/^([-*+][ \t]+|[0-9]+\.[ \t]+)?\*\*/, "", s)
+      match(s, /^[DB][0-9]+[a-z]?/); id = substr(s, 1, RLENGTH)
+      if (!(id in defd)) { defd[id] = 1; order[++n] = id; if (id ~ /^D/) nd++; else nb++ }
+      next
+    }
+    sec == "slices" {
+      s = $0
+      while (match(s, /[DB][0-9]+(-|\342\200\223)[DB]?[0-9]+/)) {
+        r = substr(s, RSTART, RLENGTH); pre = (RSTART > 1) ? substr(s, RSTART - 1, 1) : ""
+        s2 = substr(s, RSTART + RLENGTH)
+        if (pre !~ /[0-9A-Za-z]/ && s2 !~ /^[0-9A-Za-z]/) {
+          L = substr(r, 1, 1); a = r; sub(/^[DB]/, "", a); a = a + 0
+          b = r; sub(/^[DB][0-9]+(-|\342\200\223)/, "", b)
+          M = L; if (b ~ /^[DB]/) { M = substr(b, 1, 1); sub(/^[DB]/, "", b) }
+          b = b + 0
+          if (M == L && b >= a && b - a <= 500) for (k = a; k <= b; k++) cite(L k)
+        }
+        s = s2
+      }
+      s = $0
+      while (match(s, /[DB][0-9]+[a-z]?/)) {
+        pre = (RSTART > 1) ? substr(s, RSTART - 1, 1) : ""
+        id = substr(s, RSTART, RLENGTH); s = substr(s, RSTART + RLENGTH)
+        if (pre !~ /[0-9A-Za-z]/ && s !~ /^[0-9A-Za-z]/) cite(id)
+      }
+    }
+    END {
+      u = ""; for (i = 1; i <= n; i++) if (!(order[i] in cited)) u = u " " order[i]
+      printf "%d %d %d|%s", slices + 0, nd + 0, nb + 0, u
+    }' "$SPEC" 2>/dev/null) || cannot "the spec could not be read"
+  PUNC=${PSTAT#*|}
+  set -- ${PSTAT%%|*}
+  P_SL=${1:-0}; P_ND=${2:-0}; P_NB=${3:-0}
+  [ "$P_SL" -gt 0 ] || cannot "'$SPEC' has no '## Slices' section"
+  [ $((P_ND + P_NB)) -gt 0 ] || cannot "no item in '$SPEC' opens with its bold id (**D1**, **B1**) under '## Owner Decisions' or '## Behaviors', so there is nothing to count"
+  if [ -n "$PUNC" ]; then
+    printf 'plan-check: UNCITED -%s in %s: named by no slice row and not on the "Not built by a slice:" line. Cite each on the slice that builds it - a behavior by its own id, not through its decisions - and by part where its clauses land on different slices (D15 (parse) on one, D15 (shown) on another); or list it on that line with its reason (scope, process, acceptance only, deferred, internal).\n' "$PUNC" "$SPEC"
+    exit 1
+  fi
+  printf 'plan-check: OK - %s decisions and %s behaviors in %s, each named in its Slices section - items only; whether a slice builds every clause of what it cites is the planner'"'"'s split and the owner'"'"'s read.\n' "$P_ND" "$P_NB" "$SPEC"
+  exit 0
+fi
+
 REF=${2:-HEAD}
 
-[ "$MODE" = "check" ] || cannot "unknown mode '$MODE' (usage: sdlc-close-out.sh check|docs-check [<ref>])"
+[ "$MODE" = "check" ] || cannot "unknown mode '$MODE' (usage: sdlc-close-out.sh check|docs-check [<ref>] | plan-check <spec>)"
 command -v git >/dev/null 2>&1 || cannot "git is not on this shell's PATH"
 git rev-parse --verify --quiet "$REF^{commit}" >/dev/null 2>&1 \
   || cannot "'$REF' does not resolve to a commit in this repository"

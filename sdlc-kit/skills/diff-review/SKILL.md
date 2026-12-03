@@ -92,7 +92,10 @@ Then three questions the criteria list cannot ask itself:
   summary can be met while the decision behind it is not — a ratified count reading
   "100+" was built as the number of rows listed, with every criterion met. A
   difference is the spec conflict the severity rule below names, and this is the step
-  that loads the decisions that rule depends on.
+  that loads the decisions that rule depends on. **An id cited by part** — `D15
+  (shown)` — is this slice's share of a split item: quote that part's wording and
+  check it is built here. The other parts belong to other slices and are not this
+  slice's finding.
 
 ### 3. Axis B — Standards
 

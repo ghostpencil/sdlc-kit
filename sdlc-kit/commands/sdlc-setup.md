@@ -604,7 +604,11 @@ Keep interviewing until a round surfaces nothing new. Then scaffold, in order:
    backlog: its open entries, its highest number and any number used twice. Nothing
    extra is proven, recorded, or offered for it: it is log-only on every install and
    exits 0 even on its own errors, and a mode that cannot fail a step cannot lie
-   about one.
+   about one. **It serves `plan-check` as well** (0.45.0): `plan-check <spec>` in
+   place of `check`, which `/plan-phase` runs before approval to confirm every
+   decision and behavior is named in the spec's *Slices*. Nothing extra is proven for
+   that mode either. It runs the same interpreter the note already proved, reads no
+   git state, and a CANNOT CHECK it prints is quoted at the approval halt.
 
    **Install the architecture-impact adapter — both CLIs, always, and inert without
    a graph.** `sdlc-impact.template.py` → `.github/hooks/sdlc-impact.py`, copied

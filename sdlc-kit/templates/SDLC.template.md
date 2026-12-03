@@ -401,7 +401,9 @@ lint error, naming the file), and the **reach note** the rule above requires:
      line, `docs-check` in place of `check` — so nothing extra is proven or
      recorded for it. That mode is log-only on every install, exits 0 even on its
      own errors, and is read at slice step 12 and at the phase close; it is not part of what the note
-     proves, because a mode that cannot fail a step cannot lie about one.
+     proves, because a mode that cannot fail a step cannot lie about one. The same
+     line serves `plan-check <spec>` (0.45.0), run by /plan-phase before approval;
+     it reads no git state and its CANNOT CHECK is quoted at that halt.
      -->
 
 
@@ -811,10 +813,16 @@ Run `/plan-phase` at a phase boundary (after `/end-phase` post-merge bookkeeping
    observer that does not run at that point — CI on an arc branch, typically — is a
    planning defect, and so is a ratified test the phase's own harness decisions cannot
    run), **a size line each** (behaviors, decisions it implements, estimated TDD cycles —
-   reported so an outlier is visible at approval, with no bound that forces a split) and
+   reported so an outlier is visible at approval, with no bound that forces a split),
+   **the decision and behavior ids it builds** — a behavior by its own id, never only
+   through its decisions, and an item whose observable clauses land on different slices
+   **by part** (`D15 (parse)` here, `D15 (shown)` there) — and
    a test approach (`none` is reserved for a slice touching no
    production source — comment and layout edits excepted — and no test file: the
-   docs-only slice of *Slice loop* step 4), risks. A behavior assigned to the acceptance
+   docs-only slice of *Slice loop* step 4), risks. **Every decision and behavior is named
+   in *Slices***, on the row that builds it or on one closing `Not built by a slice:` line
+   with its reason. An item no slice names has no slice review that will ever read it. A
+   behavior assigned to the acceptance
    checklist rather than pinned by a test **names the path a real caller reaches it by,
    or is flagged test-only here** — the assignment is not terminal, and an item nothing
    downstream asks about reaches halt 4 as a checklist line nobody can exercise. Any
@@ -825,7 +833,11 @@ Run `/plan-phase` at a phase boundary (after `/end-phase` post-merge bookkeeping
    bulk research and interview detail go to an appendix file the spec links, covered by
    the one appendix row in `CLAUDE.md`'s spec-loading table, loaded only when a slice needs it
    (`/next-slice` reads the phase spec at every slice).
-4. Owner approves the decisions + slice breakdown *(same halt, second checkpoint)*.
+4. The close-out checker's `plan-check` mode reads the spec (the *Records* invocation,
+   `plan-check <spec>` in place of `check`). It must print `OK`, and the hand-back quotes
+   it: every decision and behavior is named in *Slices*. It checks items, never clauses.
+   The parts an item is split into are listed for the owner.
+   Owner approves the decisions + slice breakdown *(same halt, second checkpoint)*.
 5. Branch `feat/phase-NN-<slug>` created off `{{MAIN_BRANCH}}`; `spec/PROJECT_INDEX.md`
    flipped to BUILD with the spec pointer; each library the spec ratified added to
    *Approved libraries*; docs committed. Then `/clear` and `/next-slice`.

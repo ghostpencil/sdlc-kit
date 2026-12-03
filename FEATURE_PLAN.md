@@ -197,7 +197,7 @@ reading on any adopter, twenty-two arcs) and the docs-only slice's verification 
 - **A second home for the gate's test command** (§86.1(6), "related, not a number"):
   `TESTING.template.md` restates the command `SDLC.template.md` *Records* holds, and the
   *Records* reconcile searches for numbers only. Not ruled.
-- **The plan-time clause enumeration — designed as §107 (2026-12-03), rulings owed**
+- **The plan-time clause enumeration — designed as §107, ruled 2026-12-03, built as §108**
   (§93.5 item 5's second half, §93.7; #23 f1): cite-or-say checked by a `plan-check`
   mode, clauses by part notation, recommended over the full clause map.
 - **Shell-write prevention — held one arc** (§93.5 item 4, §93.7): a shell pre-tool
@@ -11458,3 +11458,68 @@ candidate; eligible = any BUILD arc on a release carrying it.
 4. **Release.** *Recommended: the next kit release, with the three held items
    (`quotes its evidence` marker, TS 7 reason text, *Standing inputs* refresh).* Not
    urgent: the backstop has caught every case so far.
+
+### 107.6 Ruled 2026-12-03
+
+All four as recommended: B, over decisions and behaviors, as a `plan-check` mode of the
+close-out checker, in the next kit release with the held items. Built as 0.45.0 (§108).
+
+---
+
+## 108. 0.45.0 built — `plan-check`, the cite-or-say rule, and the three held items —
+## 2026-12-03, branch `0.45.0`, unreleased
+
+§107.6's ruling, built the same day. Nothing is released; the release `/kit-check`, the
+version stamp, the changelog, the manifest and the tag are owed.
+
+### 108.1 What changed
+
+- **`templates/close-out.template.sh`** gains `plan-check <spec>`. It reads a phase spec
+  in the working tree, takes each `**D<n>**` / `**B<n>**` item opening under `## Owner
+  Decisions` and `## Behaviors`, and searches `## Slices` for each id as a word. Ranges
+  (`D29-D39`, or with an en dash) name every id in them, and a mixed-letter range names
+  only its ends. Exit 0 `OK`, 1 `UNCITED` (the ids, and the remedy), 2 `CANNOT CHECK`
+  (no file, no *Slices* section, no bold ids). It fails closed like `check`, as a
+  command step quoted at the halt. `cannot()` now prints the mode's own prefix.
+- **`commands/plan-phase.md`**: the *Slices* paragraph replaces "no behavior left
+  unassigned" with cite-or-say, citation by a behavior's own id, and the part notation,
+  each with the arc that motivated it. The skeleton's *Slices* line says the same. Step
+  6 runs `plan-check` before the hand-back, and the summary lists each part-cited item
+  with its parts and slices.
+- **`templates/SDLC.template.md`**: planning step 3 carries the citation rule (the
+  template never stated the old one), step 4 the check. The close-out note's comment
+  names the third mode.
+- **`skills/diff-review/SKILL.md`**: *Cited decisions* quotes the cited part, and treats
+  the other parts as other slices'.
+- **`commands/sdlc-setup.md`**: the recorded invocation serves `plan-check` too, with
+  nothing extra proven.
+- **`commands/sdlc-update.md`**: a 0.45.0 note, three fold-marker rows, and the 0.44.0
+  *quotes its evidence* marker lengthened (the §106.3 held item).
+- **`templates/sdlc-cosmetic.template.py`**: a typescript that resolves with no compiler
+  API (7.x) reads `cannot-tell` with a reason naming its version, not "did not resolve",
+  and the support statement says 5.x and 6.x (the §105.6 #7 held item).
+- The *Standing inputs* paragraph was refreshed with §107 (the third held item).
+
+### 108.2 Proofs
+
+- `close-out`: exit 0 — 28 unit + 28 docs + **14 plan** cases + the worktree pass, **59
+  mutations caught** (12 new). The first run had two survivors, both real. The
+  outside-Slices case cited its id on an item line, which the scan skips anyway, so it
+  never reached the path it named; it now cites from a detail line. The CR strip was
+  dead code: a trailing CR is not alphanumeric, so every match already ends at it. The
+  strip and its mutation are gone, and the CRLF case still pins the behavior.
+- `cosmetic`: exit 0 on TypeScript 6.0.3 and 5.8.3, **345** cases (one new, a staged
+  package exporting `version: "7.0.2"` and no API), and the new mutation caught by it.
+- `rederive`: exit 0, **110** fold-marker rows, each once in the template; 8 cases, 7
+  mutations. `shipped-lint`: exit 0, 4 files, 5 mutations.
+- Not run, nothing they read changed: `tdd-guard`, `tdd-guard-claude`, `impact`,
+  `gate-hook`, `skill-ledger`, `sdlc-state`. The release `/kit-check` runs all ten.
+- **Against the adopters' real specs** (read-only): bench P01 `UNCITED` 18 decisions,
+  TFit P30 `UNCITED` 6 decisions and 10 behaviors including **B8** (#20 F2's item),
+  chainmail P01 `UNCITED` 12 decisions; TFit P13 (no bold items) `CANNOT CHECK`. Each
+  adopter's first run after updating reads `UNCITED` on a spec written before the rule,
+  and the update note says so.
+
+### 108.3 Catch criterion
+
+§107.4, unchanged. The first eligible arcs are each adopter's next BUILD arc on 0.45.0.

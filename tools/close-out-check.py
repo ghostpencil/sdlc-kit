@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Re-runnable proof for templates/close-out.template.sh (FEATURE_PLAN.md §46, §67, §88, §97).
 
-Four passes, and the last is the point:
+Five passes, and the last is the point:
 
   1. a unit pass driving check mode over a fixture corpus of real commit bodies -
      every stated-skip form, the RED zero-form, each key missing / empty /
@@ -21,9 +21,15 @@ Four passes, and the last is the point:
      line budget and break the byte one, the exact boundary, a trim, instruction
      files summed, the Records section alone and past its budget, an explicit ref
      read for all three sizes, and multibyte text counted in bytes;
-  3. a worktree pass: docs-check from a REAL linked worktree, whose .git is a file;
-  4. a mutation pass that breaks the checker - the count derived from the
-     MUTATIONS list at run time, never stated here - and requires pass 1, 2 or 3
+  3. a plan pass driving plan-check mode (FEATURE_PLAN.md 107) over phase specs
+     written into the working tree: every item cited, a behavior cited only through
+     its decisions (the first adopter's Phase 30 shape), numbered items, a citation
+     outside Slices, Preserved Behaviors not counted, an id inside a word, a
+     suffixed id, hyphen and en-dash ranges, a mixed-letter range, CRLF, and the
+     three CANNOT CHECK cases;
+  4. a worktree pass: docs-check from a REAL linked worktree, whose .git is a file;
+  5. a mutation pass that breaks the checker - the count derived from the
+     MUTATIONS list at run time, never stated here - and requires pass 1-4
      to notice each one. A suite that survives its own mutations is not testing the
      thing it claims to (invariant 13).
 
@@ -335,6 +341,25 @@ MUTATIONS = [
     ("backlog_line_not_logged", '"$NOW" "$MSG" "$NOW" "$SIZE" "$NOW" "$BLOG" >>',
      '"$NOW" "$MSG" "$NOW" "$SIZE" >>'),
     ("backlog_line_not_printed", '"$MSG" "$SIZE" "$BLOG"\n', '"$MSG" "$SIZE"\n'),
+    # --- plan-check (FEATURE_PLAN.md 107). Each models a check that would read OK
+    # over an uncited item, or count an item that is not one.
+    ("plan_behaviors_not_read", '      else if ($0 ~ /^## Behaviors/) sec = "items"\n', ""),
+    ("plan_preserved_behaviors_read", "else if ($0 ~ /^## Behaviors/)",
+     "else if ($0 ~ /Behaviors/)"),
+    ("plan_citations_read_everywhere", '    sec == "slices" {\n', "    1 {\n"),
+    ("plan_word_boundary_dropped",
+     "        if (pre !~ /[0-9A-Za-z]/ && s !~ /^[0-9A-Za-z]/) cite(id)", "        cite(id)"),
+    ("plan_ranges_not_expanded",
+     "if (M == L && b >= a && b - a <= 500) for (k = a; k <= b; k++) cite(L k)", ""),
+    ("plan_en_dash_ranges_unread",
+     "match(s, /[DB][0-9]+(-|\\342\\200\\223)[DB]?[0-9]+/)", "match(s, /[DB][0-9]+-[DB]?[0-9]+/)"),
+    ("plan_mixed_letter_range_expanded", "if (M == L && b >= a", "if (b >= a"),
+    ("plan_suffix_folded", "match(s, /^[DB][0-9]+[a-z]?/); id",
+     "match(s, /^[DB][0-9]+/); id"),
+    ("plan_uncited_exits_zero", '"$PUNC" "$SPEC"\n    exit 1\n', '"$PUNC" "$SPEC"\n    exit 0\n'),
+    ("plan_no_slices_guard_dropped", '[ "$P_SL" -gt 0 ] || cannot', "true || cannot"),
+    ("plan_no_items_guard_dropped", '[ $((P_ND + P_NB)) -gt 0 ] || cannot', "true || cannot"),
+    ("plan_cannot_prefix_lost", "  CPFX=plan-check\n", ""),
 ]
 
 
@@ -741,6 +766,104 @@ DOCS_CASES = [
 ]
 
 
+# ---- plan-check (FEATURE_PLAN.md 107). A phase spec in the working tree, no commit.
+# (name, spec text or None for no file, expected exit, stdout must-contain,
+#  stdout must-NOT-contain)
+
+def _spec(decisions, behaviors, slices, extra=""):
+    return (u"# Phase 01 — T\n## Goal\nx\n## Owner Decisions\n" + decisions
+            + u"## Behaviors\n" + behaviors + extra + u"## Slices\n" + slices
+            + u"## Risks & Deferred\nnone\n")
+
+
+_P_OK = _spec(u"- **D1** one.\n- **D2** two.\n- **D5a** amended.\n",
+              u"- **B1 Show.** D1. Prints it.\n",
+              u"- **S1 — Build (B1, D1, D15 (shown)).** Exit: a test.\n"
+              u"2. **S2 Store.** D5a.\n\nNot built by a slice: D2 (scope).\n")
+
+PLAN_CASES = [
+    ("plan_all_cited_is_ok", _P_OK, 0,
+     ["plan-check: OK - 3 decisions and 1 behaviors in spec/PHASE_01_T.md",
+      "items only"], ["UNCITED"]),
+    # TFit P30's shape: a behavior mapped only through its decisions. The decision
+    # is cited; the behavior is not, and that is the finding (#20 F2).
+    ("plan_behavior_cited_only_through_its_decisions",
+     _spec(u"- **D16** match.\n", u"- **B8 Compare.** D16. Lists misses.\n",
+           u"9. **S9 Compare.** D16. Exit: tests.\n"), 1,
+     ["plan-check: UNCITED - B8 in spec/PHASE_01_T.md", "by its own id"], ["OK -"]),
+    ("plan_numbered_item_is_read",
+     _spec(u"1. **D1** one.\n", u"", u"- **S1** builds nothing named.\n"), 1,
+     ["UNCITED - D1 in"], ["OK -"]),
+    # An id named only outside Slices - here a behavior's detail line citing a
+    # decision - is not a slice citing it.
+    ("plan_citation_outside_slices_does_not_count",
+     _spec(u"- **D1** one.\n", u"- **B1 X.** y.\n  - follows D1.\n", u"- **S1** (B1).\n"), 1,
+     ["UNCITED - D1 in"], ["OK -"]),
+    ("plan_preserved_behaviors_are_not_items",
+     _spec(u"- **D1** one.\n", u"- **B1 X.** y.\n", u"- **S1** (B1, D1).\n",
+           extra=u"## Preserved Behaviors\n- **B9 Old.** carried verbatim.\n"), 0,
+     ["plan-check: OK - 1 decisions and 1 behaviors"], ["UNCITED"]),
+    ("plan_id_inside_a_word_is_not_a_citation",
+     _spec(u"- **D1** one.\n", u"- **B2 X.** y.\n", u"- **S1** (D1) uses the LDB2 store.\n"),
+     1, ["UNCITED - B2 in"], ["OK -"]),
+    ("plan_suffixed_id_is_its_own_item",
+     _spec(u"- **D5** one.\n- **D5a** amended.\n", u"", u"- **S1** (D5).\n"), 1,
+     ["UNCITED - D5a in"], ["OK -", " D5 "]),
+    ("plan_hyphen_range_names_every_id",
+     _spec(u"- **D2** a.\n- **D3** b.\n- **D4** c.\n", u"", u"- **S1** (D2-D4).\n"), 0,
+     ["plan-check: OK - 3 decisions"], ["UNCITED"]),
+    ("plan_en_dash_range_names_every_id",
+     _spec(u"- **D29** a.\n- **D30** b.\n- **D31** c.\n", u"",
+           u"Not built by a slice: D29–D31 (born mid-arc).\n"), 0,
+     ["plan-check: OK - 3 decisions"], ["UNCITED"]),
+    ("plan_mixed_letter_range_is_not_expanded",
+     _spec(u"- **D2** a.\n- **D3** b.\n", u"- **B4** c.\n", u"- **S1** (D2-B4).\n"), 1,
+     ["UNCITED - D3 in"], ["OK -"]),
+    ("plan_crlf_spec_is_read", _P_OK.replace(u"\n", u"\r\n"), 0,
+     ["plan-check: OK - 3 decisions and 1 behaviors"], ["UNCITED"]),
+    ("plan_no_slices_section_cannot_check",
+     u"# P\n## Owner Decisions\n- **D1** a.\n## Behaviors\n- **B1** b.\n", 2,
+     ["plan-check: CANNOT CHECK - ", "has no '## Slices' section"], ["OK -", "UNCITED"]),
+    ("plan_no_bold_items_cannot_check",
+     _spec(u"- D1 not bold.\n", u"- B1 not bold.\n", u"- **S1** (D1, B1).\n"), 2,
+     ["plan-check: CANNOT CHECK - ", "opens with its bold id"], ["OK -"]),
+    ("plan_missing_file_cannot_check", None, 2,
+     ["plan-check: CANNOT CHECK - no file at"], ["OK -"]),
+]
+
+
+def plan_pass(src, verbose, first_only=False):
+    """Runs every plan-check case in its own bench; returns (failures, slowest).
+    No commit is made: the mode reads the spec in the working tree, before it is
+    committed at approval."""
+    failures, slowest = [], 0.0
+    for name, text, exp_exit, contains, absent in PLAN_CASES:
+        with tempfile.TemporaryDirectory() as base:
+            b = DocsBench(base, src)
+            if text is not None:
+                path = os.path.join(b.root, "spec", "PHASE_01_T.md")
+                os.makedirs(os.path.dirname(path))
+                io.open(path, "w", encoding="utf-8", newline="").write(text)
+            code, out, dt = b.run(["plan-check", "spec/PHASE_01_T.md"])
+            slowest = max(slowest, dt)
+            problems = []
+            if code != exp_exit:
+                problems.append("exit %d, expected %d" % (code, exp_exit))
+            for c in contains:
+                if c not in out:
+                    problems.append("output lacks %r" % c)
+            for c in absent:
+                if c in out:
+                    problems.append("output wrongly contains %r" % c)
+            if problems:
+                failures.append((name, problems, out))
+            if verbose:
+                print("  %-46s %s" % (name, "FAIL: " + "; ".join(problems) if problems else "ok"))
+            if problems and first_only:
+                break
+    return failures, slowest
+
+
 def docs_pass(src, verbose, first_only=False):
     """Runs every docs case in its own bench repo; returns (failures, slowest), and
     leaves the median in docs_pass.median - the number the S2 verdict reads.
@@ -941,6 +1064,14 @@ def main():
     if docs_pass.median >= 1.0:
         perf.append("median docs invocation %.2f s (budget 1.00 s)" % docs_pass.median)
 
+    print("\n== plan pass (%d cases, FEATURE_PLAN.md 107) ==" % len(PLAN_CASES))
+    failures, slowest = guarded("plan pass", ([], 0.0), plan_pass, src, verbose=True)
+    print("slowest plan invocation: %.0f ms (observed, not asserted)" % (slowest * 1000))
+    if failures:
+        for name, problems, out in failures:
+            print("\nFAILED %s: %s\n--- output ---\n%s" % (name, "; ".join(problems), out))
+        sys.exit(1)
+
     print("\n== worktree pass (FEATURE_PLAN.md 78) ==")
     failures, _ = guarded("worktree pass", ([], 0.0), wt_pass, src, verbose=True)
     if failures:
@@ -966,6 +1097,7 @@ def main():
     def run_mutation(name, mutated):
         for where, fn, default in (("unit", unit_pass, ([], 0.0)),
                                    ("docs", docs_pass, ([], 0.0)),
+                                   ("plan", plan_pass, ([], 0.0)),
                                    ("worktree", wt_pass, ([], 0.0))):
             kw = {} if fn is wt_pass else {"first_only": True}
             broke, _ = guarded("mutation (%s): %s" % (where, name), default, fn, mutated,
@@ -1014,8 +1146,8 @@ def main():
     if survivors or stale or perf or guarded.crashed:
         sys.exit(1)
 
-    print("\nall green: %d unit + %d docs cases + the worktree pass, %d mutations caught"
-          % (len(CASES), len(DOCS_CASES), len(MUTATIONS)))
+    print("\nall green: %d unit + %d docs + %d plan cases + the worktree pass, %d mutations caught"
+          % (len(CASES), len(DOCS_CASES), len(PLAN_CASES), len(MUTATIONS)))
 
 
 if __name__ == "__main__":

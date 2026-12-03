@@ -19,7 +19,8 @@ TWO CHECKS, BOTH MUST PASS:
                               is a node there, so it counts)
        .ts .tsx .mts .cts     node + the project's own `typescript`, resolved upward
        .js .jsx .mjs .cjs     from the edited file, then from the root; no typescript,
-                              no exemption
+                              no exemption. 5.x and 6.x carry the compiler API this
+                              reads; 7.x does not, and reads cannot-tell
        .java                  the JDK's compiler API (javac parse only, no classpath)
        .cs                    the .NET SDK's Roslyn, plus every preprocessor directive
                               and inactive `#if` block compared verbatim - Roslyn
@@ -172,6 +173,13 @@ const [a, b, name, ...from] = process.argv.slice(1);
 let ts;
 try { ts = require(require.resolve("typescript", {paths: from})); }
 catch (e) { process.stdout.write("typescript did not resolve from the edited file or the root"); process.exit(13); }
+// TypeScript 7's package exports a version and no compiler API (measured 7.0.2,
+// 2026-12-03): it resolves, so the line above is not the reason, and a JS-side
+// TypeError would exit 1 with no reason at all. Say what it is; 5.x and 6.x are read.
+if (typeof ts.createSourceFile !== "function") {
+  process.stdout.write("typescript " + String(ts.version) + " resolved but exposes no compiler API (5.x and 6.x do; 7.x does not)");
+  process.exit(13);
+}
 const ext = path.extname(name).toLowerCase();
 const kind = ext === ".tsx" ? ts.ScriptKind.TSX : ext === ".jsx" ? ts.ScriptKind.JSX
   : [".js", ".mjs", ".cjs"].includes(ext) ? ts.ScriptKind.JS : ts.ScriptKind.TS;

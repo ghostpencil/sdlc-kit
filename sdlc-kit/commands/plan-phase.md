@@ -220,15 +220,31 @@ step-6 approval), write `spec/PHASE_NN_<SLUG>.md`:
 ## Slices               (S1… in dependency order — scope, exit criteria, test approach;
                          `none` only for a slice touching no production source —
                          comments and layout excepted — and no test file: the
-                         docs-only slice, `spec/SDLC.md` slice loop)
+                         docs-only slice, `spec/SDLC.md` slice loop; each row
+                         cites the D and B ids it builds, by part where split;
+                         last line: Not built by a slice: <ids (reason)>)
 ## Risks & Deferred     (known risks, explicitly deferred items)
 ```
 
 Slices must each be one-session-sized, with exit criteria a named observer can verify
 at the point they are claimed — a test, the gate, CI on the main branch, or the
 acceptance checklist (step 4's testability sweep is the check on the observer, not on the
-size). Behaviors map onto
-slices — no behavior left unassigned.
+size).
+
+**Every decision and behavior is named in *Slices*.** Each item opens with its bold id
+(`**D7**`, `**B3**`), and each is cited on the slice row that builds it, or listed on one
+line at the end of *Slices* — `Not built by a slice: D1, D2 (scope); D28 (process)` —
+with its reason (`scope`, `process`, `acceptance only`, `deferred`, `internal`). A
+behavior is cited **by its own id**: citing the decisions under it does not count, because
+that is how one arc's behavior reached the end with two of its clauses built nowhere and
+sixteen slice reviews clean — the slice cited the behavior's decisions, and its review
+read only those. **An item whose observable clauses land on different slices is cited by
+part**: `D15 (parse)` on the schema slice, `D15 (shown)` on the slice that displays it.
+The part is what that slice's review quotes against the build. Another arc had a
+decision reading "stored and **shown**". It cited the decision whole on the schema slice,
+which could not show anything. No slice built "shown", and the whole-arc review found it
+as a CRITICAL. Step 6 checks the citations; the split into parts is yours, and the owner
+sees it at approval.
 
 **Each slice carries a size line, and step 6 shows them side by side**:
 `size: <N> behaviors, <N> decisions, ~<N> TDD cycles`. Nothing else measures a slice
@@ -253,12 +269,23 @@ with detail no single slice used.
 
 ### 6. Approval — owner halt
 
+**First, run the close-out checker's `plan-check` mode on the spec** — in the agent's
+shell tool, using the invocation recorded in `spec/SDLC.md` (*Records*) with
+`plan-check spec/PHASE_NN_<SLUG>.md` where that line says `check`. `UNCITED` names each
+decision or behavior no slice row cites and the *Not built by a slice* line does not
+list: cite it, split it, or list it with its reason, then run it again. Its exit is 1,
+and no spec goes to approval on it. `CANNOT CHECK` is a defect in the spec's shape (no
+*Slices* section, no bold ids) or in the invocation; fix it, never skip it. Quote the
+`OK` line in the hand-back. The check reads items, not clauses.
+
 Present the spec per the hand-back standard (`spec/SDLC.md`, *Owner halt points*):
 open with a plain-English executive summary in bullets — what the phase delivers, the
 slice count, the top 3 risks — then everything the owner is being asked to ratify,
 **numbered and explicitly marked** (`Decision 1: …`): each *(proposed)* decision, and
 each number tagged **estimated** (the owner is ratifying those against no measurement,
-and `/next-slice` re-derives each one before the slice that implements it). The full
+and `/next-slice` re-derives each one before the slice that implements it), and each
+item cited **by part**, with its parts and the slices that carry them (`D15: parse → S2,
+shown → S6`) — the split is a judgment the check cannot make, so the owner reads it. The full
 decision list and slice breakdown follow as detail — the owner approves from the
 summary; the spec file is where the detail lives. On approval: create
 `feat/phase-NN-<slug>` off the up-to-date main branch, then

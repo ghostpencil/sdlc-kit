@@ -377,7 +377,7 @@ their release's note, which is how they were missed. A note dated before 0.32.0 
 | 0.44.0 | the graph's build commit is read from two places | `The build commit is read from two places` |
 | 0.44.0 | the phase-end graph check reports and never rebuilds | `The check reports; it never rebuilds.` |
 | 0.44.0 | the plan asks whether code lands under an exempt path | `phase puts production code under a path the guards` |
-| 0.44.0 | a decision about an outside tool quotes its evidence | `quotes its evidence` |
+| 0.44.0 | a decision about an outside tool quotes its evidence | `quotes its evidence**: the tool's own output` |
 | 0.44.0 | a ratified test is checked against the phase's own harness | `harness decisions cannot` |
 | 0.44.0 | each slice carries a size line | `a size line each` |
 | 0.44.0 | orient searches the backlog for the slice's own identifier | `for this slice's own identifier` |
@@ -394,6 +394,9 @@ their release's note, which is how they were missed. A note dated before 0.32.0 
 | 0.44.0 | the merge deletes the arc branch | `The merge deletes the arc branch` |
 | 0.44.0 | the second old-value search leaves a clause in the commit | `search again: N values` |
 | 0.44.0 | the phase close states the guard's mode line | `arm deny?` |
+| 0.45.0 | each slice row cites the ids it builds, by part where split | `the decision and behavior ids it builds` |
+| 0.45.0 | every decision and behavior is named in *Slices* | `Every decision and behavior is named` |
+| 0.45.0 | `plan-check` runs before approval | `mode reads the spec` |
 
 ### 5. Apply
 
@@ -1065,6 +1068,23 @@ their release's note, which is how they were missed. A note dated before 0.32.0 
   - **Nothing to prove for the three counts** `/end-slice` now states
     (`guard violations`, `collection-error reds`, the CI outcome): each reads a log or
     a run that already exists, and none can fail a step.
+- **0.45.0 makes "no behavior left unassigned" a check that runs.** Nothing here differs
+  by CLI.
+  - **Arrives by copy:** the commands, the `diff-review` skill, and
+    `.github/hooks/sdlc-close-out.sh`, which gains a `plan-check <spec>` mode.
+    `/plan-phase` step 6 runs it before approval, using the recorded close-out
+    invocation with `plan-check <spec>` in place of `check`. Nothing new is proven or
+    recorded: it is the interpreter the note already proved. Run it once after the copy
+    against the project's latest phase spec and show the owner the line. On a spec
+    written before 0.45.0 it reads `UNCITED`: that spec was not written under the rule.
+    It is the measure of the gap, not a defect to fix in a merged phase. `CANNOT
+    CHECK - … bold id` means the project's specs open items without `**D1**` /
+    `**B1**`: tell the owner the next plan will write them that way.
+  - **Rules to fold from `templates/SDLC.template.md`** — step 4's table carries three
+    new 0.45.0 rows (each slice row cites its ids, by part where split; every decision
+    and behavior is named in *Slices*; `plan-check` before approval), and the 0.44.0
+    *quotes its evidence* row has a longer marker. The old one matched rules that only
+    mention evidence.
 - **Project-owned hook scripts: walk the owner through every template change, and
   offer to apply it — with review.** Five scripts are instantiated from templates and
   then owned by the project: `.github/hooks/sdlc-gate.sh` (from

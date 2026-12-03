@@ -639,6 +639,21 @@ def unit(src, ts_dirs, verbose=True, counter=None):
                                       r(TS, "// sum them", "// sum both"), cache, broken)
             case("a typescript that will not load gives no exemption", code == CANNOT,
                  detail)
+            # TypeScript 7's shape (FEATURE_PLAN.md 105.6 #7): it loads, it has a
+            # version, it has no compiler API. The reason must say so, not "did not
+            # resolve" - and a TypeError in node must not be what answers.
+            api = os.path.join(base, "noapi")
+            d = os.path.join(api, "node_modules", "typescript")
+            os.makedirs(d)
+            os.makedirs(os.path.join(api, "src"))
+            io.open(os.path.join(d, "package.json"), "w").write('{"main": "index.js"}')
+            io.open(os.path.join(d, "index.js"), "w").write(
+                'module.exports = {version: "7.0.2"};\n')
+            code, detail = m.classify(os.path.join(api, "src", "f.ts"), TS,
+                                      r(TS, "// sum them", "// sum both"), cache, api)
+            case("a typescript with no compiler API says so, and gives no exemption",
+                 code == CANNOT and "7.0.2 resolved but exposes no compiler API" in detail,
+                 detail)
 
         # --- the payload rebuild, through check_write ------------------------------
         proj = os.path.join(base, "proj")
@@ -894,6 +909,10 @@ MUTATIONS = [
      "equal)",
      "for (Method m : props(t.getClass())) {",
      "for (Method m : new ArrayList<Method>()) {"),
+    ("drop the compiler-API check (TypeScript 7 answers with a TypeError and no "
+     "reason)",
+     'if (typeof ts.createSourceFile !== "function") {',
+     "if (false) {"),
     ("resolve typescript from the root only (a workspace package's own pin is "
      "ignored)",
      "full, os.path.dirname(full),",
