@@ -284,6 +284,27 @@ agent must remember fail, checks that run do not**, and **the defects that matte
 lived outside any single diff** — in a procedure, in a clause no slice owned, in a ruling
 made mid-arc. §94 is the clock reading over the same adopter's Phases 13–32.
 
+`FIELD_REPORT_2026-11-29.md`, `FIELD_REPORT_2026-11-30.md` and
+`FIELD_REPORT_2026-12-02.md` are the **fourteenth, fifteenth and sixteenth** — the
+first from the **fourth adopter** (a Python CLI on Claude Code under Windows, New
+Project mode, adopted on 0.43.1): its Phase 01, 03 and 04 retros (`sdlc-kit#23`, `#26`,
+`#25` — the Phase 03 retro was filed after Phase 04's), generalized like their
+predecessors (do not de-anonymize them or their filenames). `FEATURE_PLAN.md` §103
+triages them with #24, the Phase 02 findings, which stay an issue only; the batch
+shipped as 0.44.0 (§105). Read §103.1–§103.2 and §103.7–§103.9 before acting on any
+of the three priority tables: the half-way lint remedy the reports escalate had shipped
+in 0.35.0 (what stood was that the offer left no record), narrowing pytest's RED
+pattern refuses every new module's first red (ruled instead: a strict pattern offered
+at setup and update, and a count of collection-error reds at slice close — the
+adopter's log showed one red-to-green episode in ten never saw an assertion fail), and
+re-opening halt 4 collides with "five halts and no sixth" (the re-verdict or waiver is
+taken inside the merge halt). The decision clause no slice owned (the fourteenth's
+finding 1) is the held plan-time clause enumeration on a second adopter. Their themes
+are one observation at three distances: **obligations written in one place and needed
+in another**, **checks anchored to the moment a thing is written, not to the moment it
+stops being true**, and **records produced without a reader** — and §103 adds that a
+logging-mode guard violation is not only unread at close but unspoken when it happens.
+
 ## Writing conventions for these files
 
 Command files are prompts, not documentation. The established shape is: a title, a

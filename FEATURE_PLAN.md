@@ -11291,3 +11291,16 @@ the merge: each clone sits at `origin/main` with a clean tree, both stamps (`sdl
 state reads `off` on TFit and chainmail, and absent on this ai-news clone (it guards, as
 before). **All four adopters are on 0.44.x.** Owed: the three field-report files, the
 replies on #23–#26, and the clause-enumeration design section.
+
+### 106.6 The three field-report files (2026-12-03)
+
+§103.5 item 5, done: #23 → `FIELD_REPORT_2026-11-29.md` (the fourteenth), #26 →
+`FIELD_REPORT_2026-11-30.md` (the fifteenth, dated by the retro's run, not its filing),
+#25 → `FIELD_REPORT_2026-12-02.md` (the sixteenth). Generalized as the third adopter's
+report is: project name, paths and module names, SHAs, the PR number, third-party product
+names, and backlog and decision identifiers removed; the findings, quoted kit text and
+numbers kept as filed. Each opens with a *read the triage first* paragraph naming what
+did not survive or was ruled otherwise (§103.1 F, G, I; §103.2; §103.7–§103.9; §104.4
+ruling 7). README rows and intro count (four adopters, sixteen reports, 59 releases), and
+a `CLAUDE.md` lineage paragraph. #24 stays an issue. Owed: the replies on #23–#26, and the
+clause-enumeration design section.

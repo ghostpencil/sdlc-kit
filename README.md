@@ -9,9 +9,9 @@ services, GUI apps, libraries. The process is the constant; the tooling (linter,
 checker, test runner) is configured per project during setup. It runs on **Claude Code**
 and **GitHub Copilot CLI**, and a project may use both.
 
-Since that first extraction the kit has shipped 53 releases, nearly all shaped by real use:
-three adopting projects (Python, Java/Spring Boot, TypeScript) have run it across both
-CLIs, and thirteen field reports from them sit at the root of this repo. The theme of that
+Since that first extraction the kit has shipped 59 releases, nearly all shaped by real use:
+four adopting projects (two Python, one Java/Spring Boot, one TypeScript) have run it
+across both CLIs, and sixteen field reports from them sit at the root of this repo. The theme of that
 work is in the next sections: the process no longer only *describes* the steps, it
 *checks* them, and every check ships with proof that it can fail.
 
@@ -321,6 +321,9 @@ FIELD_REPORT_2026-09-01.md           ← findings from a 9th phase (sdlc-kit#10)
 FIELD_REPORT_2026-10-19.md           ← a third adopter's Phase 01 (sdlc-kit#17) — triaged in FEATURE_PLAN.md §84
 FIELD_REPORT_2026-11-12.md           ← findings from a 27th phase (sdlc-kit#19) — triaged in FEATURE_PLAN.md §93
 FIELD_REPORT_2026-11-19.md           ← findings from a 30th phase (sdlc-kit#20) — triaged in FEATURE_PLAN.md §93
+FIELD_REPORT_2026-11-29.md           ← a fourth adopter's Phase 01 (sdlc-kit#23) — triaged in FEATURE_PLAN.md §103
+FIELD_REPORT_2026-11-30.md           ← the fourth adopter's Phase 03 (sdlc-kit#26) — triaged in FEATURE_PLAN.md §103
+FIELD_REPORT_2026-12-02.md           ← the fourth adopter's Phase 04 (sdlc-kit#25) — triaged in FEATURE_PLAN.md §103
 CRITICAL_GAPS_ANALYSIS.md            ← external gap review at 0.7.0 — triaged in FEATURE_PLAN_HISTORY.md §11
 IMPROVEMENT_PLAN.md                  ← what was done about them (closed at v0.3.0)
 FEATURE_PLAN.md                      ← the live plan: standing decisions, clocks, active work
