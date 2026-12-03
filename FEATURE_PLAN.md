@@ -11304,3 +11304,11 @@ did not survive or was ruled otherwise (§103.1 F, G, I; §103.2; §103.7–§10
 ruling 7). README rows and intro count (four adopters, sixteen reports, 59 releases), and
 a `CLAUDE.md` lineage paragraph. #24 stays an issue. Owed: the replies on #23–#26, and the
 clause-enumeration design section.
+
+### 106.7 Replies on #23–#26 posted, all four closed (2026-12-03)
+
+On the owner's word, one reply each, in the #20 shape: the report file, a verdict table
+against what 0.44.0 shipped, where the triage differs, closed as shipped in v0.44.0.
+#24 closed too, with its findings 1 and 2 (the `__main__` logger, `TRY400` against a
+no-traceback CLI) recorded as held in §103.4. No issue is open. Owed: the
+clause-enumeration design section.
