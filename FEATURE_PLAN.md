@@ -11149,3 +11149,23 @@ tag `v0.44.0`, release run 47094730551 green. The published archive was download
 checked: `VERSION` 0.44.0, 46 manifest entries, all 46 verify. Owed, in §103.6's
 order: the four adopter updates, the three field-report files, the replies on #23–#26,
 and the clause-enumeration design section.
+
+### 105.8 The fourth adopter updated (2026-12-03)
+
+agentic-sdlc-bench: 0.43.1 → 0.44.0, PR #5 merged as `8739fd2`, CI green, verified on
+main after the merge (both stamps 0.44.0, bundle 46 of 46, no placeholder, clean tree).
+21 of 21 installed files unchanged at both manifests. Owner rulings in the session: the
+half-way typecheck variant adopted, the strict RED pattern, every fold taken, eleven
+friction entries flipped and four left `RULING OPEN`. Both re-derived hooks proved in
+headless Claude Code sessions. Three things the run showed about the release:
+
+- **A hook proof at an arc boundary needs the SDLC state on**, and the update command
+  does not say so. `on` refuses with no saved stage, `set phase` works, and the `off`
+  that follows needs `--force` and keeps a stage the project was never in.
+- **Under the strict pattern the collection-error clause counts nothing**, by
+  construction, yet the note has the update write it "either way".
+- Thirteen of the template's eighteen hunks applied mechanically; the five that did not
+  each sat beside a resolved placeholder or inside a setup comment.
+
+Owed: TFit, chainmail-webfactory and ai-news-dashboard (all on 0.43.1); then the three
+field-report files, the replies on #23–#26, and the clause-enumeration design section.
