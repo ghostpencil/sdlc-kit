@@ -97,7 +97,7 @@ Claude Code, a new-project adoption on 0.43.1 (2026-11-28) — has closed Phases
 filed #23–#26, triaged in §103. All three earlier adopters are on 0.43.1 (§102.2). Those
 four arcs are the first any adopter ran under the 0.41.0 and 0.42.0 rules, so both
 two-arc clocks below were readable; **§104 read them, with TFit's Phases 33–41, on
-2026-12-02 — five rulings taken (§104.4), two open (IMPACT and the coverage trigger).**
+2026-12-02 — all seven rulings taken (§104.4, §104.5).**
 
 **Four arcs have run since the §76.5 reading, and §87 read them (2026-10-23, ruled the
 same day — §87.6, §87.7; built as §88, shipping as 0.38.0).** Three controls are retired
@@ -132,10 +132,6 @@ was written for** (§104.2, ruled 2026-12-02 — §104.4). The release is one ha
   `OK`, `within` and silence, on a project with none of the four hazards.
 - **Shell-write prevention — still held, on that same arc** (§93.7 ruling 4, §104.4
   ruling 3): it opens, or does not, on the count the 0.41.0 detector fix produces there.
-- **IMPACT and the phase-end coverage trigger — read in §104.1 (ix)–(x), not ruled.**
-  The §94.4 condition was met (the graph was rebuilt 2026-11-21), so neither was deleted.
-  Nine arcs with a graph show no recorded comprehension event, one false `current`, and
-  a rebuild that is an owner action every time. Rulings 5 and 6 of §104.3 are open.
 - **The §103 batch's new rules** start their clocks at release, each with its catch
   written at build (§103.6).
 
@@ -153,6 +149,10 @@ was written for** (§104.2, ruled 2026-12-02 — §104.4). The release is one ha
   update-time rules, read at update runs, with no arc clock. *Search again* now writes
   a clause into the phase-close commit body, and the consequence sweep's write question
   is read as a fix with no clock (§104.4 ruling 4).
+- **IMPACT — kept by owner ruling, without a recorded comprehension event** (§104.5).
+  Three readings showed none; the owner keeps the view. Owed in the §103 batch: the
+  adapter reads the graph's own commit, and the phase-end coverage step becomes a
+  report with a marked owner action. A contingent keep, not a satisfied clock.
 - **`change-verify` — clock satisfied** (§30.4): confirmed field catch at slice level,
   arc one, 2026-08-06 (§32.3).
 - **CONTRACT — clock satisfied** (§87.3 (iii), §87.7 ruling 5): the #161 contract walk
@@ -10958,3 +10958,31 @@ commit kept separate (7) — also into the §103 batch.
 
 **Rulings 5 and 6 — IMPACT and the phase-end coverage trigger — are not ruled; the owner
 asked to discuss them.**
+
+### 104.5 Rulings 5 and 6 taken, 2026-12-02 — the view is kept and made honest
+
+Three options were put: retire both controls; keep the view, fix the false `current` and
+make the phase-end step report-only; or keep the view at phase end alone. **Ruled: the
+second.**
+
+- **IMPACT is kept by owner ruling.** No comprehension event is on record after three
+  readings, and none was named at this ruling; the keep rests on the owner's choice, not
+  on a satisfied clock, and the standing list says so. It is not re-read under §16
+  unless the owner sets a new criterion.
+- **The adapter stops trusting the metadata alone.** `templates/sdlc-impact.template.py`
+  reads the commit `knowledge-graph.json` itself records as well as `meta.json`'s, and
+  where the two differ the freshness line says so and never reads `current` — the P41 S5
+  case, thirty commits stale behind a `current` line. A shipped hook artifact: proof
+  cases go into the impact suite under `tools/`, the mismatch constructed both ways.
+- **The phase-end coverage step becomes what twenty-two arcs show it is.** `end-phase.md`
+  step 7 and `SDLC.template.md` *Architecture impact view*: `coverage` runs and its block
+  is quoted; `full-rebuild: needed` marks `OWNER: /understand --full` in the hand-back
+  and the step runs nothing. The `Graph refresh:` line's
+  `phase-end full-when-code-missing on` wording changes with it, so `sdlc-update.md`
+  needs a marker row and a note for projects carrying the old line.
+- **Not addressed, because the kit cannot:** the plugin's own hooks instructing a rebuild
+  mid-slice (thirty-one friction entries, followed five times). The kit's text already
+  says to defer them. If the next reading shows them still being followed, that is a
+  finding for a `CLAUDE.template.md` sentence, not for the adapter.
+
+Both changes join the §103 batch. All seven rulings of 104.3 are taken.
