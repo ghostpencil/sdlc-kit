@@ -9,7 +9,7 @@ services, GUI apps, libraries. The process is the constant; the tooling (linter,
 checker, test runner) is configured per project during setup. It runs on **Claude Code**
 and **GitHub Copilot CLI**, and a project may use both.
 
-Since that first extraction the kit has shipped 59 releases, nearly all shaped by real use:
+Since that first extraction the kit has shipped 60 releases, nearly all shaped by real use:
 four adopting projects (two Python, one Java/Spring Boot, one TypeScript) have run it
 across both CLIs, and sixteen field reports from them sit at the root of this repo. The theme of that
 work is in the next sections: the process no longer only *describes* the steps, it

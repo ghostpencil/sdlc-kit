@@ -11523,3 +11523,31 @@ version stamp, the changelog, the manifest and the tag are owed.
 ### 108.3 Catch criterion
 
 §107.4, unchanged. The first eligible arcs are each adopter's next BUILD arc on 0.45.0.
+
+### 108.4 The release `/kit-check` (2026-12-03)
+
+Run on `8955cc0`. Two findings, both fixed in the session:
+
+1. **Invariant 13's denominator did not name the two new checks.** The ledger and
+   `/kit-check`'s copy of the list now carry `plan-check` (an uncited behavior seen at
+   exit 1, citations outside *Slices* or inside a word seen not to count, the two shape
+   failures seen at exit 2) and the no-API TypeScript case.
+2. **Invariant 15: the template's planning step 4 named no environment** for
+   `plan-check`. It now says "in the agent's shell", as the command does.
+
+Mechanical: the `{{` census is `sdlc-setup.md` only, and one untagged comment remains,
+`README.template.md`'s. The README tree lists every tracked file, with no new file this
+batch. Every new step reference resolves. The manifest before regeneration had 46 of 46
+entries, and exactly the seven edited bundle files read stale. Regenerated from staged
+content in text mode, the eight changed files (with VERSION) are the only hash changes,
+`sha256sum -c` passes on a checkout-index copy, and the listing round-trip is complete.
+Suites, run one at a time on the final code: `tdd-guard` 0 (64 mutations),
+`tdd-guard-claude` 0, `gate-hook` 0, `skill-ledger` 0 (18 cases), `impact` 0 (47 cases,
+57 mutations), `close-out` 0 (70 cases, 59 mutations), `shipped-lint` 0 (4 files, 5
+mutations), `rederive` 0 (110 markers; 8 cases, 7 mutations), `sdlc-state` 0 (42
+cases), `cosmetic` 0 (345 cases, TypeScript 6.0.3 and 5.8.3).
+Reading passes on the diff: no project fact (the commands point at *Records*); command
+and template agree, and the template now states the rule it never had (invariant 2's
+mirror); the *Records* pointer exists after setup (the close-out note lives there, and
+the checker is installed always, never offered); no new placeholder, install path or
+record. The unchanged text was passed at 0.44.1's release check (§106) and not re-read.

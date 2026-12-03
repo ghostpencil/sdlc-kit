@@ -134,7 +134,7 @@ For each, read the named files in full — do not sample — and cite evidence p
 - **13 — negative cases:** every check the kit specifies states how it is proven to
   fail. Take the enumeration from the ledger's own list rather than from here, and treat
   a check that appears in neither as the finding it is — the denominator is the part of
-  this invariant that goes stale silently. As of 0.44.0 that list is: the isolation
+  this invariant that goes stale silently. As of 0.45.0 that list is: the isolation
   harness spec, the edit-time hook verification, the hook-environment probe and its
   dispatch check (the pinned-vs-unpinned probe pair, CLI version recorded), the
   TDD-guard proof step and its logging-to-deny ramp, the skill-ledger proof step, the
@@ -183,6 +183,8 @@ For each, read the named files in full — do not sample — and cite evidence p
   `tools/gate-hook-check.py`), setup's strict RED-pattern proof, the slice close's
   guard-log counts, the CI read at slice close and at orient, and the phase close's
   `not exercised:` search, acceptance delta and `search again:` clause (all 0.44.0), the
+  close-out checker's `plan-check` mode and the cosmetic classifier's no-API TypeScript
+  (both 0.45.0), the
   `tools/` proof suites, and this command.
 - **14 — recorded values name their enforcement:** enumerate every step in `commands/`
   and `templates/` that records a value or state (floors, baselines, statuses, deploy

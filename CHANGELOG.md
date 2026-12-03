@@ -14,6 +14,37 @@ non-installed reference docs, which are read at `/sdlc-setup` time and never re-
 to an already-adopted project; where one changes a project-owned file's template, the
 update command's version note says what to carry over by hand.
 
+## 0.45.0 — 2026-12-03
+
+"No behavior left unassigned" becomes a check that runs (`FEATURE_PLAN.md` §107, §108).
+The rule was a sentence. Read against 49 adopter phase specs it was unmet in 26: 129
+behaviors no slice row named, many mapped only through their decisions, which is how a
+behavior's clauses went unbuilt behind sixteen clean slice reviews. Plus three held
+items.
+
+### Added
+- **[installable]** **The close-out checker's `plan-check <spec>` mode.** `/plan-phase`
+  step 6 runs it before the approval hand-back, using the recorded close-out invocation
+  with `plan-check <spec>` in place of `check`. Every `**D<n>**` / `**B<n>**` item
+  under *Owner Decisions* and *Behaviors* must be named in *Slices*, either on a slice row
+  or on a closing `Not built by a slice:` line with its reason. Ranges name every id in
+  them. Exit 0 `OK`, 1 `UNCITED` (the ids and the remedy), 2 `CANNOT CHECK`. It checks
+  items, never clauses. Nothing new is proven at setup: it runs the interpreter the
+  close-out note already proved.
+- **[installable]** **Cite-or-say, and citation by part** (`plan-phase.md`,
+  `SDLC.template.md`). A behavior is cited by its own id, since citing its decisions no
+  longer counts. An item whose observable clauses land on different slices is cited by
+  part, as in `D15 (parse)` on one slice and `D15 (shown)` on another, and the approval
+  summary lists each split for the owner. `diff-review`'s *Cited decisions* quotes the
+  cited part.
+
+### Fixed
+- **[installable]** The cosmetic classifier, given a TypeScript that resolves with no
+  compiler API (7.x), now answers cannot-tell with a reason naming its version. It used
+  to say "did not resolve", which was false. Its support statement names 5.x and 6.x.
+- **[installable]** `/sdlc-update`'s 0.44.0 *quotes its evidence* fold marker is
+  longer. The old one matched rules that only mention evidence.
+
 ## 0.44.1 — 2026-12-03
 
 What the first 0.44.0 update ran into (`FEATURE_PLAN.md` §105.8, §106). Text only, in

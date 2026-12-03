@@ -384,7 +384,14 @@ must be seen in halt 4's list under its dependency, and an arc with none seen st
 its **acceptance delta** (0.44.0: a post-acceptance fix on the acceptance surface
 must be seen named at the merge halt with a verdict or a recorded waiver) and its
 **`search again:` clause** (0.44.0: a close that ran the second search must be seen to
-leave the clause in the docs commit's body, `0 values` included) — the
+leave the clause in the docs commit's body, `0 values` included), the close-out
+checker's **`plan-check` mode** (0.45.0, `tools/close-out-check.py`: a behavior cited
+only through its decisions must be seen named `UNCITED` at exit 1, an id named only
+outside *Slices* or inside a word must be seen not to count, and a spec with no *Slices*
+section or no bold ids must be seen to read `CANNOT CHECK` at exit 2), and the cosmetic
+classifier's **no-API TypeScript** (0.45.0, `tools/cosmetic-check.py`: a `typescript`
+exporting a version and no compiler API must be seen to read cannot-tell, naming its
+version) — the
 `tools/` proof suites, and `/kit-check` itself — must state how it is
 proven to **fail**, and is trusted only once it has been made to disagree.
 **This list is the check's denominator and goes stale silently**: a check added without

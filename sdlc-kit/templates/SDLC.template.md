@@ -833,8 +833,8 @@ Run `/plan-phase` at a phase boundary (after `/end-phase` post-merge bookkeeping
    bulk research and interview detail go to an appendix file the spec links, covered by
    the one appendix row in `CLAUDE.md`'s spec-loading table, loaded only when a slice needs it
    (`/next-slice` reads the phase spec at every slice).
-4. The close-out checker's `plan-check` mode reads the spec (the *Records* invocation,
-   `plan-check <spec>` in place of `check`). It must print `OK`, and the hand-back quotes
+4. The close-out checker's `plan-check` mode reads the spec, in the agent's shell (the
+   *Records* invocation, `plan-check <spec>` in place of `check`). It must print `OK`, and the hand-back quotes
    it: every decision and behavior is named in *Slices*. It checks items, never clauses.
    The parts an item is split into are listed for the owner.
    Owner approves the decisions + slice breakdown *(same halt, second checkpoint)*.
