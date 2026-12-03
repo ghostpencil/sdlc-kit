@@ -92,6 +92,12 @@ to 167 open entries; and the Claude guard reads a quoted pipe as a compound comm
 **§94 read TFit's twenty-one arcs (2026-11-21, ruled the same day, §94.4)**; the
 entries below carry its results, and the table that follows is §87's, kept as history.
 
+**A fourth adopter, and a reading owed (2026-12-02).** agentic-sdlc-bench — Python on
+Claude Code, a new-project adoption on 0.43.1 (2026-11-28) — has closed Phases 01–04 and
+filed #23–#26, triaged in §103. All three earlier adopters are on 0.43.1 (§102.2). Those
+four arcs are the first any adopter ran under the 0.41.0 and 0.42.0 rules, so both
+two-arc clocks below are readable and **the reading is owed now** (§103.5 item 6).
+
 **Four arcs have run since the §76.5 reading, and §87 read them (2026-10-23, ruled the
 same day — §87.6, §87.7; built as §88, shipping as 0.38.0).** Three controls are retired
 on their own pre-registered terms: `change-simplify`, `stop-check` and the `secrets and
@@ -203,7 +209,9 @@ Everything the previous refresh listed as held has shipped or closed: the docs-o
 slice (0.32.0), §78 (0.31.1/0.31.2), §79 and §79.4 (0.31.3, 0.32.0), COSMETIC
 (0.34.0/0.34.1), and §77's residue, whose docs pass now asserts on the median (§82.10).
 
-**Standing inputs:** issues #21 and #22 (2026-11-28, the first adopter's `CLAUDE.md`
+**Standing inputs:** issues #23–#26 (the fourth adopter's first four arcs) are open,
+triaged in §103 (2026-12-02) and ruled the same day except the delegated-acceptance form
+(§103.6); the batch is not built and no reply is posted. Issues #21 and #22 (2026-11-28, the first adopter's `CLAUDE.md`
 and `spec/PROJECT_INDEX.md` growth) were triaged in §97, ruled the same day
 (§97.8), built as §98 and released as 0.42.0 (§98.4), both closed with replies; the new rules' clocks are §98.3, and
 the backlog's own file is owed a design section (§97.7 ruling 5).
@@ -10346,3 +10354,309 @@ chainmail `1ade7ab`, ai-news `a97780e`, TFit `d32676c`. Each `main`: both stamps
 bundle 46 of 46 with 47 files and no `__pycache__`, zero `{{` and `SETUP:`, `backlog:
 OK`, clean tree. TFit's *Records* reads `ABOVE` at 40,504 until its next phase close.
 Nothing owed on the updates.
+
+---
+
+## 103. Issues #23–#26 triaged — a fourth adopter's first four arcs: most stand, the
+## costliest are records nothing reads, and four collide with something already
+## decided — 2026-12-02, ruled the same day
+
+Four issues from a **fourth adopter**, open and unanswered until now, verified against
+the tree at f2e2c07 (0.43.1) and, where it helped, against the adopter's own clone:
+
+| issue | filed | arc | kit | shape |
+|---|---|---|---|---|
+| #23 | 2026-11-29 | Phase 01 retro | 0.43.1 | eight findings |
+| #24 | 2026-11-29 | Phase 02 close | 0.43.1 | five findings, sent as an issue in place of a retro |
+| #26 | 2026-12-02 | Phase 03 retro (run 2026-11-30, filed late) | 0.43.1 | eight findings |
+| #25 | 2026-12-02 | Phase 04 retro | 0.43.1 | nine findings |
+
+**The adopter.** agentic-sdlc-bench: a Python 3.11 stdlib CLI on Claude Code under
+Windows 11 with Git Bash, adopted in New Project mode on 2026-11-28 — the first
+new-project adoption to file a report, and the first adopter never to have run a release
+older than the current one. Its clone sits beside this repository. Four phases closed in
+five days (6, then an unreported count, then 15, then 26 slice records; 0 → 1,523 tests).
+The guard has been in logging mode throughout; the hook has used the opt-in ruff variant
+since Phase 04.
+
+Thirty findings, about twenty distinct. The repeats: the guard's `VIOLATION` lines
+(#23 f7, #26 f5, #25 f6); the edit-time hook's half-way states (#23 f6, #24 f4, #24 f5,
+#26 f4, #25 f7); acceptance before the whole-arc review (#26 f1, #25 f3); slice size
+(#26 f3, #25 f4); delegated acceptance and the owner-shell command form (#23 f5, #24 f3,
+#26 f7); the entry-point logger (#24 f1, #26 f7); `lenses:` length (#26 f8, #25 f9).
+
+**Their themes, and what the triage adds.** #23: *obligations written in one place and
+needed in another, with nothing carrying them across.* #26: *checks anchored to the
+moment a thing is written, not to the moment it stops being true.* #25: *records
+produced without a reader.* The three are one observation at three distances, and the
+triage finds it once more inside the kit: a logging-mode violation is not only unread at
+close, it is **unspoken at the moment it happens** (A, below), so the one party that
+could act on it in the session is the one party never told.
+
+### 103.1 The verdicts
+
+**A — the guard's `VIOLATION` lines (#23 f7, #26 f5, #25 f6). STANDS, and is worse than
+filed.**
+- `commands/end-slice.md` step 1 counts only `paused: unguarded production write` lines;
+  `commands/sdlc-retro.md` reads the same lines beside each pause; no command reads
+  `VIOLATION`. `commands/sdlc-setup.md` says deny "is armed by the owner after reading a
+  few sessions of `.git/sdlc-tdd/guard.log`", and no later step gives that read an
+  occasion.
+- `templates/tdd-guard-claude.template.py`, the pre-write branch: armed, it emits a
+  denial the model reads; in logging mode it runs `mark("prod-write-observed")` and
+  `log("VIOLATION …")` and exits — nothing is spoken. The guard doctrine (§40–§44)
+  says refusals and counted observations are spoken, never log-only; a logging-mode violation
+  is neither a refusal nor a counted run, and fell between the two.
+- Measured in the adopter's clone: 26 `VIOLATION` lines in a 706 KB log, against 721
+  counted REDs. The shape is constant — a test edit, a GREEN, then a production write —
+  which is a refactor without its licence or a test written after the code.
+- Fix: count the lines at slice close beside the paused count; one line at phase close
+  (`guard mode: logging since <date>, N violations this arc — arm deny?`), which is the
+  occasion setup promised. Whether logging mode should also speak is a guard change with
+  proof cases, put separately (103.5 item 4).
+
+**B — `not exercised:` clauses reach nothing (#25 f1). STANDS as filed.**
+`end-slice.md` step 6 makes the half mandatory; `end-phase.md` step 3 lists "the phase's
+user-visible behaviors from the spec's acceptance checklist, plus any live-data notes".
+Seventeen of twenty-three code slices deferred the real container to acceptance; three
+named the fact that broke. The fix is one `git log` search at step 3, grouped by the
+dependency named, and its twin in `templates/SDLC.template.md` *Phase end*. The optional
+third part — three slices running naming one dependency is friction — rides on the
+existing three-slice skip rule in step 9 and costs one clause.
+
+**C — CI is never read at slice close (#25 f2). STANDS; the fix needs a third outcome.**
+- `end-slice.md` step 2 and `end-phase.md` step 2 both say CI is authoritative; only
+  `end-phase.md` step 6 reads it (`gh pr checks`). `end-slice.md` step 10 pushes and
+  hands back. Three slices closed green on Windows with Linux CI red.
+- The filed fix assumes a run exists for every pushed head. `plan-phase.md`'s testability
+  sweep already records that CI may run only on the main branch, and `spec/SDLC.md`
+  *Shape* makes the draft PR optional. So the read has three outcomes, each stated:
+  green, red (the next slice's first work), and `CI not observed — no run for this head`,
+  which is never rendered as complete.
+- The adopter's own first command shape read a green head as unobserved three times
+  (`gh run list --branch … --commit …` returned nothing). The recipe carries the
+  measured shape and that failure.
+
+**D — a backlog entry addressed to a later slice (#23 f2). STANDS; take the reader
+side.** `next-slice.md` step 1 says not to load the backlog and to read "that one entry"
+— which presumes something told the slice the entry exists. The writer-side fix
+(`/end-slice` forwards a pointer into the phase spec) is a rule the closing session must
+remember. The reader-side fix is a search `/next-slice` runs for its own slice ID, which
+is the existing "search, never load" rule with one more pattern.
+
+**E — a Runtime Convention violation defers as style (#23 f3). STANDS as filed.** The
+override in `end-slice.md` step 4 and `end-phase.md` step 7 names only "a **ratified spec
+decision**". A convention the owner recorded at setup is the same kind of thing — an
+owner ruling — and `diff-review`'s Standards axis already reads `CLAUDE.md` *Runtime
+Conventions* first. The lens half (check the entry point's handler setup, not only the
+diff) is absence, which no diff shows; halt 4's log rule caught it, as designed, one arc
+late.
+
+**F — acceptance precedes the whole-arc review (#26 f1, #25 f3). STANDS; the fix is
+bound by a standing decision.**
+- Step order in `end-phase.md` is 3 (acceptance), 4 (PR), 5 (whole-arc review), 6 (merge).
+  Step 6 says of a review that added a file after acceptance: "No halt is added and
+  nothing gates on it." Phase 03 merged two slices and a fix the owner never exercised;
+  Phase 04 merged three must-fix defects on the acceptance surface and an amended
+  ratified decision.
+- "Five halts and no sixth" stands (§56 report §11, §57). A re-verdict of the touched
+  checklist items, or a recorded waiver (`acceptance delta waived — <reason>`), taken
+  **inside** halt 5's conversation, is not a sixth halt: it is the merge decision asked
+  with its missing input. Moving the review before acceptance is the alternative; the
+  whole-arc review's catch history is the argument against, and #26 makes it too.
+- #25's addition stands: a must-fix deferred past the merge carries any operating
+  restriction it implies into the merge hand-back as its own line.
+
+**G — the edit-time hook's half-way states (five filings). The first ask already ships;
+three real gaps remain.**
+- `reference/GATE_RECIPES.md` (Python) has carried the opt-in
+  `--ignore F401,F821,F841` lint variant since 0.35.0, `sdlc-setup.md` step 6 offers it
+  and `sdlc-update.md` re-offers it. #26 f4 found this itself; #23 f6 and #24 f4 had
+  escalated past it. The adopter's `spec/SDLC.md` now records the variant as adopted.
+- **Gap 1, the offer leaves no line.** Setup says *offer* and the template has no slot
+  for the answer, so a retro and two issues could not tell *declined* from *never
+  offered*. *Records* already says "a missing line and a declined offer are different
+  facts"; this offer sat outside that rule.
+- **Gap 2, mypy.** The Python typecheck block has one remedy, "a project where that
+  bites leaves mypy to the gate". About 255 `name-defined` blocks in Phase 04 after the
+  ruff variant was adopted. `templates/claude-gate.template.sh` already has a
+  non-blocking channel (`tn`, returned as `additionalContext`), so an opt-in block that
+  runs mypy with `--disable-error-code name-defined` — and, for a file matching
+  `TEST_PATH_PATTERN`, reports type errors as a note at exit 0 (#24 f5, the red-first
+  test) — is a recipe block, not a template change. Same cost statement as the ruff
+  variant: the gate still runs full mypy.
+- **Gap 3, a false sentence.** `GATE_RECIPES.md` and `next-slice.md` step 4 both say the
+  providers-first, one-edit-per-file ordering "costs nothing in any language". One edit
+  spanning the import block and a use site 600 lines below is not free, and when both
+  halves are in one file neither order avoids the block.
+
+**H — slice size is asserted, never measured (#26 f3, #25 f4). STANDS; one premise is
+half false and the bound is one adopter's.**
+- `plan-phase.md` step 5 says slices are one-session-sized "(step 4's testability sweep
+  is the check)". That sweep checks pinnability and observers, not size. Nothing does.
+- "`next-slice.md` §2 does not mention splitting at all" is true of §2; the Notes carry
+  the mid-slice case ("turns out to hide two behaviors, finish the first"). What has no
+  home is a split **at** the scope halt, recorded in the phase spec — which this adopter
+  did by hand five times.
+- The proposed bound (two behavior groups, four decisions, 23 REDs) is one project's. A
+  per-slice line the plan reports — behaviors, decisions, estimated cycles — makes an
+  outlier visible to the owner at approval without a threshold the kit cannot defend.
+
+**I — decisions checked against each other, and against what they assume (#26 f2). Half
+stands.**
+- The feasibility rule in `plan-phase.md` step 4 is scoped "against the codebase". A
+  claim about an external CLI, and a measured claim against its raw capture (#25 f8),
+  fall outside it. Widening the sentence is cheap and specific — it names an artifact to
+  quote.
+- The other half asks `/next-slice` to read a slice's decisions against each other. The
+  contradiction sweep already asks exactly that at plan time and passed all three cases.
+  A second prose question of the kind that just failed is not a fix (the twelfth
+  report's theme); held until it has a mechanical shape.
+- The testability addition — a ratified test is checked against the phase's own harness
+  decisions — is a real third case of the existing "observer that does not run at that
+  point" rule, and takes one sentence there.
+
+**J — delegated acceptance and the owner-shell command form (#23 f5, #24 f3, #26 f7).
+Two findings; one is the owner's.**
+- The command form stands. `end-phase.md` step 3 already treats a command failing in the
+  owner's shell as "a defect in the instructions"; it says nothing about the form. One
+  short typeable command that writes its own transcript to a file the agent then reads —
+  and checks for the interpreter it expected — held across five acceptance passes.
+  `bash` from PowerShell opening WSL is already named in setup and the recipes, and
+  belongs in this step's sentence too.
+- Delegation: halt 4 says the agent does not perform the review on the owner's behalf.
+  The owner asked twice, for time. The session improvised a provenance string both
+  times. A recorded form makes a delegated acceptance distinguishable from a performed
+  one; it also gives the prohibition a sanctioned exit. Not ruled (103.6).
+
+**K — the small ones. Each STANDS as filed.**
+- `gh pr merge` with `--delete-branch`, then `git fetch --prune`; keep at the owner's
+  word (#23 f4).
+- `skills/change-verify/SKILL.md` §3 names the cp1252 gap as a hazard to the verifier's
+  evidence, not as a path the product takes when piped (#23 f8). One sentence. This is a
+  kit-written skill, so no divergence note is owed.
+- The consequence sweep asks whether the phase puts production code under a path the
+  guard exempts (#25 f8). The adopter's `scripts/` went from bootstrap scripts to three
+  modules, one under coverage, with `GUARD_EXEMPT_PATTERN` unchanged.
+- A red whose failure is an interrupt escaping the runner (#26 f6): the guard's
+  `is_interrupt` branch is right not to count it; one sentence under *What counts as a
+  RED* tells the session to convert it.
+- The `lenses:` line carries the verdict and its anchor; the reasoning goes in the
+  hand-back (#26 f8, #25 f9). Medians of 549 and 485 characters across two arcs.
+
+### 103.2 What does not survive as filed
+
+- **#25 f5, the pytest RED pattern.** The row is not an oversight. §84.8's measurement
+  set, restated in `GATE_RECIPES.md` above the table, counts "an assertion red, a
+  missing-module red and a syntax-error red" on purpose: the first red of a new Python
+  module is an ImportError at collection, and narrowing the default to `=+ FAILURES =+`
+  refuses it for every adopter. The proposed exit-code alternative does not separate the
+  cases either — a fixture or setup error exits 1 with an `ERRORS` section. And
+  `{{TEST_REPORT_PATTERN}}` is a per-project value, so this owner's ruling ("only a
+  behavioral failure is a RED") is one line in their own *Records* today. What stands:
+  the recipe offers no strict variant and does not say what the default admits; and the
+  adopter's S10 case (`-p no:logging` removing a fixture, five setup errors counted) is
+  a red no one intended.
+- **#23 f6 and #24 f4, "don't block on F401/F821".** Shipped in 0.35.0; see G.
+- **#23 f1, the decision clause with no slice.** Not wrong — already ruled. §93.7 gave
+  the plan-time clause enumeration its own design section, held and unwritten. The
+  finding is the same defect on a second adopter, at CRITICAL, caught only by the
+  whole-arc review. It adds no ruling and raises the section's priority.
+- **#26 f8 second half and #25 f9 first half** — quote `docs-check` only when it is not
+  OK; fold the index commit into the slice commit. The `loaded size:` line is on a
+  running two-arc clock from 0.42.0 (§98.3), and these are that clock's first arcs.
+  Whether the line is quoted, and whether it earns its keep, is the reading's question;
+  editing the rule in a fix batch would answer it without reading. The docs commit is
+  separate because the record check (step 8) runs on the slice commit and `docs-check`
+  on the docs commit; folding them is a change to both checks, not to a sentence.
+
+### 103.3 Corroborated
+
+- **The held plan-time boundary prompt (#18, §93.7 ruling 6).** #23 f8's cp1252 crash is
+  a platform difference found by luck at the whole-arc review — a second adopter's
+  instance of what that prompt would ask.
+- **§93.4's class.** #26's theme (checks run once, at creation) is the old-value search
+  defect generalized.
+- **The whole-arc review and halt 4 against the real system** are named under *What
+  worked well* in all three retros, with catches: the D15 gap, three spec conflicts,
+  two ledger-corruption paths, and six blockers no fake could show.
+
+### 103.4 Not yet checked
+
+- **Why `backlog:` read `OK` over a broken entry** (#26 f8). A path written with `\t`
+  and `\r` read as escapes split a numbered line onto an unindented continuation.
+  Whether `templates/close-out.template.sh` should have reported `UNNUMBERED` or
+  `MISPLACED` there is unverified, and is a possible checker defect.
+- **How many of the adopter's 721 counted REDs were collection or setup errors.** The
+  report names seven slices; the log could give the number that decides how much 103.2's
+  first item matters.
+- **#24 f1 and f2**, the `__main__` logger and `logger.exception` against a no-traceback
+  CLI. `GATE_RECIPES.md` recommends `TRY400` for the logging lens, so the second is the
+  kit's own recommendation meeting a common CLI promise. Python-specific; at most one
+  line in the recipe. Not verified beyond the citation.
+- **#26 f6's harness-launched setup answer.** One adopter whose sessions are spawned by
+  its own controller. Held.
+
+### 103.5 Dispositions put to the owner
+
+1. **Acceptance ordering (F):** a re-verdict or a recorded waiver for the delta, taken
+   inside the merge halt, plus the operating-restriction line — or move the whole-arc
+   review before acceptance. *Recommended: the first.*
+2. **The pytest default (103.2):** keep counting collection errors and document a strict
+   variant with what each admits — or narrow the default. *Recommended: keep and
+   document.*
+3. **Delegated acceptance (J):** sanction a recorded form, or keep the prohibition as it
+   reads. *No recommendation was given.*
+4. **Slice sizing (H):** a reported per-slice proxy and the scope-halt split named — or a
+   bound that forces a split. *Recommended: the proxy.*
+
+And by precedent, without a ruling of their own:
+
+5. **Reports become files** (84.7(5), 93.5 item 1): #23, #26 and #25 are retros and
+   become `FIELD_REPORT_2026-11-29.md`, `FIELD_REPORT_2026-11-30.md` and
+   `FIELD_REPORT_2026-12-02.md` — the fourteenth, fifteenth and sixteenth — generalized,
+   with README rows and `CLAUDE.md` paragraphs. #24 is findings without a retro and
+   stays an issue.
+6. **The clock reading is owed and is its own section** (93.5 item 7's precedent). Four
+   arcs ran under 0.43.1, so both two-arc clocks are readable: the 0.41.0 rules (§95.3)
+   and the 0.42.0 rules (§98.3). It is read before the batch below is tagged, because
+   103.2's last item edits text the reading may remove.
+
+### 103.6 Ruled 2026-12-02
+
+Items 1, 2 and 4 as recommended. **Item 3 is not ruled:** the owner said to go with the
+recommendations and none was on the table for it, so the delegated-acceptance form stays
+out of the batch and is put again, with this session's lean stated so it can be refused:
+keep the prohibition's sentence, and add the recorded form for an explicit owner
+delegation (`met — agent-run at owner's request (<date>)`, naming the shell it ran in),
+because the request has been made twice and an improvised string is the worse record.
+
+**The batch this opens — text and one recipe block, no new machinery:**
+
+| | Change | Homes |
+|---|---|---|
+| A | Count `VIOLATION` lines at slice close; the arm-deny line at phase close | `end-slice.md` 1, 10; `end-phase.md` 7; `SDLC.template.md` |
+| B | The arc's `not exercised:` clauses, grouped, in halt 4's list | `end-phase.md` 3; `SDLC.template.md` *Phase end* |
+| C | Read CI after the push and at orient, three outcomes | `end-slice.md` 10; `next-slice.md` 1; `GATE_RECIPES.md`; `SDLC.template.md` |
+| D | `/next-slice` searches the backlog for its own slice ID | `next-slice.md` 1; `CLAUDE.template.md`'s spec-loading row |
+| E | A Runtime Convention joins the deferral override | `end-slice.md` 4; `end-phase.md` 7; `SDLC.template.md` halt 3 |
+| F | Acceptance delta: re-verdict or waiver at the merge halt; the restriction line | `end-phase.md` 5, 6; `SDLC.template.md` *Phase end* |
+| G | A *Records* line for the half-way offer; the opt-in mypy block; the false sentence | `sdlc-setup.md` 6; `sdlc-update.md`; `SDLC.template.md` *Records*; `GATE_RECIPES.md`; `next-slice.md` 4 |
+| H | The per-slice size line; the scope-halt split | `plan-phase.md` 5; `next-slice.md` 2; `SDLC.template.md` |
+| I | Feasibility against external tools and raw captures; a test against its own harness | `plan-phase.md` 4 |
+| J | The owner-shell command form | `end-phase.md` 3; `SDLC.template.md` halt 4 |
+| K | Branch delete; cp1252 as a product path; the exempt-path question; interrupt reds; verdict-only `lenses:` | `end-phase.md` 6; `change-verify/SKILL.md`; `plan-phase.md` 4; `SDLC.template.md`; `end-slice.md` 4 |
+| — | The strict pytest variant, documented beside the default | `GATE_RECIPES.md` |
+
+The homes column is this section's reading, not an edit map (§4a): each is derived
+mechanically at build time, with `sdlc-update.md`'s marker table and `UPDATE_NOTES`'
+successor in step 5. Every row that adds a rule falls under the §16 regime and gets its
+catch criterion written at build, not at its first reading (the 0.36.0–0.37.1 rules are
+the standing example of the other order). G's mypy block and any change to what logging
+mode speaks (A) touch shipped hook artifacts and carry proof cases in the suites under
+`tools/`.
+
+**Owed, in order:** the two items of 103.4 that could change the batch (the `backlog:`
+line, the collection-error count); the clock reading (item 6); the build; item 3's
+ruling; the three report files (item 5); replies on #23–#26; and the plan-time clause
+enumeration's design section, now with two adopters behind it.
