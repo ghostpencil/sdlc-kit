@@ -197,9 +197,9 @@ reading on any adopter, twenty-two arcs) and the docs-only slice's verification 
 - **A second home for the gate's test command** (§86.1(6), "related, not a number"):
   `TESTING.template.md` restates the command `SDLC.template.md` *Records* holds, and the
   *Records* reconcile searches for numbers only. Not ruled.
-- **The plan-time clause enumeration — ruled to its own section, not yet written**
-  (§93.5 item 5's second half, §93.7): designed separately, with its spec-size cost
-  stated.
+- **The plan-time clause enumeration — designed as §107 (2026-12-03), rulings owed**
+  (§93.5 item 5's second half, §93.7; #23 f1): cite-or-say checked by a `plan-check`
+  mode, clauses by part notation, recommended over the full clause map.
 - **Shell-write prevention — held one arc** (§93.5 item 4, §93.7): a shell pre-tool
   check under the §31.10 ramp opens, or does not, on the count 0.41.0's detector fix
   (§95.2) produces in its first arc.
@@ -216,9 +216,10 @@ Everything the previous refresh listed as held has shipped or closed: the docs-o
 slice (0.32.0), §78 (0.31.1/0.31.2), §79 and §79.4 (0.31.3, 0.32.0), COSMETIC
 (0.34.0/0.34.1), and §77's residue, whose docs pass now asserts on the median (§82.10).
 
-**Standing inputs:** issues #23–#26 (the fourth adopter's first four arcs) are open,
-triaged in §103 (2026-12-02) and ruled the same day except the delegated-acceptance form
-(§103.6); the batch is not built and no reply is posted. Issues #21 and #22 (2026-11-28, the first adopter's `CLAUDE.md`
+**Standing inputs:** no issue is open. Issues #23–#26 (the fourth adopter's first four
+arcs) were triaged in §103 (2026-12-02), built as 0.44.0 (§105), filed as the
+fourteenth–sixteenth field reports and closed with replies (§106.6–§106.7); all four
+adopters are on 0.44.x. Issues #21 and #22 (2026-11-28, the first adopter's `CLAUDE.md`
 and `spec/PROJECT_INDEX.md` growth) were triaged in §97, ruled the same day
 (§97.8), built as §98 and released as 0.42.0 (§98.4), both closed with replies; the new rules' clocks are §98.3, and
 the backlog's own file is owed a design section (§97.7 ruling 5).
@@ -11312,3 +11313,148 @@ against what 0.44.0 shipped, where the triage differs, closed as shipped in v0.4
 #24 closed too, with its findings 1 and 2 (the `__main__` logger, `TRY400` against a
 no-traceback CLI) recorded as held in §103.4. No issue is open. Owed: the
 clause-enumeration design section.
+
+---
+
+## 107. The plan-time clause enumeration, designed — the existing rule is unmet in 26
+## of 49 specs and nothing reads it; a check can own items, and only judgment can own
+## clauses — 2026-12-03, rulings owed
+
+§93.7 (ruling 5, second half) gave this its own section "with its spec-size cost stated";
+#23 f1 (the fourteenth report) is the same defect on a second adopter, and §103.2 raised
+its priority. Nothing here is built. Every number was read on 2026-12-03 from the kit at
+`2d197ae` (0.44.1) and from each adopter's `main`: TFit `2d36c7d`, ai-news `fb4979d`,
+chainmail `ce1f80a`, the bench `8739fd2`.
+
+### 107.1 The three cases, and what caught each
+
+| Case | What was orphaned | Cited by a slice? | Caught by |
+|---|---|---|---|
+| #20 F1 (TFit P30) | a decision's "original message" clause, narrowed by an S3 in-slice ruling | yes, by S11 | whole-arc review |
+| #20 F2 (TFit P30) | B8's "`list misses` shows which" and "`rule` records" clauses | **no** — S9 *Compare* cites D16, D17, never B8 | whole-arc review |
+| #23 f1 (bench P01) | D15's "stored and **shown**" | yes, by S2 (schemas), which cannot show | whole-arc review |
+
+- **All three were caught before merge, by the whole-arc review** (the *unconsumed
+  artifact* lens on #23). None reached production. What this section buys is an
+  **earlier** catch, where the fix is a line in the spec instead of a halt-3 amendment,
+  a HIGH backlog entry blocking cutover (F2), or a CRITICAL found at the last review.
+- **F1 is already covered.** 0.41.0's Spec-axis step (`diff-review` *Cited decisions*)
+  opens every decision a slice's row cites. S11 cited the decision, so the step would
+  have quoted it next to the build. Its in-slice ruling half (`/next-slice` reading a
+  ruling against the phase's other decisions) is §103.1 I's held re-read, not this
+  section.
+- **F2 is an item-level miss.** The existing rule — `plan-phase.md`, after the spec
+  skeleton: "Behaviors map onto slices — no behavior left unassigned" — was broken on
+  its face, and nothing looked. A rule that S9 must cite B8 would have handed B8 to S9's
+  Spec axis, which reads cited behaviors as well as decisions.
+- **#23 is a clause-level miss.** D15 *was* assigned. Nothing at item level can see that
+  "shown" belongs to S6. The bench's own spec already has the notation that would have
+  carried it: its slice rows split items by part — "B2 parsing" on S2, "B2
+  dispositions" on S5, "B11 guard part" / "B11 inventory". D15 was the one multi-clause
+  item cited whole.
+
+### 107.2 Measured: the existing rule, read as a citation check
+
+One parse over every adopter phase spec that has the sections (49 of 52; three older
+TFit specs have none). It takes each `**D<n>**` / `**B<n>**` item opening before
+`## Slices`, then searches the *Slices* section for the id as a word. The parse ran
+unchanged against all four adopters' grammars: TFit `9. **S9 Compare.**`, the bench
+`- **S6 — …**`, plus ai-news and chainmail.
+
+| | items | not named by any slice row |
+|---|---|---|
+| Decisions | ~1,160 | ~567 (49%) |
+| Behaviors | ~422 | 129 (31%), in **26 of 49 specs** |
+| All | 1,582 | 696 (44%) |
+
+- **Behaviors are the existing rule's own population**, and it is unmet in more than
+  half the specs. Many of the 129 are mapped *implicitly*: TFit writes `B8 Compare. D16,
+  D17` and lets the slice cite the decisions. That implicit route is exactly how B8's
+  clauses went missing.
+- **Most uncited decisions are legitimately sliceless**: scoping (bench D1, D2, D5),
+  process (D28, "no new libraries"), and decisions born inside a slice at `/next-slice`
+  (bench D29–D39, all added mid-arc and carried by the slice that ruled them). A check
+  over decisions needs a way to say "not built by a slice" for those, or it is noise.
+- **A full clause map is large.** The Decisions and Behaviors sections hold about 210
+  sentence and clause boundaries in the bench P01 spec (16.9 KB of 27.6 KB), 219 in TFit
+  P30 (19.0 of 49.8 KB), and 135 in chainmail P01 (12.2 of 23.4 KB). That is a rough
+  count of `.`/`;`/`:` boundaries, so it is an upper bound on clauses. At ~30 bytes a
+  map entry, that is **4–6.5 KB a spec, 15–25% of the bench's**. `/next-slice` reads
+  the spec whole at every slice, so the cost recurs every session of the arc, against
+  the "keep the spec lean" rule in the same step.
+
+### 107.3 Options
+
+**A — the filed fix, prose only.** Extend the *Slices* sentence as #23 wrote it ("…and
+every observable clause of a ratified decision is carried by a behavior or a slice"),
+checked in the step-4 testability sweep. Cost: one sentence; no spec bytes beyond the
+split items. Against: it is a second prose rule beside a first one that is unmet in 26 of
+49 specs, unseen. That is the twelfth report's theme, "rules the agent must remember
+fail, checks that run do not".
+
+**B — cite-or-say, checked; clauses by part notation, shown at approval.**
+1. Every Decision and Behavior id is named in some slice row, **or** in one
+   `Not built by a slice:` line at the end of *Slices*, which groups ids by reason
+   (`scope`, `process`, `acceptance only`, `deferred`, `internal`). A behavior is cited
+   by its own id; citing its decisions no longer counts.
+2. An item whose observable clauses land on different slices is cited **by part**, in
+   the form the bench already uses: `D15 (parse)` on S2, `D15 (shown)` on S6. That
+   part is what the Spec axis quotes at that slice's end.
+3. A new `plan-check <spec>` mode of the close-out checker (kit-owned, verbatim, both
+   CLIs) prints `plan-check: OK` or the uncited ids. `/plan-phase` step 6 runs it before
+   the approval hand-back and quotes the line there. Decisions added mid-arc are not
+   re-checked: a `/next-slice` ruling is born inside the slice that carries it.
+4. Step 6 lists each item cited by part, with its parts and slices, in the summary the
+   owner approves from. The clause split is a judgment; the owner seeing it is the
+   control, the way the size line makes an outlier visible (§103 H).
+
+Cost: the parse above, about 30 lines of awk, plus close-out proof cases in
+`tools/close-out-check.py` (an uncited id, a part-cited id, the `Not built` line, a
+spec with no *Slices*). One line a spec, about 60–150 bytes at today's sliceless
+counts. Behaviors get a citation each where specs cite decisions instead. **Catches
+F2 mechanically.** Catches #23 only if the planner splits D15, now prompted by
+the notation and shown to the owner. A clause the planner never sees as a clause still
+passes, and the whole-arc review stays the backstop for it. Stated, not hidden: the
+check owns items, and nothing mechanical owns clauses.
+
+**C — the full clause map** (#20's filed fix): every clause of every Decision and
+Behavior mapped to a slice exit criterion, the acceptance checklist, or post-phase, and
+unmapped clauses listed as findings. Catches all three cases in principle. Cost: 4–6.5
+KB a spec, read at every slice of the arc (107.2), and "what is a clause" is the same
+judgment B leaves to the planner, made ~200 times a phase instead of at the few
+multi-clause items. Against the lean-spec rule; and nothing checks the map either.
+
+**D — hold.** The whole-arc review caught 3 of 3, before merge. The cost of the late
+catch was real but bounded: one CRITICAL fixed at halt 3, one HIGH entry blocking a
+cutover, one amended decision.
+
+### 107.4 Catch criterion (§16), written before the first arc
+
+For B: **a catch** is a `plan-check` flag at approval that the planner resolves with
+a citation or a part, *and* that slice's Spec axis later quotes that citation or part
+against the build. That covers both a conflict found and a clean confirmation of an
+item that was uncited before. **A weak catch**, recorded but not
+counting toward retention, is a flag resolved at plan time with no later reading.
+**The failure** is a whole-arc review finding of an orphaned **item** in an arc whose
+`plan-check` said OK. An orphaned *clause* in such an arc is the known limit, recorded
+against the part notation (4). Two eligible arcs with no catch makes it a deletion
+candidate; eligible = any BUILD arc on a release carrying it.
+
+### 107.5 Rulings owed
+
+1. **Which option.** *Recommended: B.* It turns the existing, unmet rule into a check
+   that runs. It closes F2's class outright and gives #23's class a notation and an owner
+   look, at about one line of spec. C's cost lands on every slice session, and its
+   judgment is the same one B asks for, only made far more often. A adds the kind of
+   rule the lineage keeps measuring as unread.
+2. **B's scope: Decisions and Behaviors, or Behaviors only.** Behaviors only is the
+   existing rule as written and has no `Not built` line to maintain. But #23's orphan
+   was a decision clause. *Recommended: both*, because the `Not built` line is one line,
+   and decisions are where both clause-level misses lived.
+3. **Where the check lives.** A `plan-check` mode of the close-out checker, which
+   already parses spec-side records in `docs-check` and ships verbatim to both CLIs; or
+   a step-6 prose instruction to grep. *Recommended: the checker mode* — the prose
+   version is A again.
+4. **Release.** *Recommended: the next kit release, with the three held items
+   (`quotes its evidence` marker, TS 7 reason text, *Standing inputs* refresh).* Not
+   urgent: the backstop has caught every case so far.
