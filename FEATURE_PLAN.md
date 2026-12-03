@@ -11110,3 +11110,34 @@ the tag and the release run are the owner's word. After: the four adopter update
 and the fourth adopter each get all three recipe questions; ai-news and chainmail get
 none of the Python ones); then, in §103.6's order, the three field-report files, the
 replies on #23–#26, and the plan-time clause enumeration's design section.
+
+### 105.6 The release `/kit-check` (2026-12-03)
+
+Run on `7cab8ea`. Seven findings, all fixed in the session:
+
+1. **Five of the 23 new fold markers crossed a line break in the template.**
+   `tools/rederive-check.py` exited 1: it counts each marker on the template's own
+   lines, which is stricter than the command's whitespace-folded search and is what the
+   84 older rows satisfy. The build's own checker folded whitespace and so could not
+   see it. Each marker is now a phrase on one line.
+2. The update command said seven markers hold an apostrophe; ten do.
+3. `diff-review` still called a spec conflict "the one finding class" the close-out may
+   not defer. Halt 3 now names two.
+4. The impact adapter's coverage docstring still called the check "the phase-end
+   trigger for a full rebuild". It reports; nothing runs one.
+5. The opt-in typecheck variant had no proof step in setup, and the update note's
+   proof named no environment and no reach note (invariants 15 and 16).
+6. A `__pycache__` directory sat untracked under `sdlc-kit/templates/`, left by the
+   build's read of TFit's graph. It would have entered a manifest built by `find`.
+7. **`cosmetic-check` exits 1 when pointed at TypeScript 7.0.2.** Not a defect of this
+   batch: TypeScript 7's package exports a version and no compiler API, so the
+   classifier answers `cannot-tell` — the safe direction, no exemption granted — with
+   a reason that says the package "did not resolve", which is false. No adopter is on
+   7 (the third adopter pins `^6.0.3`). Held: the classifier's support statement and
+   its reason text, for the day an adopter moves.
+
+Suites, each run alone on the final tree: `tdd-guard` exit 0 (64 mutations caught),
+`tdd-guard-claude` 0, `close-out` 0 (56 cases, 47 mutations), `impact` 0 (47 cases, 57
+mutations), `gate-hook` 0, `skill-ledger` 0 (18 cases), `shipped-lint` 0 (4 files, 5
+mutations), `rederive` 0 (8 cases, 7 mutations) after finding 1, `sdlc-state` 0,
+`cosmetic` 0 on TypeScript 6.0.3 and 5.8.3. Manifest 46 of 46, text mode.

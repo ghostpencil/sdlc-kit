@@ -255,7 +255,7 @@ diff, and the spec, which wins over the commands, goes on stating the old rule. 
 adopter's spec missed two releases' rules this way, each found by chance, and a
 reading of three adopters' specs found six more. So for **every** row below whose
 version is no newer than the target, whatever the installed version, write the marker
-to a one-line file (seven markers hold a `'`, so no shell quoting carries every one) and
+to a one-line file (ten markers hold a `'`, so no shell quoting carries every one) and
 run `tr '\r\n\t' '   ' < spec/SDLC.md | tr -s ' ' | grep -cF -f <that file>` — line
 breaks, CRs and tabs folded into single spaces, because a spec hard-wraps and a phrase
 split across two lines is not absent. Skip a row already answered: `Fold marker
@@ -371,26 +371,26 @@ their release's note, which is how they were missed. A note dated before 0.32.0 
 | 0.43.1 | a closing marker goes on the entry's numbered line | `any closing marker off its entry` |
 | 0.43.1 | `MISPLACED` is fixed before the push | `MISPLACED` |
 | 0.43.1 | answered fold markers live in the history file | `is answered once, and the answer is` |
-| 0.44.0 | a Runtime Convention is a ruling, never deferred as style | `is a ruling of the same kind` |
+| 0.44.0 | a Runtime Convention is a ruling, never deferred as style | `*Runtime Conventions* is a ruling of the same` |
 | 0.44.0 | a delegated acceptance is recorded as one | `agent-run at owner's request` |
 | 0.44.0 | a recipe choice setup offers leaves a dated line | `A recipe choice setup` |
 | 0.44.0 | the graph's build commit is read from two places | `The build commit is read from two places` |
 | 0.44.0 | the phase-end graph check reports and never rebuilds | `The check reports; it never rebuilds.` |
-| 0.44.0 | the plan asks whether code lands under an exempt path | `production code under a path the guards exempt` |
+| 0.44.0 | the plan asks whether code lands under an exempt path | `phase puts production code under a path the guards` |
 | 0.44.0 | a decision about an outside tool quotes its evidence | `quotes its evidence` |
 | 0.44.0 | a ratified test is checked against the phase's own harness | `harness decisions cannot` |
 | 0.44.0 | each slice carries a size line | `a size line each` |
 | 0.44.0 | orient searches the backlog for the slice's own identifier | `for this slice's own identifier` |
 | 0.44.0 | a slice too big for a session is split at the scope halt | `is split here, at the halt` |
 | 0.44.0 | an interrupt escaping the runner is not a red | `escaping the runner is not a red` |
-| 0.44.0 | the slice close reads the guard's log | `guard's log for this slice` |
+| 0.44.0 | the slice close reads the guard's log | `the close first reads the guard's log` |
 | 0.44.0 | the `lenses:` line holds verdict and anchor only | `each verdict and its anchor and nothing more` |
-| 0.44.0 | a `docs-check` line is quoted only when it is not clean | `A line is quoted in full only when` |
+| 0.44.0 | a `docs-check` line is quoted only when it is not clean | `line is quoted in full only when its verdict` |
 | 0.44.0 | CI is read after the push, three outcomes | `Then read CI for the pushed head` |
 | 0.44.0 | halt 4's list carries the arc's `not exercised:` clauses | `said they never ran` |
 | 0.44.0 | the owner types one command that writes its transcript | `writes its own transcript to a file` |
 | 0.44.0 | the merge halt carries the acceptance delta | `The halt carries the acceptance delta.` |
-| 0.44.0 | a deferred must-fix carries its operating restriction | `carries its operating restriction` |
+| 0.44.0 | a deferred must-fix carries its operating restriction | `A must-fix deferred past the merge carries its` |
 | 0.44.0 | the merge deletes the arc branch | `The merge deletes the arc branch` |
 | 0.44.0 | the second old-value search leaves a clause in the commit | `search again: N values` |
 | 0.44.0 | the phase close states the guard's mode line | `arm deny?` |
@@ -1034,8 +1034,10 @@ their release's note, which is how they were missed. A note dated before 0.32.0 
     - *Python, the hook runs mypy, no `Half-way typecheck variant:` line* — the new
       opt-in typecheck block (`reference/GATE_RECIPES.md`, *Python*), its cost stated.
       On a yes it is applied at the hook walk-through below as that script's one
-      decision, and proved as the recipe says: a type error in a production file
-      blocks, the same error in a test file passes with a note.
+      decision, and proved the way setup proves the hook, in a session of the CLI the
+      hook runs under: a type error in a production file blocks, the same error in a
+      test file passes with a note. The catch — both lines, quoted — joins the hook's
+      record with its reach note.
     - *pytest, TDD guards installed, no `RED pattern:` line* — the default against the
       strict pattern, with what each admits (*A RED needs the runner's own report* in
       `GATE_RECIPES.md`). **The installed guard's pattern is never rewritten without

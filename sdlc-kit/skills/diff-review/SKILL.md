@@ -148,8 +148,9 @@ with its reason is information; a vanished one is a review that cannot be audite
 
 One severity rule is fixed: **a finding that contradicts a ratified spec decision —
 a decision the phase spec records the owner approving — is CRITICAL and is named as
-a spec conflict**, whatever its mechanical size. It is the one finding class the
-close-out may not defer by default (`spec/SDLC.md`, halt 3): the code and a ratified
+a spec conflict**, whatever its mechanical size. It is a finding class the
+close-out may not defer by default (`spec/SDLC.md`, halt 3 — which holds a violated
+*Runtime Convention* to the same rule, so name one of those plainly under Standards): the code and a ratified
 decision cannot both stand, and which one yields is the owner's call, not the
 review's.
 

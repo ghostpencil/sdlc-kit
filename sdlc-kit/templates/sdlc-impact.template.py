@@ -586,13 +586,13 @@ def scan(root, scanner):
 def cmd_coverage(root):
     """Is every code and script file a full analysis would cover in the graph?
 
-    The phase-end trigger for a full rebuild (`spec/SDLC.md`, *Architecture impact
-    view*). An incremental analysis re-analyses changed files but cannot be trusted to
+    What the phase-end check reports (`spec/SDLC.md`, *Architecture impact view*): a
+    needed full rebuild is named for the owner, and nothing here or there runs one. An incremental analysis re-analyses changed files but cannot be trusted to
     add one its saved inventory never listed, so a graph can read current while whole
     files are absent. This compares the plugin's own scan with the graph's file nodes.
-    It measures what is MISSING, not what was added this phase, so an earlier gap heals
-    at the next full rebuild. Docs, config and the rest are named but never trigger
-    one. "Cannot check" is UNAVAILABLE with the reason: it never blocks the step.
+    It measures what is MISSING, not what was added this phase, so an earlier gap is named
+    again until a full rebuild heals it. Docs, config and the rest are named but never
+    call for one. "Cannot check" is UNAVAILABLE with the reason: it never blocks the step.
     """
     ua_path, ua_name = resolve_ua_dir(root)
     if not ua_path:

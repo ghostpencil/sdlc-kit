@@ -340,7 +340,10 @@ Keep interviewing until a round surfaces nothing new. Then scaffold, in order:
    *Records*, after the edit-time hook's record, whichever way it went**: `Half-way lint
    variant: offered <date> — adopted | declined`, `Half-way typecheck variant: offered
    <date> — adopted | declined`. A stack whose recipe has no such variant gets no line.
-   An offer that leaves no line cannot later be told from one never made, and
+   **An adopted typecheck variant is proved in the verify below, beside the lint
+   error**: a type error in a production file must block, and the same error in a test
+   file must pass with the hook's note — both lines join the catch that paragraph
+   records. An offer that leaves no line cannot later be told from one never made, and
    `/sdlc-update` re-offers on exactly that absence.
 
    **Measure the hook's environment first** — *The hook environment* in
