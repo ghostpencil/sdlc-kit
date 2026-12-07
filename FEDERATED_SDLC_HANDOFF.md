@@ -8,7 +8,7 @@
 
 ## 1. Intent and scope
 
-The owner's architectural direction is a dedicated application coordination repository with the SDLC kit installed, which drives adoption into the UI and independently versioned backend service repositories and coordinates their delivery of business features. Preserve each repository's ownership, engineering rigor and ability to operate independently. A business feature is an application-level unit; a repository phase remains a repository-level unit. The design is optional, GitHub-focused, and language-agnostic.
+The owner's architectural direction is application-level coordination, driving SDLC adoption into UI and backend projects and coordinating delivery of business features. **Owner scope extension, 2026-12-07: support four models — standalone, coordinated monorepo, coordinated multi-repo and hybrid.** The unit of coordination is a component (project), not a repository. A repository is a Git/PR boundary; a component is a work and verification boundary. The coordinator can be a dedicated repository or the root of an application repository. Preserve each repository's ownership, engineering rigor and ability to operate independently. A business feature is an application-level unit; the existing arc/branch/PR invariant remains per Git repository. **§11 is the topology-neutral amendment and takes precedence wherever earlier sections equate component, work package and repository.** The earlier multi-repo examples remain valid instances of the generalized model. The design is optional, GitHub-focused, and language-agnostic.
 
 This is an input to the existing feature-plan process, not a ratified phase spec, replacement SDLC, field report, or approved amendment to the standing decisions. The specific names, schemas, batch order and acceptance thresholds below are proposed. Do not install the kit into the kit's own repository. Do not start implementing until the owner rules on the questions in §9.
 
@@ -215,6 +215,95 @@ Batch labels here are illustrative federation work IDs, not kit's historical F1/
 
 ## 10. Start here — instructions for the receiving maintainer session
 
-Read root CLAUDE.md, KIT_INVARIANTS.md, FEATURE_PLAN.md standing decisions/active work and historical §1/§4/§5/§14/§16. Read this and the companion. Verify current branch, baseline and release state; search for an existing federation effort before creating a new plan. Present owner an executive summary with numbered rulings above, recommended choices and conflicts with standing rules. Do not treat this proposal as OWNER-DECIDED. Record only actual answers in canonical plan; turn unanswered items into blockers. Pre-register trial on owner approval; then execute one fresh-session batch at a time. Before release run /kit-check, all affected proof suites and current required release proof suite; verify install mappings, manifests and upgrade behavior. Do not tag, merge, deploy or change participant repos merely because this handoff exists.
+Read root CLAUDE.md, KIT_INVARIANTS.md, FEATURE_PLAN.md standing decisions/active work and historical §1/§4/§5/§14/§16. Read this including §11 and the companion including §8. Verify current branch, baseline and release state; search for an existing federation effort before creating a new plan. Present owner an executive summary with numbered rulings above, recommended choices and conflicts with standing rules. Do not treat this proposal as OWNER-DECIDED. Record only actual answers in canonical plan; turn unanswered items into blockers. Pre-register trial on owner approval; then execute one fresh-session batch at a time. Before release run /kit-check, all affected proof suites and current required release proof suite; verify install mappings, manifests and upgrade behavior. Do not tag, merge, deploy or change participant repos merely because this handoff exists.
 
-**Handoff limitations:** documentation and selected implementation paths reviewed remotely; no kit code executed, no local/CI/CLI environment probes or multi-repo trial performed. This is an architecture proposal grounded in current repo rules, not verified support for federation.
+**Handoff limitations:** documentation and selected implementation paths reviewed remotely; no kit code executed, no local/CI/CLI environment probes or multi-repo/monorepo trial performed. This is an architecture proposal grounded in current repo rules, not verified support for federation.
+
+
+---
+
+## 11. Four supported application models — topology-neutral amendment
+
+The owner requested monorepo support in addition to the original multi-repo design, and explicitly requested the existing single-app/repo model be included. Support these four topologies through one component model, not four separate implementations. Mechanisms below are proposed, pending the existing owner-ruling process.
+
+| Model | Git topology | Coordinator | SDLC installation | Arc / PR boundary |
+|---|---|---|---|---|
+| Standalone | One repo, one project | None required | Existing root install, unchanged | One local arc, one branch, one PR |
+| Coordinated monorepo | One repo, multiple component paths | Repository root | One root install; component-specific records/gates | One repository arc/PR grouping component work packages |
+| Coordinated multi-repo | Multiple repos, typically one component per repo | Dedicated coordination repo (or registered root if appropriate) | Root installation per managed repo | One arc/PR per participating Git repository |
+| Coordinated hybrid | Multiple repos, at least one with multiple component paths | Dedicated repo or application monorepo root | Root installation per managed repo; scoped component profiles | One arc/PR per Git repository, potentially multiple packages per arc |
+
+Standalone is the default and requires no new fields, runtime dependencies or enrollment. Operating roles (standalone, coordinator, participant), adoption modes (new, existing), and topology are distinct axes. A coordinator root may itself contain components. A participant repository may contain several components. One repository can have several packages in an application phase but cannot acquire several simultaneous arcs under the current kit rules. No new parallel implementation is authorized.
+
+### 11.1 Model and shared registry
+
+Application phase -> component work packages -> sequential slices/TDD. A repository arc groups the packages sharing a Git boundary. Packages are scoped to a component by default; an explicitly approved shared-path/cross-component slice may be warranted for a coherent behavior. Preserve existing local owner-typed commands, fresh context, close-out and whole-arc review. A shared library, schema, migration directory or infrastructure folder is either a registered component or an explicitly owned shared path with a declared impact policy.
+
+Proposed logical registry replaces the repo-only shape in §3.4:
+
+```json
+{
+  "schema_version": 1,
+  "application_id": "reports",
+  "coordinator": {"repository_id":"app","path":"."},
+  "repositories": [
+    {"id":"app","remote":"company/reports","default_branch":"main"},
+    {"id":"worker-repo","remote":"company/worker","default_branch":"main"}
+  ],
+  "components": [
+    {"id":"ui","repository_id":"app","path":"apps/ui","owner":"ui-team","depends_on":["api"]},
+    {"id":"api","repository_id":"app","path":"services/api","owner":"api-team","depends_on":["contracts","worker"]},
+    {"id":"contracts","repository_id":"app","path":"packages/contracts","owner":"api-team","depends_on":[]},
+    {"id":"worker","repository_id":"worker-repo","path":".","owner":"worker-team","depends_on":["contracts"]}
+  ]
+}
+```
+
+This illustrates hybrid. Pure monorepo moves worker into services/worker in app. Pure multi-repo maps each component to its own repository and ".". Standalone conceptually maps one component to "." without materializing a registry. Component-specific gate, baseline, source/test ownership, shared paths, contract pointers and runtime dependencies live in authoritative component records. Repository identity and normalized Git-relative path are separate from logical component ID. Reject unknown references, duplicate IDs, ambiguous ownership/overlap unless explicitly modeled, path traversal/symlink escape, case collisions on supported Windows environments and mismatched Git roots/remotes. Nested Git repos/submodules must not be mistaken for parent folders; explicit separate registration or exclusion, advanced submodule handling deferred. Runtime dependency cycles can be legitimate; execution prerequisite cycles cannot.
+
+### 11.2 Root installation and adoption
+
+Adopt per Git repository, enroll per component. In a monorepo the coordinator runs setup once at Git root; inventory existing project/workspace/build configuration, nested instructions, CI, owner boundaries and existing gates. Propose component enrollment and baseline/gate recipes, preserve local docs and get approval. Never create nested .git directories or mechanically install a complete standalone kit in each component folder. Existing component docs stay authoritative where designated. Discover dependency graph from real artifacts or record unknowns; no fabricated completeness. Adopt new components idempotently without reinstalling unrelated projects. Reuse the same registry/enrollment process in multi-repo and hybrid; remote adoption uses the original setup/update workflow in each Git root.
+
+Illustrative monorepo layout:
+
+```text
+application/
+  .git/
+  CLAUDE.md
+  .claude/                      # canonical root install
+  .github/                      # root hook routing / CI, Copilot install
+  spec/
+    SDLC.md                     # canonical repository process
+    PROJECT_INDEX.md            # repository arc and app orientation
+    PRODUCT_CONTRACT.md         # app behavior
+    federation/
+      topology.json
+      components/ui/            # scoped records and pointers
+      components/api/
+      phases/APP-012/           # app spec, package plan and evidence
+  apps/ui/
+  services/api/
+  services/worker/
+  packages/contracts/
+  integration-tests/
+```
+
+No independent local phase index competing with repository PROJECT_INDEX. Use component records and bounded views, load on demand. Coordinator tooling itself retains a meaningful gate. Existing paths need not be reorganized. Exact names/schema remain for owner ruling.
+
+### 11.3 Git lifecycle, hook routing and isolation — implementation hazards
+
+The current 0.45.0 helpers are Git-root-oriented: sdlc-state.template.py resolves .git and stores per-worktree state; gate launchers and guard dialects inspect the root, use configured source/test patterns, and close-out.template.sh reads root spec paths at a commit. Simply copying the kit into subfolders or changing cwd risks misrouting tests, evidence and state.
+
+- One root command/hook install per repository; opt-in component-aware router selects approved active component and impacted component gates using canonical Git-relative changed paths, including shared files, rename/delete old paths and multi-file edits. Run commands with explicit cwd and validated argument vectors. Unknown/unowned scope fails readiness; hooks retain current error-direction doctrine and visibly report uncovered edits, never silently report green.
+- Root SDLC state stays per worktree; component/package ID is explicit scope metadata. Do not shard it into independently mutable component arc states. Isolate RED evidence by component/test recipe and slice; a failing UI test cannot license API production edits. Shared-path scope must name affected components and required evidence. Prove both CLI hook dialects and Windows/WSL path handling on actual measured payloads before shipping. Keep current standalone hook behavior.
+- Local close-out checks component gate, tests, review, mutation and verification; repository whole-arc review covers all committed component work and shared files. Root gate/CI checks affected components plus reverse dependencies per approved impact rules; uncertain impact triggers full appropriate gate or a blocker, never omission. Baselines and coverage floors are per declared gate; one green component does not cancel another red one.
+- A pure monorepo application phase uses one branch and one PR for its component work, including integration evidence scoped to the candidate; no fake independent component PRs. Component owners review their paths via actual approval policy; shared application acceptance does not erase required local approval. Multi-repo and hybrid group packages by Git boundary and use ordered compatible merges only between repos, as §4.5. One Git merge does not make multiple runtime deployments atomic.
+- Evidence binds component ID/path, package/spec revision, full repository candidate SHA and relevant gate/test artifacts. Candidate manifest pins each Git repository once, mapping components to that revision, plus artifact/contract/environment and suite digests. A candidate SHA change invalidates app acceptance; any scoped reuse of local evidence requires an explicit proven impact rule. Reconcile actual merge SHAs and deployment artifacts; never equate a shared SHA with integration success.
+- Component dependencies determine planning and tests; repository identity determines locks, branches, state, PRs and merge order. Future automation must serialize same-repo work unless an explicit later owner ruling and evidence establish a different safe model; parallel cross-repo execution remains deferred under the original ruling.
+
+### 11.4 Roadmap and owner decisions amendment
+
+F0: approve component identity, ownership, shared-path and gate-selection rules, root install and four-model scope; choose pilot order and compatibility matrix. F1: manually prove both pure monorepo and pure multi-repo with equivalent UI + API + worker components; standalone control and a hybrid smoke/negative fixture. F2: one registry and adoption model with repository and component resolution; prove root-level setup/update in both CLIs and no standalone changes. F3: component-aware gate/RED/close-out and shared-path impact evidence; candidate composition, integration and Git-boundary-aware reconciliation. F4: field validation and explicit supported topology/CLI matrix; do not market unproven models as supported. F5–F6 remain optional separate trials. Each batch sized for fresh sessions in canonical plan; no change to historical ruling on parallelism.
+
+Additional owner rulings: (10) approve root install and repository arc grouping vs independent folder installations (recommend root); (11) approve component identity/schema, explicit shared path ownership and conservative impact selection; (12) approve order and release gate for all four topology variants. See companion §8 for test criteria. Any departure from existing repository-level lifecycle needs a new explicit ruling and trial. The requested four models are scope, not authorization to implement these mechanisms without review.
