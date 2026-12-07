@@ -4,11 +4,13 @@
 
 ## 1. Hypothesis and comparison
 
-An application coordination repository makes cross-repository changes easier to plan, adopt, verify and recover without degrading the local SDLC's human controls, TDD discipline or evidence. The incremental value is **application-level traceability, adoption and composed-system correctness**, not necessarily faster generation. A green test suite is not sufficient to prove this.
+An application coordination root makes cross-component changes (within or across Git repositories) easier to plan, adopt, verify and recover without degrading the local SDLC's human controls, TDD discipline or evidence. The incremental value is **application-level traceability, adoption and composed-system correctness**, not necessarily faster generation. A green test suite is not sufficient to prove this.
 
 Compare (A) existing standalone kit in each repo plus ordinary manual coordination using GitHub and the owner's usual notes, versus (B) same kit, tools and owner with proposed federated workflow. If useful, add an unconstrained multi-agent baseline as an explicitly separate experiment; do not confuse its lack of local controls with federation's incremental value. Hold starting SHAs, requirements, environment, acceptance tests, model tier/budget and available human decisions constant. Use independent reset workspaces and comparable tasks; counterbalance order or record learning effect. A single pilot demonstrates feasibility, not a general productivity claim.
 
 ### Proposed test fixture
+
+The original multi-repo fixture below is one of four topology variants; §8 defines the additional variants and is required for full support claims.
 
 Three source repos plus coordinator:
 - TypeScript web UI.
@@ -121,3 +123,40 @@ Owner time, wall time, token/cost data and missing measures:
 Independent review findings and dispositions:
 Owner judgment (keep / reshape / repeat / abandon):
 Next batch / actual owner approval reference:
+
+
+---
+
+## 8. Four-topology qualification (amendment to proposed trial)
+
+See [handoff §11](FEDERATED_SDLC_HANDOFF.md#11-four-supported-application-models--topology-neutral-amendment). Keep one logical fixture and equivalent contracts/test journeys across the three coordinated models; compare each against its own current-kit/manual baseline, not against a topology with different complexity. The standalone fixture is a regression control, not an expectation that coordination adds value to one component. Owner approves pilot order, scope, cost and acceptance before execution.
+
+| Fixture | Physical layout | Expected lifecycle |
+|---|---|---|
+| T0 standalone | One repository, one project at root | Unchanged setup, commands, single arc, single PR; no registry required |
+| T1 monorepo | One repo containing UI/API/worker plus shared contract path | One root kit install, component enrollment/gates, one feature branch/PR grouping packages |
+| T2 multi-repo | Dedicated coordinator and three source repositories | Managed root installs, one approved arc/PR per changed repository, ordered merges |
+| T3 hybrid | Coordinator at monorepo root (UI/API/contracts), worker in separate repository | Two Git boundaries, same component graph, separate approved PRs where changed, exact composition verified |
+
+A dedicated coordinator outside a participating monorepo is an additional placement variant of T3; qualify it explicitly before claiming that placement supported. Cover both Claude Code and Copilot CLI, New and Existing setup and upgrades, with actual measured hook environment and path behavior. State untested combinations in support matrix. Reuse existing A/P/G/E/I/R/S cases where applicable and mark topology-specific denominators, not blanket passes.
+
+### Additional negative cases
+
+| ID | Positive control | Negative specimen / required visible result |
+|---|---|---|
+| M01 | Three components discovered and enrolled with one root installation | Duplicate/nested installs or mistaken nested Git root -> detect and refuse or explicitly reconcile; no nested .git generated |
+| M02 | Canonical repo-relative identity from root or nested working directory | Wrong cwd, traversal, symlink escape, ambiguous overlap or Windows case collision -> no misrouted operation |
+| M03 | UI test failure licenses only scoped UI implementation under approved guard mode | API write with UI-only RED evidence -> denial or logged violation as configured, never valid API RED |
+| M04 | Edited UI source routes to its actual gate/toolchain | Wrong gate returns green, missing interpreter or unclassified changed path -> visible uncovered/unknown and not ready |
+| M05 | Shared contract/library edit selects provider and impacted consumers | Reverse dependency omitted, moved/deleted file or cross-component edit misclassified -> detected; conservative full relevant gate or blocker |
+| M06 | Component baseline and coverage thresholds checked independently | API regression hidden by aggregate UI improvement -> repository/application readiness fails |
+| M07 | Several packages share one monorepo branch and PR, whole-arc review covers all | Duplicate local arcs/PRs or out-of-scope changes -> reject or owner escalation; no parallel slice writes |
+| M08 | Component records loaded on demand; root PROJECT_INDEX remains canonical | Conflicting component status or stale active scope after restart -> reconcile, no transcript dependence |
+| M09 | Both CLI hook dialects route correct path, recipe and evidence with measured payloads | Wrong project root/worktree or unsupported shell/path -> diagnostic; no unobserved green; standalone unchanged |
+| M10 | Monorepo candidate pins Git SHA once and maps all components | Missing unchanged component, mismatched SHA/artifact, stale contract or suite revision -> not ready |
+| M11 | Hybrid integration spans component paths and remote repo; approvals are per actual repo/path policy | External PR head changed, required component owner approval missing or partial merge -> stale/blocked; no app completion |
+| M12 | New component enrollment preserves existing component settings | Retry, dirty worktree or rejected enrollment -> no duplicate records or silent overwrite |
+
+Measure gate selection accuracy against an independently enumerated changed-file/impact corpus, not merely the router's own output. Include same extension in different projects, distinct language/toolchain recipes, absolute and relative hook payloads, paths with spaces, multi-file edits, shared/root files and linked worktrees. Add negative/mutation proofs to the deterministic controls where implemented. One Git merge is not proof of atomic deployment. In early manual pilot label all unsupported hook behavior and manual substitutes; no claim of shipped monorepo support until the actual component-aware guard/gate/close-out path passes.
+
+Release acceptance extends §6: publish an explicit topology/CLI compatibility matrix with evidence, preserve the standalone default, and require proof that the four coordinated/standalone fixture lifecycles use one consistent data model rather than divergent implementations. No feature release claim before owner-approved criteria are observed.
