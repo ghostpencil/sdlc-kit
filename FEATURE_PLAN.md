@@ -12727,3 +12727,205 @@ report, the replies on #28–#30, the small #28 batch.
 profile; `FIELD_REPORT_2026-12-09.md` (#28); `FIELD_REPORT_2026-12-27.md` (#30); the
 replies on #28–#30; the small #28 batch. #29 and #30 finding 5 stay held until the
 bench's Phase 12.
+
+---
+
+## 115. The close-out's calls, sized: a slice costs calls times context, the bookkeeping
+## steps are 15 of the close-out's 36 calls, and about six of them can go. 2026-12-27,
+## rulings owed
+
+The owner asked for the cost and time work to continue past the trim (§113). This
+section measures what is left, sizes one batch against it, and says what the batch
+cannot reach. Every number is from the bench's retained transcripts, all of them
+before 0.46.0: the bench has run no slice since its update, so the trim's own effect is
+still unmeasured (§113.4's section-reads row).
+
+### 115.1 Method
+
+Main-thread calls of every transcript whose first command is `/next-slice` and that
+reaches `/end-slice`: 148 sessions. A call is one model response, counted once by its
+message id. §110.4's "85 calls in the close-out" counted transcript lines, and a
+response with three tool calls is three lines; the same close-outs are 36 responses.
+
+Cost is a weight, not dollars: input 1, cache write 1.25, cache read 0.1, output 5.
+Those ratios are assumed and were not checked against a price list. *Orient* ends at
+the first edit of a file other than the index, *build* at `/end-slice`.
+
+### 115.2 Where a slice's cost and time go
+
+| | calls (median) | share of slice cost | peak context | cache reads, share of the phase |
+|---|---|---|---|---|
+| orient | 16 | 14% | 125,543 | 49% |
+| build | 48 | 43% | 203,440 | 76% |
+| close-out | 36 | 44% | 261,207 | 80% |
+
+- **Cost is calls times context.** Three quarters of build and four fifths of
+  close-out is the context read again on each call. Output is 10–15% of any phase.
+- **The first call is 66,604 tokens** (median), 30,777 of them read from cache and the
+  rest written new in every slice session. The bench's `CLAUDE.md` and `next-slice.md`
+  are 33.7 KB together, about 8.5k tokens. **The other 58k is neither the kit's nor
+  the project's**: the CLI's own prompt and tool list, two user-level plugins and the
+  account's connectors. Every later call carries it.
+- **75% of close-out calls carry one tool call** (3,840 of 5,112).
+
+Wall time is 80 minutes a slice (median), 40 of them waiting on the owner. Tool waits,
+minutes per slice: the scope question at orient 14.4, test runs in build 7.2,
+questions in build 6.8, the CI watch at close-out 4.9, test runs at close-out 3.2.
+Nothing else reaches one minute. The CI watch is `/end-slice` step 10 on a project
+whose CI runs on the arc branch.
+
+### 115.3 The close-out by step group
+
+Split at three markers the transcripts carry (`set close-out`, the slice commit, the
+push); 147 close-outs have all three.
+
+| | calls (median) | tool calls | share of slice cost |
+|---|---|---|---|
+| steps 1–3: sanity, lint, licence | 6 | 7 | 7.3% |
+| steps 4–7: review, mutation, verify, commit | 18 | 25 | 22.1% |
+| steps 8–9: record check, index and backlog | 5 | 8 | 6.2% |
+| step 10: push, CI, impact, hand-back | 4 | 2 | 5.1% |
+
+**The three bookkeeping groups are 15 calls and 18.6% of a slice.** No judgment is made
+in them: each call fetches a fact the command names or writes a record whose shape the
+command gives. What the calls are, from the commands themselves:
+
+- **Steps 1–3 read `spec/SDLC.md` *Records* two or three times** in ranges, for the
+  gate, the checker's invocation and the guard note, then the state, the guard log and
+  the tree in separate calls. Step 1 asks for six facts in six bullets and gets them in
+  about five calls.
+- **Steps 8–9 look up the backlog's highest number** (0.4 calls a slice in several
+  spellings), edit the index two or three times, then commit and run `docs-check` apart.
+- **Step 10 lists the CI run, watches it, runs the impact view and sets the state** in
+  separate calls, and closes with the hand-back.
+
+A floor, with nothing removed from the close-out: one call for step 1's facts, one for
+the no-test gate steps, one for the licence and the state; the checker, the edits
+together, the docs commit with `docs-check`; the push with the state, the CI list and
+the impact view, then the watch, then the hand-back. **Nine calls where there are 15.
+Six calls is about 7% of a slice's cost**, at these sessions' context. It is not the
+large lever the first reading suggested: the close-out has no expensive step, and the
+part that can be batched is under a fifth of the slice.
+
+Steps 4–7 are the other 22% and are judgment. Their one route to a smaller context is
+the fresh-context review, shipped as an option in 0.46.0 and not yet used on any arc.
+
+### 115.4 The batch, as designed
+
+1. **`sdlc-state.py brief [--base <sha>]`**: step 1's facts in one call. It prints the
+   context line, the state, the branch and whether it is the main branch, `git status
+   --short`, `git diff --stat <base>`, and the three guard-log counts since the base
+   commit's date (pauses with their reasons, violations with their files, and
+   collection-error reds, `n/a` where the guard note has no clause). The base defaults
+   to `HEAD`; a slice that already committed passes the parent of its first commit, as
+   step 1 defines it. Like `context`, it exits 0 whatever it finds and prints `not
+   available` for any part it cannot read. It refuses nothing.
+   - The counts become a script's instead of the session's own greps. The twelfth
+     report's theme applies: a check that runs, where there was a rule to remember.
+   - `end-slice.md` step 1 loses the bullets that spell out the three greps and keeps
+     what each count is for. The command gets shorter under its budget.
+   - Proof cases in `tools/sdlc-state-check.py`: each count against a planted log, the
+     `n/a` case, a linked worktree, no guards installed, no base given.
+2. **`/end-slice` reads *Records* once.** Step 1 reads the section in one range and
+   later steps cite it: the gate (step 2), the checker's line (steps 8 and 9), the CI
+   line and the impact section's presence (step 10). Text only.
+3. **The command states which commands go in one call.** Step 3's licence and state;
+   step 9's docs commit and `docs-check`; step 10's push, state, CI list and impact
+   view. Step 9 gives the one search that returns the highest number over both files,
+   in place of a description of it. Text only.
+4. **`/next-slice` gets the same reading** of its 16 orient calls before anything is
+   built for it. Not sized here.
+
+Not in the batch: anything in steps 4–7, any new installed file, and a call budget
+checked at release. A command's calls are not a fact the kit can check from its own
+tree; the instrument is the profile below.
+
+### 115.5 Catch criteria (§16)
+
+| Rule | A catch is | Deleted or reworked when |
+|---|---|---|
+| `brief` | quoted at step 1 in a hand-back; the bookkeeping groups at a median of 10 calls or fewer on the first arc that has it, against 15 | two arcs with the median at 13 or above: the calls were not the helper's to remove |
+| *Records* read once | one read of the section per close-out in the transcripts | a step that ran a guessed invocation because it did not go back to the section |
+| Commands in one call | step 10 in two calls before the hand-back | a chained command whose first failure hid the second's output from the hand-back |
+
+### 115.6 What this batch does not reach
+
+- **The session floor.** 58k of every call's context belongs to the owner's CLI setup.
+  It is the cheapest saving on the table and no kit text can make it: a rough estimate
+  is a tenth of a slice's cost if half of it went (29k off a context that averages
+  near 180k, on the three quarters of cost that is cache reads). It needs one probe on the bench, a
+  session opened with the two plugins and the unused connectors off for that project,
+  and the first call's size read with `sdlc-state.py context`.
+- **Build.** 43% of the cost and 48 calls, with 78k of context added on the way. What
+  fills it has not been broken down. Test output is the likely part and is a guess.
+- **Time.** Half the wall clock is the owner's, and the largest single wait is the
+  scope question. The CI watch is five minutes a slice and is the project's own CI
+  line. The suite-once rule of 0.46.0 is aimed at the 3.2 minutes of close-out tests
+  and is unmeasured.
+- **The model.** Both owners keep the larger tier by choice (§109.2 finding 6).
+
+### 115.7 Rulings owed
+
+1. **Build 115.4 as designed.** *Recommended: yes, and in one release with the small
+   #28 batch.* Both edit `end-slice.md` under the same budget, and one release is one
+   round of adopter updates. The expected saving is about 7% of a slice; the reason to
+   build at that size is that the batch also shortens the command and moves three
+   counts from memory to a script.
+2. **The profile script becomes `tools/slice-profile.py`**, a root tool that is not
+   shipped, with its README tree row. *Recommended: yes.* It produced every number
+   here, it is the instrument for 115.5 and for §113.4's section-reads row, and it
+   lives in a temp directory today. It reads transcripts and has no proof suite of its
+   own; `/kit-check` would not run it.
+3. **The floor probe on the bench** (115.6). *Recommended: yes, before the bench's next
+   arc, so that arc's profile separates the trim's effect from the setup's.* It
+   changes the owner's settings for one project and is the owner's to run or to hand
+   over.
+4. **A breakdown of what build adds**, by source, as §109.1 did for orient.
+   *Recommended: measured next, from the same transcripts, before any design.*
+
+**Owed, in order, replacing §114's list:** the rulings above; the batch they choose;
+the bench's profile, read with the tool of ruling 2; `FIELD_REPORT_2026-12-09.md` (#28);
+`FIELD_REPORT_2026-12-27.md` (#30); the replies on #28–#30. #31 is open beside all of
+it. #29 and #30 finding 5 stay held until the bench's Phase 12.
+
+### 115.8 Ruled 2026-12-27: all four of 115.7, as recommended
+
+1. The batch of 115.4 is built, in one release with the small #28 batch.
+2. The profile script is `tools/slice-profile.py`, with its README row. It reproduces
+   115.2 and 115.3 to the digit.
+3. The floor probe is run on the bench before its next arc.
+4. What build adds was measured the same day; it is 115.9.
+
+### 115.9 What build adds, and what that says about the levers
+
+Between the first edit and `/end-slice` the bench's context grows from 125,543 to
+211,262 tokens (medians): 86k. By source, per slice:
+
+| | the bench (148) | TFit (5) |
+|---|---|---|
+| tool output entering, characters | 88,929 | 54,021 |
+| of it, test runs | 31,878 (36%) | 20,424 (38%) |
+| of it, other shell output | 21,021 (24%) | 17,252 (32%) |
+| of it, test and source files read | 13,473 (15%) | under 2% |
+| the model's own output, tokens (median) | 33,784 | 22,058 |
+| of it, written as edits and commands, characters | 44,246 | 38,117 |
+
+- **The model's own output is the largest single part of what build adds**: about 34k
+  of the 86k tokens. It is the tests and the code, and no kit rule shortens it.
+- **Test output is the largest part the kit could touch, and it is small**: 32k
+  characters, on the order of 9k tokens, a tenth of build's growth. A quieter test
+  recipe would move a slice's cost by one or two percent.
+- Tool output and the model's output account for about 60k of the 86k. The remainder
+  was not attributed; hook messages and the CLI's own reminders are not in the count.
+- TFit's five sessions are the retained window, not a sample. They agree in shape.
+
+**Build has no lever of its own.** Its 43% is 48 calls reading a context that is
+already 125k when the first edit is made, and two thirds of what it adds is the work.
+What build costs is set before it starts: by the floor (66k) and by what orient loads
+on top of it (59k). That reorders 115.6: the floor probe and the bench's profile of
+0.46.0's section reads are the two measurements that can still move the largest
+number, and 115.4's batch is the smaller, certain one.
+
+On the same reading, orient's own loads before 0.46.0, in characters per slice: the
+phase spec 32,848, the command 20,179, the index 11,751, test and source files 14,529.
+The first and third are what the section-read rule was aimed at.

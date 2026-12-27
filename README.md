@@ -295,6 +295,8 @@ tools/cosmetic-check.py              ← proves the cosmetic-edit classifier, co
 tools/shipped-lint-check.py          ← lints every shipped .py with stock ruff, and holds the four daily commands to byte budgets, + mutations
 tools/rederive-check.py              ← proves /sdlc-update's hook re-derive helper, extracted
                                        from the command, cases + mutations
+tools/slice-profile.py               ← a measurement, not a proof: where a slice session's cost, calls
+                                       and wall time go, read from an adopter's Claude Code transcripts
 tools/impact-fixtures/               ← the IMPACT proof's seed pair, minimized from a real
                                        Understand Anything graph + overlay, a real scanner
                                        output for coverage, and the plugin's hooks.json
