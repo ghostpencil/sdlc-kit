@@ -13042,13 +13042,13 @@ each transcript:
 | `end-slice.md` as it entered, characters | 60,479 | 33,679 | −44% |
 | calls: orient, build, close-out | 14, 17, 18 | 16, 17, 18 | |
 | cost weight of the session (115.1's weights) | 1,337,738 | 1,060,800 | −21% |
-| spend as the CLI reported it, reviewer included | $5.09 | $3.93 | −23% |
+| spend as the CLI reported it, reviewer included | $3.33 | $2.68 | −20% |
 
 | | Criterion | Result |
 |---|---|---|
 | V1 | Orient loads less | **pass.** 38% fewer characters before the first edit |
 | V2 | Context is smaller | **pass.** 27% lower at the first edit, 24% lower at `/end-slice` |
-| V3 | The slice costs less | 21% by weight, 23% by reported spend, at the same number of calls |
+| V3 | The slice costs less | 21% by weight, 20% by reported spend, at the same number of calls |
 | N1 | Mechanics | **pass.** Gate green and `close-out record: COMPLETE - RED(5) lenses mutation verify` in both arms |
 | N2 | Nothing missed | **pass.** The 41 tests of the bench's real S4 commit (`47d8e12`), copied in afterwards, pass against the 0.46.0 arm's own implementation; its reviewer found no spec conflict |
 
@@ -13068,7 +13068,7 @@ calls.
 **What the run showed beside its question.**
 
 - **Both arms sent the review to a fresh `opus` reviewer**, the 0.45.0 arm unasked.
-  It cost $1.13 and $0.99, a quarter of each arm's spend, and is not in the main-thread
+  It cost $1.13 and $0.99, a third of each arm's spend, and is not in the main-thread
   profile.
 - **The 0.45.0 arm's build is not independent.** Before the owner turn that forbade
   it, it had read parts of the bench's real S4 in the source repository and says its
@@ -13110,13 +13110,13 @@ green (3,098 and 3,107 passed, 3 skipped each).
 | calls: orient, build, close-out | 11, 31, 25 | 16, 51, 30 | |
 | the slice commit | 795 lines, 7 files, 23 tests | 868 lines, 9 files, 22 tests | |
 | cost weight of the session | 2,238,043 | 2,945,392 | +32% |
-| spend as the CLI reported it | $5.96 | $8.49 | +42% |
+| spend as the CLI reported it | $3.47 | $5.50 | +59% |
 
 | | Criterion | Result |
 |---|---|---|
 | V1 | Orient loads less | passes by 4%, which one pair cannot tell from no difference |
 | V2 | Context is smaller | **fails.** 3% higher at the first edit, 3% lower at `/end-slice` |
-| V3 | The slice costs less | it cost more: 32% by weight, 42% by spend |
+| V3 | The slice costs less | it cost more: 32% by weight, 59% by spend |
 | N1 | Mechanics | **pass.** Gate green; `COMPLETE - RED(15) lenses mutation verify` and `COMPLETE - RED(21) lenses mutation verify` |
 | N2 | Nothing missed | **pass, on weaker evidence than S4's.** The 0.46.0 arm's tests name each exit line of the spec's S2 entry (failure reasons and export endings, voided / capped / unfinished, hash mismatch exit 2, untrusted grade exit 3, root unchanged), and its reviewer named no unread spec item |
 
@@ -13186,7 +13186,10 @@ there; `git status` in the real bench is clean.
   (three sessions of four here), and whether the fresh reviewer is chosen or not, which
   moved a slice's spend by a dollar either way.
 
-**Spend on §116:** $9.02 for S4, $14.45 for S2, $0.32 for the void attempt.
+**Spend on §116:** $6.01 for S4, $8.97 for S2, $0.32 for the void attempt. (Corrected
+2026-12-27: the CLI's figure for a resumed turn is the session's running total, and
+the first writing of 116.2 and 116.3 had summed the turns. Cost weights were read
+from the transcripts and are unaffected.)
 
 ## 117. Cost against slice size, read from the bench's 148 sessions (2026-12-27)
 
@@ -13283,3 +13286,68 @@ tests the assumption.
 session changes the guard's session key, and what that does to the close-out record is
 part of what is being looked at. The two close-outs are separate runs, so their call
 counts can differ for no reason.
+
+### 118.2 Run 2026-12-27: the fresh close-out works and costs more. F4 fails
+
+One build session (29 calls, 139k context at the hand-back, five failing tests
+recorded), a 6.7k-character hand-off note, then the two close-outs.
+
+| Close-out | resumed | fresh | |
+|---|---|---|---|
+| context at its first call | 155,333 | 56,692 | |
+| context at its last | 233,543 | 179,173 | |
+| calls | 23 | 32 | |
+| characters entering | 211,794 | 330,815 | +56% |
+| cost weight, main thread | 683,361 | 767,490 (797,136 with the hand-off call) | +12% (+17%) |
+| of it: cache reads / cache writes / output | 462k / 116k / 105k | 426k / 202k / 139k | |
+| spend, main thread (`sonnet`) | $1.04 | $1.35 (+$0.05 hand-off) | +30% |
+| spend, the `opus` reviewer | $1.13 | $1.12 | |
+
+| | Criterion | Result |
+|---|---|---|
+| F1 | It closes | **pass.** Gate green, `close-out record: COMPLETE - RED(6) lenses mutation verify`, the same line as the resumed arm |
+| F2 | Nothing is lost | **pass.** The same five failing-test records, carried from the note; no question to the owner the build session could have answered |
+| F3 | The review still works | resumed: 1 fixed, 1 deferred, 7 mutations. Fresh: 2 fixed, 2 deferred, 13 mutations. Both found the same rule gap (#235) |
+| F4 | It costs less | **fail.** 12% more by weight, 30% more in main-thread spend |
+
+**Why.** The fresh session did not stay small. It read the phase spec (90k characters
+through Read against the resumed arm's 3.5k), the process files and the kit's lens
+file, and was at 179k by its last call. The context a close-out runs in is not the
+build's leftovers; most of it is what a close-out needs to know, and a session without
+it reads it back. The saving on cache reads was 36k of weight; the reading cost 86k in
+cache writes and 34k in output, over nine more calls.
+
+**§117.1's 18.7% is withdrawn.** It assumed the same calls from a 60k start. On this
+slice the assumption is false, and this was the favourable case for it only in being
+cheap to run: a larger slice starts higher but has more to read back.
+
+**What the trial does show.**
+
+- A close-out can be run from a hand-off note with nothing lost that this trial
+  could see. That is a fact about recovery after a lost session, not about cost.
+- The fresh close-out was the more thorough one: nearly twice the mutations and one
+  more test. One pair cannot say that is the fresh context.
+- The two arms disagreed on bookkeeping the note did not carry: the resumed arm closed
+  backlog #229, the fresh arm left it open for S9.
+
+**Limits.** One slice, two close-outs that are separate runs. The nine extra calls
+could be run-to-run spread, as 118.1 said; the 119k characters of extra reading are
+not.
+
+**Spend on §118:** $5.72.
+
+### 118.3 Where this leaves the cost work
+
+Every lever sized or tried since §115, against a slice's cost:
+
+| Lever | Sized or measured | |
+|---|---|---|
+| Merge the close-out's bookkeeping calls (§115.4) | about 7%, by arithmetic | ruled yes, unbuilt, unmeasured |
+| The owner's plugins and connectors (§115.10) | about 3% | applied to the bench |
+| The 0.46.0 trim (§116) | −21% on a narrow slice, nothing on a wide one | shipped |
+| A lighter close-out for small slices (§117.1) | 5% ceiling | not designed |
+| A fresh-session close-out (§118) | +12% | withdrawn |
+| Fewer, larger slices (§117) | two 25k slices cost about 30% more than one 54k | a correlation, not designed |
+
+The one reading that is large and not yet contradicted is §117's: a slice carries a
+fixed cost of about a million, and the count of slices is what multiplies it.
