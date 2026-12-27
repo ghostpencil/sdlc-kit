@@ -141,11 +141,11 @@ rather than chaining into `/end-slice` (see *Slice loop*).
 ### A halt that sends work back
 
 A halt's answer that asks for **more than a fix** — more than one red–green cycle, or a
-changed decision or behavior — is not built in the session that asked. One shape, at a
+changed decision or behavior; mid-slice, work beyond the slice's exit criteria — is not built in the session that asked. One shape, at a
 slice's halt and at halt 4 alike: the session **records the answer where the halt
 records it** (the checklist item, the decision in the phase spec); **writes the work
 as a slice row** in the phase spec — a suffix on the slice it came from (`S8b`) or the
-next number, with its exit criteria — and names it next up in START HERE; **finishes
+next number, with its exit criteria and any checklist items it answers — and names it next up in START HERE; **finishes
 its own command for what is already built** (a slice closes the part that is done;
 `/end-phase` commits the docs change and stops before the PR, or leaves an open PR
 open); and hands back to `/clear` and `/next-slice`. The new slice runs the ordinary
@@ -1008,14 +1008,15 @@ Run `/end-slice` when the slice's exit criteria are met:
    licence rather than the refactor one because close-out's own order puts test edits
    between those writes, and a test edit revokes a refactor licence. It ends with the
    session, so a session restarted mid-close-out re-declares it before its next
-   production write in steps 7–9. A docs-only slice skips this step. (Until 0.38.0 this step was also the quality pass, `change-simplify`;
+   production write in steps 7–10. A docs-only slice skips this step. (Until 0.38.0 this step was also the quality pass, `change-simplify`;
    it was retired after its final clock failed, and duplication is step 7's review's to
    find. The number stays so every step reference holds.)
 7. Slice code review (the `diff-review` skill on the diff — its Spec and Standards axes
    reported side by side, never merged — **run inline, or
    by one read-only reviewer in a fresh context** given the diff, the slice's exit criteria and cited items, and the
    triggered lens names, its findings triaged like any others and the route opening
-   the `lenses:` line (`inline —` / `fresh —`; on Copilot CLI only where the installed
+   the `lenses:` line (`inline —` / `fresh —`, the session's own statement, which the
+   checker does not verify; on Copilot CLI only where the installed
    guard keys its session on `parentAgentId`, or no guard is installed); plus the matching
    lens from `.claude/commands/REVIEW_LENSES.md` when the slice changed error
    propagation, added a catch or failure path or logging around one, swept for a
@@ -1376,7 +1377,7 @@ Run `/end-phase` when the last slice is done:
 - `spec/PROJECT_INDEX.md` is the single source of truth for phase/slice status and
   START HERE. It is updated at every slice end and phase end — never left for "later".
   **The deferred backlog is `spec/BACKLOG.md`**, a file of its own so that a slice,
-  which reads the index whole, does not load every open entry: `/plan-phase`,
+  which reads the index's bounded sections, does not load every open entry: `/plan-phase`,
   `/end-phase` and `/sdlc-retro` read it, a slice working an entry reads that entry by
   number, and `/end-slice` appends to it and searches it. The index carries no count of
   it and no copy of its highest number.

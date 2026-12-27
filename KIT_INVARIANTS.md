@@ -399,7 +399,8 @@ refused at exit 2 with no file written, and a transcript holding only a sub-agen
 usage must be seen to read `not available`, never a number) and the Copilot guard's
 **session key** (0.46.0, `tools/tdd-guard-check.py`: a sub-agent's payload must be
 seen to leave the parent's red, green and licence standing, and its own stop seen to
-stand down) — the
+stand down; and `/end-slice`'s read of the installed guard for it — a guard script
+without `parentAgentId` must be seen to keep the review inline on Copilot) — the
 `tools/` proof suites, and `/kit-check` itself — must state how it is
 proven to **fail**, and is trusted only once it has been made to disagree.
 **This list is the check's denominator and goes stale silently**: a check added without

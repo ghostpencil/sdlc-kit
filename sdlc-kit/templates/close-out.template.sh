@@ -175,7 +175,7 @@ if [ "$MODE" = "docs-check" ]; then
 
   # ---- the loaded-size line (0.42.0). Read at REF, never from the working
   # tree, so it describes the commit the first line describes. Three sizes:
-  #   the index            /next-slice reads it whole at every slice;
+  #   the index            /next-slice reads its bounded sections at every slice;
   #   instruction files    CLAUDE.md, AGENTS.md and .github/copilot-instructions.md
   #                        summed - Copilot CLI combines all three and Claude Code
   #                        reads the first, so one number serves a repo on either

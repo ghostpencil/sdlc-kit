@@ -185,7 +185,8 @@ For each, read the named files in full — do not sample — and cite evidence p
   `not exercised:` search, acceptance delta and `search again:` clause (all 0.44.0), the
   close-out checker's `plan-check` mode and the cosmetic classifier's no-API TypeScript
   (both 0.45.0), the command byte budgets, the state helper's `license` and `context`
-  verbs and the Copilot guard's session key (all 0.46.0), the
+  verbs, the Copilot guard's session key and `/end-slice`'s read of the installed guard
+  for it (all 0.46.0), the
   `tools/` proof suites, and this command.
 - **14 — recorded values name their enforcement:** enumerate every step in `commands/`
   and `templates/` that records a value or state (floors, baselines, statuses, deploy

@@ -26,8 +26,8 @@ on every remaining call.
 ### 1. Sanity check
 
 - **State the session's context size:** `python .github/hooks/sdlc-state.py context`,
-  its one line quoted. `not available` is a complete answer; a helper without the verb
-  is an older install — say so and go on.
+  its one line quoted. `not available` is a complete answer; a project without the
+  helper, or a helper without the verb, says so and goes on.
 - **Read the SDLC state before anything writes it:** `python .github/hooks/sdlc-state.py
   status`, quoted (`spec/SDLC.md` *Shape*; a project without that helper skips this and
   says so). If it reads `paused` or `off` during a slice, say so in one line — reported,
@@ -183,8 +183,8 @@ line | clean>` — **the verdict and its anchor, nothing more**: the reasoning g
 the hand-back, a deferred finding's in its backlog entry. A review that applied none
 writes `no lens triggered`. The verdicts go into the slice commit body as the `lenses:`
 line (step 7), opened by the route: `lenses: inline — …` or `lenses: fresh — …`; an
-unmarked line reads as inline. The line is the only record that a lens ran and found
-nothing.
+unmarked line reads as inline — the session's own statement, which the checker does
+not verify. The line is the only record that a lens ran and found nothing.
 
 Triage findings — **verify each one against the source before it enters any pile.** A
 finding is a claim about the code; severity is asserted by the reviewer, not measured.
@@ -206,8 +206,8 @@ recorded in `CLAUDE.md`'s *Runtime Conventions***. It is neither fixed silently 
 deferred as style — it takes halt 3: fix the code now, or amend the decision or
 convention it contradicts, and which one yields is the owner's call.
 
-**A fix is confirmed by a bare run of the tests that pin it**, not by the gate — the
-suite runs once, at step 7.
+**A fix is confirmed by a bare run of the tests that pin it**, in this session's shell,
+not by the gate — the suite runs once, at step 7.
 
 **When a halt's answer asks for more than a fix** — more than one red–green cycle, or
 a changed decision or behavior — it is not built here (`spec/SDLC.md`, *Owner halt
@@ -228,7 +228,7 @@ never the gate: where the TDD guards are installed only a single bare test comma
 counts. Use the mutation-testing skill (`.claude/skills/mutation-testing/`) for
 anything beyond a quick delete-and-run. A check is only trustworthy once it has been
 made to disagree; a guard whose deletion leaves its test green is untested code. The
-step is done when every new guard has been seen to fail on exactly its own test. The
+runs happen in this session's shell. The step is done when every new guard has been seen to fail on exactly its own test. The
 outcome goes into the slice commit body (step 7) — `mutation: <N guards, each seen to
 fail | none — no new guards>`.
 
@@ -329,7 +329,8 @@ the guards, covered by step 3's licence.
 ### 7. Run the gate once, then commit
 
 **Run the gate as recorded, every step in order, on the tree as it now stands** — the
-close-out's one full-suite run. Nothing writes to the tree while the suite runs. A red
+close-out's one full-suite run, green by step 2's rule: against the recorded baseline,
+in this session's shell. Nothing writes to the tree while the suite runs. A red
 step is fixed and the gate re-run; a fix that adds a guard owes step 5 for it. Where
 steps 4–6 changed nothing and step 2 already ran the no-test steps, the test step
 alone is the gate here.
@@ -521,7 +522,7 @@ plain-English executive summary in bullets: what the slice now does, gate green 
 count), and what is next — with any decision the owner still owes **numbered and
 explicitly marked**. Then the detail, after the summary and never mixed into it:
 
-- review outcome — the route, N fixed / N deferred / N discarded as unverified,
+- review outcome — the route and the tier it ran on, N fixed / N deferred / N discarded as unverified,
   naming those, and anything that deepened or stood in for the skill;
 - mutation-check outcome;
 - **RED evidence per behavior batch** — command, failing line, exit code, `not

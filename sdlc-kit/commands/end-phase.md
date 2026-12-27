@@ -13,8 +13,7 @@ and read that range.
 
 This command is review-heavy: state the tier the model policy records for it
 (`spec/SDLC.md`, *Model policy*; `/model` to switch — on a CLI where routing is
-operator-performed, the policy names the moment to set it) before step 2. It is typed
-into a fresh session, so the tier costs nothing carried.
+operator-performed, the policy names the moment to set it) before step 2.
 
 **Typed again after rework** (step 3's *A halt that sends work back*): every step runs
 from the top on the tree as it now stands, and step 3 asks for a verdict only on the
@@ -158,7 +157,8 @@ entries the spec carries: **met**, **deferred** (becomes a backlog entry, and th
 behavior does not enter the product contract), or **dropped** (the ratifying decision
 is amended in the spec — an owner ruling, halt-3 shaped, taken here). An unmet item
 with no recorded disposition is this halt not finished. An item sent back (below) reads
-`not met — rework: <slice id>` until the rework's own verdict replaces it.
+`not met — rework: <slice id>` until the rework's own verdict replaces it, and no PR
+opens while one does.
 
 **A finding that is a fix is a fix commit, through the gate again.** A finding that
 is more — it needs more than one red–green cycle, or changes a ratified decision or

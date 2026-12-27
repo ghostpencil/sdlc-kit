@@ -57,7 +57,8 @@ model policy (`spec/SDLC.md`, *Model policy*) records for slice work; where the 
 tells the session which model it is on and that differs, say so — reported, never a
 halt, and the owner switches (`/model`) or does not. The size is
 `python .github/hooks/sdlc-state.py context`, its line quoted; `not available` is a
-complete answer, and a helper without the verb is an older install — say so.
+complete answer, and a project without the helper, or a helper without the verb, says
+so.
 
 ### 2. Confirm scope — the ONE owner halt
 

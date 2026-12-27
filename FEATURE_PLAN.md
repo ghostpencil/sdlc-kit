@@ -12647,7 +12647,47 @@ cleared` twice in the same run, which is the defect as shipped.
 | Fresh-context review | **§109.7 item 4's criterion, two arcs:** no finding class the inline route catches goes missing — read from `lenses:` lines by route, applied / not clean, against §112.3's table | a class present inline and absent fresh over two arcs: the route is withdrawn |
 | The session key | a Copilot arc with a sub-agent dispatched mid-slice and no `new session` line beside it in the log | — (a defect fix) |
 
-### 113.5 Owed, in order
+### 113.5 The release `/kit-check` (2026-12-27)
+
+All ten suites exit 0 on this tree: `gate-hook`, `tdd-guard` (161 + 151 cases, 66
+mutations), `tdd-guard-claude`, `skill-ledger`, `impact` (47 cases, 57 mutations),
+`close-out` (re-run after a comment in its script changed), `shipped-lint` (4 budgets,
+4 files, 5 mutations), `rederive` (118 marker rows), `sdlc-state` (55 cases, 22
+mutations), and `cosmetic` against TypeScript 5.9 and 6.0.3, nothing skipped. The
+guard suites ran before the reading passes; no file they read changed after.
+
+Mechanical: README tree 128 tracked files, none missing either way; manifest 46 of 46
+recomputed from committed content; the `{{` census in `sdlc-setup.md` only; one
+untagged template comment, the sanctioned one; the lens map 8 to 8.
+
+The reading passes were three agents with no part in the build, in parallel.
+**Fifteen findings, all from this release, all fixed in the session:**
+
+- *Template against itself and the commands (2):* the bookkeeping rule still said a
+  slice "reads the index whole" (and so did a comment in `close-out.template.sh`), and
+  step 6 still re-declared the licence for "steps 7–9".
+- *Update note (4):* the `A halt that sends work back` marker occurred twice in the
+  template and was re-pointed; the slice-loop fold named five steps as four and missed
+  steps 8 and 11; the Copilot model-policy choice the setup comment gained was not
+  offered to an updating project; and "run both verbs once, nothing is recorded" was
+  false of `license`, which writes a file — it is now proved by its empty-step refusal.
+- *Commands (8):* the mid-slice trigger and the rework row's checklist items were in a
+  command and not the template; the route word had no stated evidence and is now
+  marked the session's own statement; `not met — rework:` did not say it holds the PR;
+  the promised review tier was missing from the hand-back list; the one full-suite run
+  and the bare confirming runs had lost their shell and baseline; a project with no
+  state helper was not covered at the `context` call; and one sentence asserted that
+  `/end-phase` is typed into a fresh session.
+- *Ledger (1):* `/end-slice`'s read of the installed Copilot guard is a check and was
+  in neither list of invariant 13.
+
+Pre-existing and left, each noted: three older fold markers occur twice in the
+template (0.5.0, 0.29.0, 0.42.0; the helper counts lines, so none misreads);
+`{{CI_DESCRIPTION}}` is asked as the CI provider while two commands read that line for
+where CI runs; `/end-slice` says a docs-only slice skips step 3 and that step records
+the state "licence or not"; `end-phase.md` names `CLAUDE.template.md`, a kit-side file.
+
+### 113.6 Owed, in order
 
 The release `/kit-check` with all ten suites;
 the manifest by `sha256sum --text` and the workflow's four gates run locally; the

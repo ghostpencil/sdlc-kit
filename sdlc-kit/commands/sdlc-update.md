@@ -397,7 +397,7 @@ their release's note, which is how they were missed. A note dated before 0.32.0 
 | 0.45.0 | every decision and behavior is named in *Slices* | `Every decision and behavior is named` |
 | 0.45.0 | `plan-check` runs before approval | `mode reads the spec` |
 | 0.46.0 | a command reads the section it names, never the file | `never the whole file` |
-| 0.46.0 | a halt that sends work back has one shape | `A halt that sends work back` |
+| 0.46.0 | a halt that sends work back has one shape | `is not built in the session that asked` |
 | 0.46.0 | each command states its tier; `/end-slice` stays on the build's model | `stays on the model the slice was built on` |
 | 0.46.0 | nothing writes to the tree while the suite runs | `Nothing writes to the tree while the suite runs` |
 | 0.46.0 | the phase spec is written so a slice reads its own part | `a slice can read its own part` |
@@ -1100,8 +1100,9 @@ their release's note, which is how they were missed. A note dated before 0.32.0 
     and `.github/hooks/sdlc-state.py`, which gains two verbs. `license
     refactor|close-out "<step>"` declares a TDD-guard licence — the hand-moved file
     keeps working. `context` prints the session's context size on Claude Code and
-    `not available` elsewhere. Run both once after the copy and show the owner the
-    lines; nothing is recorded.
+    `not available` elsewhere. Run `context` once after the copy and show the owner its line. Prove
+    `license` by its refusal, which writes nothing: `license close-out ""` must exit 2.
+    Nothing is recorded.
   - **Copilot CLI, TDD guards installed — the guard cleared its state at every
     sub-agent.** A sub-agent's hook payloads carry their own `sessionId` and a
     `parentAgentId`; the guard read each as a new session and removed the parent's
@@ -1114,6 +1115,12 @@ their release's note, which is how they were missed. A note dated before 0.32.0 
   - **The guards' refusal text names the `license` verb** (both dialects) — the same
     walk-through. A resolved guard note in *Records* that tells the session to move a
     file gains the verb beside it: hand the owner that one clause.
+  - **Copilot CLI — one choice for *Model policy*.** `/end-slice` now stays on the
+    slice's model unless the policy names it as a moment to set the model. Put the
+    choice to the owner and record it in the policy text: the operator sets the model
+    before `/end-slice`, carrying the build's context at that tier, or the review runs
+    on the slice's tier, ratified with what that forfeits. A policy that already names
+    `/end-slice`'s review as operator-set keeps working as written.
   - **`CLAUDE.md` and `spec/PROJECT_INDEX.md` are project-owned: hand the owner three
     changes** from the templates — `CLAUDE.md`'s *Minimize Context* list (the index by
     its bounded sections) and its `spec/PHASE_NN_*.md` row (a slice reads its own row
@@ -1121,8 +1128,9 @@ their release's note, which is how they were missed. A note dated before 0.32.0 
   - **Rules to fold from `templates/SDLC.template.md`** — step 4's table carries nine
     new 0.46.0 rows. The largest is slice-loop steps 5 and 10: the close-out runs the
     gate's no-test steps first and **the suite once, at the commit step**; steps 7 and
-    9 confirm a fix with a bare run of its tests, and step 6's licence now covers
-    steps 7 through 10. Folding those four steps together is one decision.
+    9 confirm a fix with a bare run of its tests, step 8 watches the pinning test fail
+    and not the suite, step 6's licence now covers steps 7 through 10, and step 11's
+    scope reads 5–10. Folding steps 5–11 together is one decision.
   - **One rule is removed**: *a ratified test is checked against the phase's own
     harness* (0.44.0) found nothing in seven arcs and left the template; its row left
     step 4's table. A spec that folded the clause (`harness decisions cannot`) may drop
@@ -1133,7 +1141,7 @@ their release's note, which is how they were missed. A note dated before 0.32.0 
     `spec/SDLC.md` by section and its steps state the new order themselves, so a
     session will run the suite once whatever an unfolded slice loop says: the file and
     the command then disagree, the file is supposed to win, and nothing makes it.
-    Fold steps 5–10, or record the reworded-on-purpose answer knowing that.
+    Fold steps 5–11, or record the reworded-on-purpose answer knowing that.
 - **Project-owned hook scripts: walk the owner through every template change, and
   offer to apply it — with review.** Five scripts are instantiated from templates and
   then owned by the project: `.github/hooks/sdlc-gate.sh` (from
