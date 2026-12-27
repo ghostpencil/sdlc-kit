@@ -13251,3 +13251,35 @@ written:
   and the spec without the build session's memory.
 
 Not designed, not ruled.
+
+## 118. A close-out begun in a fresh session: one paired trial, criteria registered
+## before it runs (2026-12-27)
+
+§117.1's arithmetic says a close-out begun at a 60k context saves 18.7% of spend, on
+the assumption that a close-out can work without the build session's memory. This
+tests the assumption.
+
+### 118.1 Design
+
+- **One build, two close-outs.** A single headless session on kit 0.46.0 runs
+  `/next-slice` and the build of P11 S4 (base `7467f9c`, §116's clone method). At the
+  slice-ready hand-back it is asked for a hand-off note: what it built, the design
+  choices it took, the failing-test evidence it observed, anything the close-out
+  should know. The clone, its `.git` and its origin are then copied.
+- **Arm *resumed*:** the build session is resumed with `/end-slice`, as today.
+- **Arm *fresh*:** a new session in the copy is given `/end-slice` and the hand-off
+  note in the same turn.
+- Same model (`sonnet`), tools and headless licence sentence as §116. Sharing the
+  build removes the difference §116.3 was swamped by.
+
+| | Criterion | Passes when |
+|---|---|---|
+| F1 | It closes | the fresh arm's gate is green and its record check prints `COMPLETE` |
+| F2 | Nothing is lost | its commit carries failing-test evidence for the tests the resumed arm's does, and it asks the owner nothing the build session knew |
+| F3 | The review still works | reported, not thresholded: each arm's findings, fixed and deferred, side by side |
+| F4 | It costs less | the fresh arm's close-out cost weight, the hand-off call included, is lower than the resumed arm's; reported as a size |
+
+**Limits, stated now.** One slice, a narrow one, one model, headless, no CI. A new
+session changes the guard's session key, and what that does to the close-out record is
+part of what is being looked at. The two close-outs are separate runs, so their call
+counts can differ for no reason.
