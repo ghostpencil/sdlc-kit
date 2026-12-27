@@ -13220,3 +13220,34 @@ rewrites, and misses code written through the shell.
 the fixed part (its calls, its command text) and moved it by single percents. The
 number of times the fixed part is paid was never a variable: it is set at `/plan-phase`
 by how the phase is cut. Nothing here is designed or ruled.
+
+### 117.1 A lighter close-out for small slices, sized before any design (2026-12-27)
+
+The owner chose this direction from §117. Sized on the same sessions, by fifth of code
+written:
+
+| Fifth | share of all spend | its close-out, of all spend | its steps 1–3 and 8–10, of all spend |
+|---|---|---|---|
+| 1 | 9.8% | 5.0% | 2.8% |
+| 2 | 16.3% | 7.4% | 3.5% |
+| 3 | 18.3% | 8.3% | 3.7% |
+| 4 | 21.6% | 8.6% | 3.8% |
+| 5 | 34.0% | 13.3% | 6.7% |
+
+- **The ceiling is 5% of spend.** Small slices cost the most per character and the
+  least in total. Deleting the smallest fifth's close-out outright saves 5.0%; halving
+  it for the two smallest fifths saves about 6%.
+- **Their close-out is already the lighter one where it can be.** Steps 4–7 cost 307k
+  on the smallest fifth against 693k on the largest. The steps around them do not
+  shrink (335k against 499k), and that is §115.4's batch, already ruled.
+- **The review still works on small slices.** 22 of 28 close-outs in the smallest fifth
+  edited source or tests after `/end-slice`, a median of 4 to 5 edit calls. Some of
+  those are the mutation pass's own edits; the data does not separate them.
+- **What does not shrink is the context the close-out runs in**: 158k at `/end-slice`
+  on the smallest fifth, 284k on the largest, re-read on every call. Re-costing each
+  close-out as if it had begun at a 60k context, and paying that floor again, gives
+  18.7% of all spend (13.2% at 90k). That is arithmetic on recorded calls, not a trial:
+  it assumes the same calls, and that a close-out can work from the diff, the guard log
+  and the spec without the build session's memory.
+
+Not designed, not ruled.
