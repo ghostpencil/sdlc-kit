@@ -13123,9 +13123,8 @@ green (3,098 and 3,107 passed, 3 skipped each).
 **Why S2 shows no fall.** S2 builds eight decisions and two behaviors spread through a
 35.9k spec. The 0.46.0 arm read the file by section, as the command says, and the
 sections it needed were all of them. The index read did fall by about 13k characters,
-and the arm skipped `TESTING.md`, but it read about 20k more source through the shell
-than the other arm read through Read, and the two arrived at their first write within
-3% of each other. A section read saves what the slice does not need. S4 needed a third
+and the arm skipped `TESTING.md`, but each arm then read over 100k characters of
+source and tests, and the two arrived at their first write within 3% of each other. A section read saves what the slice does not need. S4 needed a third
 of the spec; S2 needed the whole of it.
 
 **Why S2 cost more on 0.46.0.** None of it traces to the release. The arm made 97 calls
@@ -13174,8 +13173,8 @@ there; `git status` in the real bench is clean.
 - **What the pair supports.** The section reads save context in proportion to the part
   of the spec a slice does not use: about a quarter of the context on a narrow slice,
   nothing measurable on a slice that spans the spec. The smaller close-out command
-  holds on both (27k characters fewer on each close-out call) and is a few percent of a
-  slice at most.
+  shows on both (command and skill text entering at close-out: 27k characters fewer on
+  S4, 12k fewer on S2) and is a few percent of a slice at most.
 - **What it does not support.** A figure for what 0.46.0 saves per slice. With one
   pair each way and a 30-call difference in what the arms chose to build, the run-to-run
   spread is as large as the effect. §113.4's own criterion, the bench's Phase 12
