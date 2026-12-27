@@ -216,7 +216,16 @@ Everything the previous refresh listed as held has shipped or closed: the docs-o
 slice (0.32.0), §78 (0.31.1/0.31.2), §79 and §79.4 (0.31.3, 0.32.0), COSMETIC
 (0.34.0/0.34.1), and §77's residue, whose docs pass now asserts on the median (§82.10).
 
-**Standing inputs:** no issue is open. Issues #23–#26 (the fourth adopter's first four
+**Standing inputs:** three issues are open — #28 (the fourth adopter's Phase 07 retro),
+#29 (tests as planning evidence) and #30 (the token-cost profile, owner-ranked high) —
+triaged in §109 (2026-12-27) and ruled the same day (§109.8, item 9 excepted); the
+probe it asked for is §110, ruled in §110.8, with a Copilot guard defect nobody filed
+(§110.2); the fresh-context close-out trial it sent on is §111, run the same day — the
+route failed its value criterion and was dropped; the trim batch takes close-out first
+and gains a `license` verb for the state helper (§111.5).
+All four adopters are on 0.45.0;
+the bench has closed Phases 05–11 since §104 and that reading is owed (§109.7 item 11).
+Issues #23–#26 (the fourth adopter's first four
 arcs) were triaged in §103 (2026-12-02), built as 0.44.0 (§105), filed as the
 fourteenth–sixteenth field reports and closed with replies (§106.6–§106.7); all four
 adopters are on 0.44.x. Issues #21 and #22 (2026-11-28, the first adopter's `CLAUDE.md`
@@ -11560,3 +11569,796 @@ entries, and `plan-check` present in the shipped checker. The local branch is de
 Owed: the four adopter updates (the bench 0.44.0 → 0.45.0, the other three 0.44.1 →
 0.45.0), each running `plan-check` once on its latest phase spec and showing the owner
 the line.
+
+
+---
+
+## 109. Issues #28–#30 triaged — the cost profile holds on a third source, its two
+## largest savings are smaller or harder than filed, and the phase spec, not the index,
+## is the largest thing a slice loads — 2026-12-27, rulings owed
+
+Three issues from the fourth adopter, open and unanswered until now, verified against
+the tree at `cd77db4` (0.45.0), against the four adopters' clones (TFit `4393d6a`, the
+bench `0ae0495`, chainmail `c854d03`, ai-news `98313df`), and against the session
+transcripts still retained on this machine.
+
+| issue | filed | what it is | kit | shape |
+|---|---|---|---|---|
+| #28 | 2026-12-09 | the bench's Phase 07 retro | 0.45.0 | six findings and seven smaller items |
+| #29 | 2026-12-19 | a proposal from an experiment review | 0.43.1 | one finding, two changes |
+| #30 | 2026-12-27 | a cost profile of the lab's runs and of TFit's sessions | 0.43.1–0.45.0 | seven findings, owner-ranked high |
+
+**#30 is the one the owner ranked, and an adopter is waiting on it.** The bench's index
+reads "nothing in this repo until the owner releases the trimmed kit (sdlc-kit#30)", and
+its next phase re-runs the experiment on that release. So this section takes #30 first
+and gives #28 and #29 their verdicts after it.
+
+**The three themes.** #28: *the process measures what it guesses only when a guess fails
+loudly.* #29: *the plan attacks what was written down, and does not open the tests.*
+#30: *the context carried per call is the cost, not the checks.* The triage adds one
+thing to the third: **the kit's only size control measures the adopter's files and none
+of its own.** `docs-check`'s `loaded size:` line reads the index, the instruction files
+and *Records*. It does not read the command file that every invocation loads, or the
+phase spec that every slice reads, and those two are the largest named items in a
+slice's orient step (109.1).
+
+### 109.1 #30's numbers, measured again here
+
+The issue's dollar figures come from a pricing pass over archived transcripts that is
+not in either repository. Three things were checked independently.
+
+**The files it names.** TFit's `CLAUDE.md` is 35.7 KB (filed: 34), its index 42.1 KB,
+its `TESTING.md` 24.1 KB. `end-slice.md` is 48,530 bytes and `end-phase.md` 52,313.
+All as filed.
+
+**Command size by release** (bytes, from the tags):
+
+| | 0.2.0 | 0.10.0 | 0.20.0 | 0.30.0 | 0.40.0 | 0.45.0 |
+|---|---|---|---|---|---|---|
+| `next-slice.md` | 2,478 | 6,166 | 7,998 | 11,934 | 15,857 | 18,652 |
+| `end-slice.md` | 2,885 | 7,470 | 19,520 | 28,879 | 42,038 | 48,530 |
+| `end-phase.md` | 3,449 | 10,276 | 17,261 | 33,239 | 38,239 | 52,313 |
+| `plan-phase.md` | 6,380 | 9,178 | 10,907 | 13,950 | 14,849 | 20,408 |
+| `SDLC.template.md` | 6,771 | 18,545 | 37,820 | 68,607 | 89,149 | 104,976 |
+
+The four daily commands together are 139.9 KB, nine times their 0.2.0 size. Across the
+eleven releases sampled only one cell went down: `end-slice.md` lost 180 bytes between
+0.35.0 and 0.40.0. SIMP (0.10.0) and the retirements of 0.38.0 and 0.41.0 did not bend
+the curve, and one reason is visible in the text: a retired rule leaves a paragraph
+saying it was retired.
+
+**Context per slice session**, from the main-thread `usage` blocks of every retained
+transcript whose first command is `/next-slice` (input plus both cache counts, in
+tokens, medians):
+
+| | sessions | at start | at first edit | at `/end-slice` | largest |
+|---|---|---|---|---|---|
+| TFit (retained: 2026-11-27 and -28) | 8 | 134,617 | 209,796 | 264,592 | 297,901 |
+| the bench's own development | 160 | 66,623 | 125,152 | 210,177 | 259,787 |
+
+TFit's eight are not the issue's 66: the retained set is a different and smaller window.
+They agree with it all the same (filed: 127k, 192k, 235k, 290k). **The bench's own
+development sessions are a third source the issue did not cite**, twenty times larger
+than the TFit sample, and they show the same shape from half the starting size.
+
+**What enters before the first edit**, by source, as characters of tool output and
+command text per slice session:
+
+| | TFit (8) | the bench (160) |
+|---|---|---|
+| the phase spec, through Read or the shell | 39,007 (22%) | 30,898 (24%) |
+| the index, the same two routes and Grep | 29,650 (17%) | 17,389 (14%) |
+| `next-slice.md` itself | 15,739 (9%) | 17,639 (14%) |
+| `TESTING.md` | 15,906 (9%) | 9,763 (8%) |
+| shell output not attributable to one file | 34,584 (20%) | 23,844 (19%) |
+| everything else | 39,460 (23%) | 28,885 (22%) |
+| all | 174,346 | 128,418 |
+
+Limits: characters, not tokens; tool results and the command text only, so the model's
+own output and its tool-call arguments are not in it; shell calls are attributed by the
+first file name found in the command. `spec/SDLC.md` is not a cost here. The bench
+opened it before the first edit in 9 of 160 sessions and never whole, though TFit's is
+326 KB.
+
+### 109.2 #30, finding by finding
+
+**1 — nothing bounds or reports the context a slice carries. STANDS, and the largest
+item is not the one it leads with.**
+- The premise is the kit's own text. `templates/PROJECT_INDEX.template.md` says "This
+  file is read whole at every slice". `plan-phase.md` step 5 says "Keep the spec lean
+  enough to be read whole at every slice". `next-slice.md` step 1 says "read it".
+- The phase spec is the largest named load on both adopters (109.1), and nothing
+  measures it. The bench's Phase 10 spec is 75.9 KB and its arc ran fourteen slices;
+  TFit's largest is 49.8 KB. §107.2 already counted this cost against the full clause
+  map and did not turn the count on the rule that causes it.
+- The index is second. `IDX_MAX` is 64,000 bytes, so TFit's 42 KB reads `within`: the
+  0.42.0 budget is a ceiling on growth, not a statement of what a slice needs. On TFit
+  7 of 8 slice sessions read the index through the shell and one through Read; on the
+  bench 116 of 160 read it whole through Read.
+- Reading by section is the right fix for the index, and the two sections `/next-slice`
+  step 1 names are already marked *bounded*. The spec half needs a shape decision:
+  a slice row cites `D7 (run)`, so "the entry for the slice plus the sections it names"
+  means the cited items, which `plan-check` already knows how to find.
+- **"Reports the context size where the CLI exposes it" is unverified.** No command
+  step in the kit reads the session's own context, and whether either CLI lets a
+  command step read it was not probed. The transcript holds the number (109.1 was read
+  from it), but a command step has no recorded way to find its own transcript. It is a
+  probe before it is a design (§31.10's order).
+
+**2 — `/end-slice` inherits the build context. STANDS; the fix is two changes of
+different risk, and one of them is an execution-model change.**
+- The premise holds on the larger sample: the bench's `/end-slice` starts at a median
+  210k tokens.
+- **The review half is already permitted.** `skills/diff-review/SKILL.md` *Notes*:
+  "Running the two axes as parallel sub-agents is a legitimate optimization where the
+  CLI supports it". The reviewer is read-only by its own contract, so nothing it does in
+  a subagent touches the guards. What is missing is a command that asks for it and a
+  `lenses:` provenance word, as `verify:` has.
+- **The mutation half writes to the tree from a subagent.** Its writes are production
+  writes under the close-out licence. The licence, the stop guard and the guard's state
+  are session-scoped (§40–§44), and whether a subagent's edit meets the same hooks, the
+  same session id and the same licence file is unmeasured on either CLI. A mutation
+  left in the tree by a subagent that died is the worst outcome step 5 names.
+- **§14 is the standing precedent.** The slice-runner trial moved work across a spawn
+  boundary and closed without shipping; its criterion 3, gate results surviving the
+  boundary un-summarized, read "conditional pass, degrading". Step 4's triage rule is
+  "verify each one against the source before it enters any pile", and findings arriving
+  as a subagent's summary are the same boundary. Execution-model changes ship on
+  evidence, with a pre-registered value criterion (§4, §5).
+- **What ties `/end-slice` to the build session is one thing: the running RED record**
+  (`next-slice.md` step 4, "a running record kept for `/end-slice`"). It lives in the
+  session's context and nowhere else. Where the guards are installed the guard log
+  already holds every counted red. Were the record a file, `/end-slice` could run after
+  a `/clear`, which resets the whole close-out and needs no subagent. That is also an
+  execution-model change, and it is named here because the filed fix is not the only
+  route to its own goal.
+- The filed saving is small: "about 12% of `/end-slice`" on a long project, after
+  finding 1 is fixed.
+
+**3 — rework at acceptance is done inside `/end-phase`. HALF STANDS: the rule exists
+and has no shape.**
+- `end-phase.md` step 3 ends: "Findings become fix commits (through the gate again).
+  Large findings mean a new slice — stop and say so." So the fix path does not have to
+  stay in the session, as filed. What the sentence lacks is everything that would make
+  it happen: what "large" is, that the session records the verdict and stops, that the
+  owner clears and types `/next-slice`, and what `/end-phase` does when it is typed the
+  second time.
+- The evidence is one run, of a trimmed kit (123 calls, 80k to 270k tokens).
+- It does not add a halt. The acceptance halt ends with a verdict either way, and a
+  second `/end-phase` asks halt 4 again for the items the fix touched. "Five halts and
+  no sixth" (§57) is untouched, the same reasoning §103.1 F used at the merge halt.
+- #28's smaller item *no shape for a halt that sends work back* is the slice-level
+  twin, and the lab's friction log has it four times. One rule should cover both.
+
+**4 — command files are large and grow every release. STANDS; the saving is overstated
+and the fix has to say where the text goes.**
+- The growth is 109.1's table. Nothing in `KIT_INVARIANTS.md`, `/kit-check` or
+  `tools/shipped-lint-check.py` reads a command file's size.
+- **The saving is not "about 12k tokens per close-out invocation".** That is the whole
+  of `end-slice.md`. A keyword count of sentences carrying an incident, a version or a
+  transition note gives 13.8 KB of `end-slice.md`'s 48.5 (28%), 12.5 of `end-phase.md`'s
+  52.3 (23%), 5.6 of `plan-phase.md`'s 20.4 (27%) and 3.7 of `next-slice.md`'s 18.7
+  (19%). That is a floor on what moves without rewriting an instruction, and about 3.5k
+  tokens for `/end-slice`, not 12k. Reaching further means restructuring the
+  instructions themselves.
+- **"Move it to reference files" has no home as filed.** `reference/` is not installed;
+  only `REVIEW_LENSES.md` is, into `.claude/commands/`. A new installed file is an
+  install-path change with six homes (setup step 5, `/sdlc-update`, both READMEs,
+  `COPILOT.md`, the manifest). The alternative needs none: the incident behind a rule
+  already lives in `CHANGELOG.md`, in this file and in the field reports, and the rule
+  itself is stated in `spec/SDLC.md`, which the session reads by section.
+- **Trim the commands, leave the template.** The commands are kit-owned and replaced
+  verbatim at update, so every adopter gets the saving by updating. The template is
+  instantiated into a project-owned file that `/sdlc-update` folds by 110 marker rows;
+  trimming it is a different and larger job, and the transcripts say `spec/SDLC.md` is
+  not where the cost is.
+- A budget is a check that runs, which is this lineage's preferred kind (the twelfth
+  report). It belongs in `tools/shipped-lint-check.py`, where `/kit-check` already
+  runs it.
+
+**5 — the interview and sweeps do not scale to the request. STANDS as a description;
+the evidence is the benchmark's, and the fix meets the prime directive.**
+- `plan-phase.md` step 3: "Keep going until a full round surfaces nothing new. Cover,
+  minimum:" six areas. Step 4 runs eight sweeps, each "its own parallel read-only
+  subagent", and "Sweep agents analyze, so they inherit the session model", which is
+  the planning tier. Nothing scales either to what the request already states.
+- Every case is a benchmark task with a complete written statement, and the issue says
+  so: 5% of spend on the long project. "The interview asks only what the sweeps could
+  not settle" inverts steps 3 and 4, and the prime directive is "never fill a gap with
+  an assumption". A written spec is still requirements, and the sweeps attack them.
+- Held with #29 (109.4): both change step 4, and both rest on the lab's tasks.
+
+**6 — the model policy does not steer the slice. STANDS, and the gap is one missing
+line.**
+- `plan-phase.md`, `end-slice.md` and `end-phase.md` each open with "check the model
+  policy recorded in `spec/SDLC.md`". `next-slice.md` does not mention a model, and it
+  is the one command the policy's Medium tier is written for.
+- TFit's recorded policy puts "the slice loop's TDD cycles" on `sonnet`; the issue
+  measures 93% of calls on the larger model. The bench's policy says the same, and its
+  own *Records* note that the owner's user settings pin the larger model.
+- `/end-slice`'s line points the other way: the review is the High tier, so a session
+  that follows both lines switches up at close-out with the whole build in context.
+- The filed fix is right, and cheap. "Says so when the session is on a different one"
+  needs the session to know its own model. Claude Code tells it; Copilot is unprobed,
+  so the line is "state the recorded tier" there.
+
+**7 — the close-out tail.** No change proposed and none taken.
+
+### 109.3 #28, finding by finding
+
+**1 — the suite runs twice a slice. STANDS, and it is a token cost as well as a wall
+time one.** `end-slice.md` step 2 runs "the steps recorded there, in order"; step 4 says
+"If fixes were applied, re-run the gate", and step 6 says the same. Nothing says the
+tree is still while a suite runs. The adopter's order (cheap steps at 2, the suite once
+on the final tree) is sound, and three things have to be true for it:
+- Step 3's close-out licence is declared "behind a counted green". With the suite
+  moved, that green is the build's last one, which the slice-ready hand-back implies and
+  the guard log shows.
+- Step 5 already confirms each restore "with a bare test run, not the gate", so the
+  mutation loop does not need the gate before it.
+- The command cannot name which recorded step is the suite (commands state no project
+  facts), so the rule is stated by kind: the steps that run no tests first, the step
+  that runs them once, after step 6.
+The second half, *nothing writes to the tree while the suite runs*, is this adopter's
+repo-write guard. As a kit rule it is one sentence in *The Gate*, and it costs nothing
+on a project whose suite takes a minute.
+
+**2 — slice size is estimated and never measured. STANDS, and it is a clock reading.**
+The size line's catch (§105.4) is "an owner splitting at approval or at the halt on a
+named outlier". Six scope-halt splits in one arc is the second half firing. The first
+half cannot fire when every estimate is low by the same factor, which is the finding.
+The observed number already has a mechanical source: `/end-slice` step 1 makes a pass
+over the guard log for the slice's window, and counted reds are in it. The commit's
+`RED:` lines are "one per behavior batch" and are not a cycle count.
+
+**3 — the strict pattern's stub cannot be written under deny. STANDS as filed.**
+`GATE_RECIPES.md` says the strict pattern "charges a stub … before the first counted
+red of every new module", and 0.44.0 shipped it without saying how the stub is written
+when a production write needs a counted red. The in-body import is a real counted red
+under the strict pattern (the table's "an exception in a test body"), and thirteen
+instances in nine slices took it. Naming it is the fix. It needs one proof case in the
+guard suites, because it becomes the sanctioned route.
+
+**4 — the half-way variants exempt the wrong codes. HALF STANDS.**
+- That the hook leaves no record of what it blocked stands: `claude-gate.template.sh`
+  writes no log. The guard doctrine says refusals are spoken, never log-only; a log
+  beside the spoken refusal does not contradict it.
+- Adding `ARG001`/`ARG002` on one adopter's prose count is the move the finding itself
+  argues against. Log first; fit the variant to the log.
+- The mypy codes it lists (`call-arg`, `attr-defined`, `arg-type`) are real type errors
+  in the general case. An opt-in variant that silences them at edit time is a larger
+  step than `name-defined` was.
+
+**5 — a mechanical shape for part names. DOES NOT SURVIVE AS FILED.** Run on the
+spec the finding is about, as approved (`c1b5c98`): four items are both cited by part
+and carry bold sub-labels. D4 prints *Ratification* and *Labelling*, as filed. D7
+(parts `generate`, `run`) prints all eight of its sub-labels, D8 four of five, D9 all
+twelve. That is twenty-six labels for one defect. The check is clean only where part
+names are the sub-labels, and three of the four items were not written that way. What
+survives is smaller: `plan-check` can print, for an item cited by part, how many bold
+sub-labels it has and how many parts cite it (`D4: 4 sub-labels, 2 parts`), at the
+approval where the owner already reads the split. A count the owner sees, not a verdict.
+
+**6 — the friction log narrates recurrences. STANDS; one half touches a ruling.**
+- The one-line shape is stated and the entry reached about 3,000 characters. The
+  `loaded size:` line is the observer that would have shown it, and it read `within`.
+- A counter in place of appended prose, and a `routed to backlog #N` disposition, are
+  both small and both stand. The second closes a real hole: an entry fixed on the
+  project side stayed `RULING OPEN` for three phases.
+- Escalating a friction entry at its third recurrence is the gotcha rule applied to the
+  friction log. §87.7 ruling 7 left R3.8's aging rule unchanged when TFit skipped its
+  retros ("no rule change, by ruling"). This is the same premise on a second adopter,
+  whose owner has now asked for the rule. It is put again, not assumed.
+
+**7 — the smaller items.**
+- *Mutations draw hook blocks beyond `F841`.* Stands: step 5 names one collision and a
+  page of reasons for it. The general sentence replaces the page, which is finding 4 of
+  #30 as well.
+- *Halt scripts fail on their first real run.* Stands. One clause in `end-phase.md`
+  step 3: the command's own output path is run once before the owner is handed it.
+- *Contract citations by line number shift.* The stable id already exists: every
+  contract entry carries `(P<NN> D<M>)`. `PC:NN` is this adopter's convention. One
+  clause in `plan-phase.md` says to cite an entry by that tag.
+- *A docs-only slice that delivers a sweep.* Stands, and it is a contradiction in one
+  file: step 1 writes `mutation: none — no new guards` "without being walked", and step
+  5's third case says `mutation: none` is wrong for a slice whose deliverable is a check.
+- *No shape for a halt that sends work back.* With #30 finding 3.
+- *A captured fixture's line endings.* One adopter, one instance, in the *test-double
+  fidelity* lens. Held.
+- *`not exercised:` deferred to a planned halt.* The design working. No change.
+
+### 109.4 #29 — tests as planning evidence. HELD, on its own stated limits
+
+The description is accurate: step 4's sweeps are read-only, the only instruction to run
+anything is the feasibility paragraph, and the preserved-contract sweep carries what the
+contract lists. The proposal then says what it does not show: the evidence is one
+benchmark task built by removing a feature; no case on any kit project of a phase
+breaking a test-pinned behavior the gate did not then catch; no run has tried the
+change. A rule argued from that alone "would tune the kit to the benchmark", in its own
+words. The conditional baseline run is the better half. Its first condition (no green
+baseline at the planning commit) is an Existing Project adoption, where setup already
+establishes one. Held with #30 finding 5, to be read together when the lab's Phase 12
+has run the experiment on a kit that changed.
+
+### 109.5 What the triage adds
+
+1. **The kit measures the adopter's loaded files and not its own** (the theme above).
+   `loaded size:` should not grow a fourth number for this; the command budget is a
+   kit-side release check, and the phase spec's size is one line `plan-check` can print
+   at approval, where trimming costs nothing.
+2. **`next-slice.md` is 9–14% of what orient loads** and is not in finding 4's list,
+   which names the two close-out commands.
+3. **`/next-slice` is the only daily command silent on the model** (finding 6's actual
+   gap), and `/end-slice` asks for the larger one at the session's largest context.
+4. **The running RED record is the single reason `/end-slice` cannot follow a
+   `/clear`** (finding 2).
+5. **A retirement makes a command longer.** Every retired rule since 0.38.0 left a
+   paragraph in the command saying what it was and when it went. Those paragraphs are
+   `/sdlc-update`'s and the changelog's to carry.
+
+### 109.6 Collisions with standing decisions
+
+- **Execution-model changes ship on evidence** (§4, §14) — #30 finding 2's mutation
+  half, and the `/clear` route beside it. Probe, pre-registered criteria, trial.
+- **Five halts and no sixth** (§57) — #30 finding 3 does not collide (109.2).
+- **§87.7 ruling 7** — #28 finding 6's escalation.
+- **The prime directive of `/plan-phase`** — #30 finding 5.
+- **§107.3's "nothing mechanical owns clauses"** — #28 finding 5, which the measurement
+  bears out.
+- **§16** — every row below that adds a rule gets its catch criterion at build. The
+  rows that only remove text or reorder steps owe none; their failure condition is the
+  budget check reading over.
+
+### 109.7 Dispositions put to the owner
+
+1. **A trim batch now, on what needs no probe.** *Recommended: yes, as the next
+   release, in this order of saving:*
+   - `/next-slice` reads the index's *Phase* and *START HERE* sections and the slice's
+     own row with the items it cites; the rest by search (finding 1, without the
+     context report).
+   - The four daily commands lose their incident, version and retirement sentences,
+     against a byte budget checked by `shipped-lint` (finding 4; 109.5 items 2 and 5).
+   - `/next-slice` states the recorded slice tier, and `/end-slice`'s model line is
+     reworded so it does not ask for a switch up at full context (finding 6).
+   - The suite runs once per close-out, on the final tree (#28 finding 1).
+   - Acceptance rework and a halt that sends work back get one stated shape (finding
+     3; #28's smaller item).
+2. **The command budget's number.** Today's sizes are 18.7, 48.5, 52.3 and 20.4 KB.
+   *Recommended: set each budget at what the trim produces plus a tenth, so the check
+   starts green and the next field report has to remove a line to add one.* The
+   alternative is a round target set before the trim (for example 30 KB for each
+   close-out command), which decides the size before knowing what it costs.
+3. **Where the removed text goes.** *Recommended: nowhere new.* It is already in
+   `CHANGELOG.md`, the field reports and this file; no installed reference file. The
+   alternative is an installed rationale file per command, with the install-path work
+   109.2 lists.
+4. **Review in a fresh context** (finding 2, the read-only half). *Recommended: in the
+   trim batch as an option the command names, with a `lenses:` provenance word, and
+   read on its first two arcs against a stated criterion: no finding class the inline
+   route catches goes missing.* It is permitted today and never asked for.
+5. **Mutation in a subagent, or `/end-slice` after a `/clear`** (finding 2, the
+   writing half). *Recommended: neither built now. One probe section first — what a
+   subagent's write meets on each CLI, and what the RED record needs to be a file —
+   then a pre-registered trial of whichever the probe favors.* The filed saving is 12%
+   of one command.
+6. **The context report** (finding 1's last bullet). *Recommended: with the probe in
+   item 5.*
+7. **#30 finding 5 and #29.** *Recommended: both held until the lab's Phase 12 reads
+   the trimmed kit.*
+8. **The rest of #28**, as one small batch with or after the trim: the observed size
+   beside the estimate, read from the guard log (2); the in-body import named, with its
+   proof case (3); the hook's block log, and no new exempt codes until it has been read
+   (4); the sub-label count at approval in place of the filed check (5); the recurrence
+   counter and the `routed to backlog` disposition (6); the four small text fixes (7).
+   *Recommended: after the trim, so each lands in a command that already has its
+   budget.*
+9. **Friction escalation at the third recurrence** (#28 finding 6), against §87.7
+   ruling 7. *No recommendation: it reverses a ruling on a second adopter's evidence,
+   and that call is the owner's.*
+
+And by precedent, without a ruling of their own:
+
+10. **#28 becomes `FIELD_REPORT_2026-12-09.md`**, the seventeenth, generalized, with
+    its README row and `CLAUDE.md` paragraph (§84.7(5)). #29 is a single proposal and
+    stays an issue. **#30 is put to the owner**: it is labelled a field report and is
+    the evidence for a batch, as the sixth report was; it is also not a retro.
+11. **The clock reading is owed and is its own section.** The bench has closed Phases
+    05–11 since §104, seven arcs since its updates of 2026-12-03, with one retro filed
+    (Phase 07). Those are the first arcs under the 0.44.0 and 0.45.0 rules. It is read
+    before the trim batch is tagged, because the trim removes text the reading may
+    retire anyway.
+
+**Owed, in order:** the rulings above; the clock reading; the trim batch and its
+release `/kit-check`; the four adopter updates; the bench's before-and-after profile
+(its own `START HERE` step 2), which is this batch's acceptance evidence; then replies
+on #28–#30.
+
+### 109.8 Ruled 2026-12-27
+
+Items 1–8 as recommended: the trim batch is the next release; each command's budget is
+what the trim produces plus a tenth; the removed text gets no new installed home; review
+in a fresh context ships in the trim batch as a named option with its two-arc criterion;
+mutation in a subagent, `/end-slice` after a `/clear` and the context report go to a
+probe first; #30 finding 5 and #29 are held until the lab's Phase 12; the rest of #28
+follows the trim as its own small batch. **Item 9 is not ruled** — no recommendation
+was on the table for it (the §103.6 precedent), so friction escalation at the third
+recurrence stays out of both batches and is put again. Item 10's open half (whether #30
+becomes a report file) is not ruled either. The owner asked for the probe to be run in
+this repository the same day; it is §110.
+
+---
+
+## 110. The probe §109.7 asked for — a subagent's write is the parent's session on
+## Claude Code and a new one on Copilot, where it wipes the guard's state; the
+## close-out is 42% of a slice session, and the `/clear` route reaches all of it —
+## 2026-12-27, rulings owed
+
+§109.8 sent three questions to a probe before any design: what a subagent's write meets
+on each CLI, what the RED record needs in order to be a file, and whether a command step
+can read its own context size. Run the same day, in scratch repositories and in the
+standing Copilot bench (§29.3). Nothing in the kit changed. Versions: Claude Code
+2.1.358, Copilot CLI 1.0.103, both on Windows 11 launched from Git Bash.
+
+### 110.1 A subagent's write, on Claude Code
+
+A scratch repository carried the kit's own `tdd-guard-claude.template.py`, instantiated
+with the proof suite's values and armed, beside a hook that logged every payload. Three
+`claude -p` sessions, each delegating to one `general-purpose` subagent.
+
+- **The subagent's tool calls fire the project's hooks with the parent's `session_id`.**
+  `PreToolUse` and `PostToolUse` both fire, and the payload adds `agent_id` and
+  `agent_type`. The guard reads `session_id` only, so it sees one session.
+- **With no licence, the subagent's production edit is denied**, and the subagent
+  receives the guard's own message verbatim. Log: `DENY production write without
+  observed red: pay.py`.
+- **With the parent's close-out licence declared, the subagent's edits pass.** Log:
+  `OK production write (close-out license: close-out: mutation check): pay.py`, twice
+  (the mutation and its restore). The parent's counted green stood behind it.
+- **The subagent's test runs were not counted.** It ran `cd "<path>" && python -m
+  pytest -q` both times, and the guard logged `test run NOT counted (compound command`.
+  A fresh subagent has not read the bare-command rule, so its brief has to carry it.
+  One run on the small model; the shape is the point, not the rate.
+- **The subagent's end fires `SubagentStop`, not `Stop`.** The kit wires nothing to it.
+- **The parent's `Stop` can fire while the subagent is still working.** In the first
+  run the log reads `stop: clean` four seconds before the subagent's denied edit. A
+  stop guard can therefore read the tree in the middle of a subagent's mutation.
+- A side finding: in `-p` mode a shell write under `.git/` is refused as "a sensitive
+  file", so a licence cannot be declared from the shell tool in a non-interactive run
+  without a permission rule. The licensed run declared it through a script outside the
+  repository. The first licensed run failed on exactly this, and read at first as the
+  guard denying a licensed write.
+
+So on Claude Code the mechanism works: one licence covers a subagent's mutations.
+
+### 110.2 A subagent's write, on Copilot — and a defect in the shipped guard
+
+The bench repository carries an older install of the Copilot guard in logging mode. A
+temporary hook file logged payloads and was removed afterwards. One `copilot -p`
+session, the parent editing one file and a `task` sub-agent editing another (16.4 AI
+credits).
+
+- **The sub-agent's hook payloads carry its own `sessionId`**, equal to its `agentId`,
+  and a `parentAgentId` equal to the parent's `sessionId`. `preToolUse` and
+  `postToolUse` fire inside it.
+- **The sub-agent's end fires `agentStop` with the sub-agent's `sessionId`**, and then
+  `subagentStop` with the parent's. So the kit's stop check runs at every sub-agent's
+  end.
+- **The guard read each id as a new session and cleared its state, twice:**
+
+  ```
+  [pre-write]  new session 1b01c036… - previous observations cleared     (the sub-agent's edit)
+  [stop-check] stop: clean (no production write or test edit this session …)
+  [stop-check] new session b5640566… - previous observations cleared     (back in the parent)
+  ```
+
+- **The current template does the same.** `templates/tdd-guard.template.sh` keys its
+  reset on `sessionId` alone and, on a new one, removes `red-observed`,
+  `green-observed`, `last-test-edit`, `refactor-license`, `close-out-license` and the
+  rest. The reset runs in every mode, so a sub-agent that edits nothing still triggers
+  it from its own `agentStop`.
+
+**This is a defect in 0.45.0, and nobody filed it.** On Copilot, any sub-agent
+dispatched during a slice wipes the parent's observed red, its counted green and both
+licences. `/plan-phase`'s sweeps are harmless, since no slice state exists then. The
+exposed step is `/end-slice` step 4: `diff-review`'s *Notes* call a sub-agent fan-out "a
+legitimate optimization where the CLI supports it", and on Copilot that fan-out would
+clear the close-out licence step 3 had just declared. The one Copilot adopter has run
+no arc since August, so it has not been seen in the field. It also answers the question
+`reference/COPILOT.md` records as unmeasured ("whether the kit's hooks fire inside
+`/fleet` sub-agents at all"): they fire, under a different session id.
+
+The fix is small and has a clear shape: the session is `parentAgentId` where the
+payload has one and `sessionId` otherwise, and a stop check stands down for a payload
+that carries `parentAgentId`. It touches a shipped hook, so it carries proof cases in
+`tools/tdd-guard-check.py`.
+
+### 110.3 What `/end-slice` takes from the build session
+
+Read from `end-slice.md` and `next-slice.md` as shipped. Everything the close-out needs
+is either already on disk or derivable from the diff, except four things:
+
+| What | Where it lives today | What a file would need |
+|---|---|---|
+| The RED record | the session's context ("a running record kept for `/end-slice`") | the command, the failing test's line and the exit code per red |
+| Friction, gotchas and workarounds the slice met | the session's memory, asked for at step 9 | a line written when it happens |
+| The docs-only declaration | one line said at `/next-slice` step 4 | re-derivable: the spec's ratified `none` plus step 1's own confirmation |
+| The impact preview, for "did the footprint change" | `/next-slice`'s hand-back | the block saved when it is printed |
+
+- **The guard log holds two of the RED record's three parts.** Its line is `RED observed
+  (exit 1): python -m pytest -q tests/unit/test_headline.py`. The commit line adds the
+  failing test and its line number, and the characterization marker. The bench's log
+  holds 1,795 such lines. The guard has the run's output in hand when it writes the
+  line, so the third part is a guard change, with proof cases, where guards are
+  installed. A project without guards has no log and needs the command to write the
+  record.
+- **A `/clear` is a new session to the guard.** All 160 bench slice transcripts open
+  with `/clear`, each its own session id. The close-out licence needs a counted green in
+  the session that declares it, so a close-out after a `/clear` starts with one bare test
+  run. A targeted run counts.
+- **Friction is the part with no mechanical source.** The hook's blocks are not logged
+  (#28 finding 4), and a workaround leaves no trace. A fresh close-out session would
+  write fewer friction lines unless the build session writes them as they happen.
+
+### 110.4 What each route could save
+
+From the main-thread `usage` blocks of the bench's slice transcripts that reached
+`/end-slice`, and TFit's:
+
+| | sessions | calls in the close-out | build context carried in | close-out's share of the session |
+|---|---|---|---|---|
+| the bench | 150 | 85 (median) | 143,972 tokens (median) | 42% |
+| TFit | 7 | 78 | 131,220 | 35% |
+
+*Share* is of all input tokens the session processed, cache reads included. Removing
+the build's accumulated context from every close-out call, floored at the session's
+starting size, cuts the close-out's input tokens by **59% on the bench and 49% on TFit:
+25% and 17% of the whole slice session.** That is an upper bound. A fresh session
+re-reads the diff, the slice's spec row and the command, and processed tokens are not
+dollars (a cache read is the cheapest kind).
+
+- **The `/clear` route reaches the whole bound**, every step of the close-out, on both
+  CLIs alike, with no sub-agent.
+- **The subagent route reaches the part of it that steps 4 and 5 make up**, which the
+  transcripts do not separate. The issue's own figure for it was 12% of `/end-slice`.
+
+### 110.5 The context report
+
+- **Claude Code: a command step can read it.** The shell tool's environment carries
+  `CLAUDE_CODE_SESSION_ID`, and the transcript is
+  `~/.claude/projects/<slug>/<that id>.jsonl`. The last main-thread `usage` block gave
+  this session's own size (231,509 tokens) from one short script. Both the variable and
+  the transcript's shape are undocumented, so the step has to print `not available` when
+  either is missing and never guess.
+- The hook payload on Claude Code also carries a `context_window` key. Its value was
+  not captured.
+- **Copilot: unprobed for a command step.** Its hook payloads carry `transcriptPath`,
+  which a hook could read; whether the shell tool's environment names the session was
+  not checked.
+
+### 110.6 What this changes in §109
+
+- **Ruling 4 needs an amendment.** Review in a fresh context was ruled into the trim
+  batch as a named option. On Copilot it must not be offered until 110.2 is fixed: it
+  would clear the licence the close-out is running under.
+- **Ruling 5's two routes are no longer close.** The `/clear` route is larger by
+  measurement (110.4), identical on both CLIs, and needs no spawn boundary. The
+  subagent route works on one CLI, is broken on the other by a kit defect, leaves its
+  test runs uncounted unless briefed, and can be read mid-mutation by the parent's stop
+  guard.
+- **§14 still governs.** `/end-slice` after a `/clear` is an execution-model change. It
+  ships on a trial, hand-authored as a project-local command, kit untouched until the
+  trial passes.
+
+### 110.7 Rulings owed
+
+1. **Which route goes to trial.** *Recommended: `/end-slice` after a `/clear`, and the
+   subagent mutation route dropped.* The trial needs a slice record on disk (110.3's
+   four rows), written as the slice runs. Its criteria are registered before the first
+   slice, in §14's form. Proposed:
+   - *Value:* close-out input tokens per slice down by at least a third against the
+     same project's previous arc, from the transcripts.
+   - *No loss, RED record:* every slice commit's `RED:` lines carry command, failing
+     line and exit code, as before.
+   - *No loss, friction:* friction and gotcha lines per slice not below the previous
+     arc's rate.
+   - *No loss, catches:* review findings fixed and mutation survivors per slice not
+     below the previous arc's rate.
+   - *The owner would choose it again.*
+   The bench is the natural site: it profiles before and after already, and its owner
+   asked for the saving.
+2. **The Copilot guard's session key** (110.2). *Recommended: fixed in the trim
+   release, with proof cases, and `COPILOT.md`'s unmeasured paragraph replaced by the
+   measurement.* Until it ships, ruling 4's option is Claude Code only.
+3. **The context report.** *Recommended: in the trim batch for Claude Code, as one
+   line printed by a kit-owned helper at the end of orient and at the start of
+   `/end-slice`, `not available` anywhere it cannot be read.* It is also the instrument
+   the trial in item 1 is measured with.
+4. **Whether the guard should log the failing line** (110.3), so the RED record has a
+   mechanical source. *Recommended: decided with the trial's design, not now.* The
+   trial can start with the command writing the record, and the guard change is only
+   worth its proof cases if the trial passes.
+
+### 110.8 Ruled 2026-12-27
+
+All four as recommended: `/end-slice` after a `/clear` goes to trial and the subagent
+mutation route is dropped; the Copilot guard's session key is fixed in the trim release
+and ruling 4's option is Claude Code only until it ships; the context report is built in
+the trim batch for Claude Code; the guard logging the failing line is decided with the
+trial. **And one change to item 1: the trial is run here, now, not on an adopter's next
+arc** — the owner wants a decision, not a phase's wait. It is §111.
+
+---
+
+## 111. The fresh-context close-out, trialled here — criteria registered before the
+## first slice, 2026-12-27
+
+### 111.1 Design, registered before any slice ran
+
+**A paired trial.** Each slice is built once, by one headless Claude Code session, and
+closed twice from the identical tree: arm A resumes the build session and types the
+stock `/end-slice`; arm B starts a fresh session and types a project-local variant.
+The tree, the git directory and the guard's state are snapshotted after the build and
+restored between the arms, so both arms close the same work.
+
+- **Site.** A scratch clone of chainmail at `c854d03` (kit 0.45.0, TypeScript, gate
+  about 30 seconds), its `origin` replaced by a local bare repository so no
+  push leaves this machine. The adopter's own clone is not touched.
+- **Slices.** A cleanup arc of three backlog entries, each recorded OWNER-DECIDED in
+  the clone's index so `/next-slice` proceeds without its scope halt: C1, entry 13 (one
+  helper for a key built in three places, a refactor); C2, entry 9 (the validator stops
+  collecting every error, a behavior change with a red); C3, entry 19 (a config comment).
+- **The variant, hand-authored and project-local** (§14's form; the kit is untouched).
+  `/next-slice` gains one instruction: keep a slice record in a git-ignored file,
+  appended as things happen — `SCOPE`, each `RED` with its command, failing line and
+  exit code, each `FRICTION` and `GOTCHA`, and the `HANDBACK`. `/end-slice-fresh` is the
+  stock `end-slice.md` with a preamble: read the record, take the RED lines from it
+  verbatim and never reconstruct one, read the slice's scope from the index and its
+  backlog entries, and run the slice's tests once as a bare command for a counted green
+  before step 3's licence.
+- **Model and mode.** `sonnet` for all three sessions of a slice, the recorded tier for
+  slice work. Headless (`claude -p`) under the CLI's ordinary permission checks, with
+  the tools a slice uses allowed on the command line. This session plays the owner.
+- **The guard is armed, and the licence is declared through the state helper.** A
+  headless session's shell is refused any write whose text names a path under `.git/`
+  (§110.1), so the documented declaration (a file moved into `.git/sdlc-tdd/`) cannot
+  be made. The clone's `sdlc-state.py` therefore gains one trial-only verb,
+  `license refactor|close-out "<step>"`, which writes the licence file and a
+  `guard.log` line and refuses an empty step; the guard's code is untouched, so a
+  licence still needs a counted green and a test edit still revokes the refactor one.
+  All three trial commands carry a note naming the verb. Checked before any slice ran:
+  one headless session ran the verb and the helper's log line landed (the file itself
+  was then cleared by the guard's new-session reset, the verb being that session's
+  first call — as a hand-moved file would be). Amended twice before any slice ran: the
+  first registration said the guards were armed with the documented declaration, the
+  second put the guard in logging mode with no licence at all. Whether the verb ships
+  is a kit question for the trim batch, not this trial's.
+- **Measure.** From each transcript: calls, input tokens processed (context per call,
+  summed, cache reads included, sidechains counted), output tokens. Arm A is the build
+  transcript from the `/end-slice` command on; arm B is its whole transcript.
+
+**Criteria.**
+
+| | Criterion | Passes when |
+|---|---|---|
+| V | Value | arm B's close-out processes at least a third fewer input tokens than arm A's on the median slice, its own re-reads included |
+| N1 | RED record | arm B's commit carries a `RED:` line for every red in the slice record, each with command, failing line and exit code, and no fewer than arm A's |
+| N2 | Friction | every `FRICTION` and `GOTCHA` line in the record reaches arm B's docs commit or its hand-back, and arm B writes no fewer than arm A |
+| N3 | Catches | no review finding fixed and no mutation survivor in arm A is absent from arm B; findings only one arm made are listed either way |
+| N4 | Mechanics | gate green, record check `COMPLETE` and the three `docs-check` words, in both arms |
+| N5 | Nothing unknown | arm B's hand-back names nothing it could not state for want of the build's context |
+
+**The rule.** V fails, or any N fails on two of the three slices: the route does not
+ship as trialled. V and every N pass: it goes into the trim batch behind the owner's
+reading of this section. Anything between is reported as it stands, with what would have
+to change.
+
+**Limits, stated now.** One project, one stack, three small slices, one model, headless
+sessions, and an owner played by the session that designed the trial. The arms run
+minutes apart, so arm A's cache is warm and arm B's is cold; the measure is tokens
+processed, which does not depend on that. A pass here is a reason to ship the route
+with its catch criterion, not proof it holds on a 25-minute suite or a 76 KB spec.
+
+### 111.2 Run 2026-12-27 — two slices, both arms; the third not run
+
+Seven headless sessions in the scratch clone, guard armed: one licence check, then a
+build and two close-outs each for C1 and C2. C2 was built from arm A's end state of C1.
+C1's leftover slice record was deleted before C2's build so the new record started
+empty. **C3 was not run:** V is judged on the median of three slices and arm B had
+already processed more than arm A on two, so no C3 result could change the verdict.
+Total spend, as the CLI reported it: $5.09.
+
+| Slice | Arm | Calls | Input tokens processed | Output tokens | Cost | Context at first call | Peak |
+|---|---|---|---|---|---|---|---|
+| C1 | A (resumed, stock) | 17 | 1,918,369 | 14,772 | $0.97 | 103,605 | 143,213 |
+| C1 | B (fresh, variant) | 25 | 3,338,059 | 13,015 | $0.98 | 55,922 | 152,841 |
+| C2 | A (resumed, stock) | 25 | 3,721,240 | 17,885 | $0.91 | 101,384 | 176,648 |
+| C2 | B (fresh, variant) | 28 | 4,258,673 | 21,489 | $1.24 | 55,848 | 174,075 |
+
+Arm A's cost is the resumed session's reported total less its build's. C1's arm A sent
+the review to one `opus` reviewer (4 of its 17 calls, 213,345 of its input tokens,
+$0.47 of its cost); no other close-out used a subagent.
+
+- **V fails on both slices.** Arm B processed 74% more input than arm A on C1 and 14%
+  more on C2, against a criterion of a third less.
+- **Why.** A fresh close-out does not start small and stay small. Both arm B sessions
+  read `spec/SDLC.md` whole in their first calls (121,277 characters, about 45,000
+  tokens; nothing in the variant's preamble asked for it), then the index, the command
+  and the review skill, and stood at 107,069 and 113,947 tokens by their third call —
+  above where arm A began. Arm A's sessions read 22,862 characters of the same file.
+  Arm B then made more calls, re-deriving what the build knew (the code around the
+  diff, the decision the slice cites, the conventions).
+- **With the whole-file read taken out by arithmetic** (45,000 tokens × arm B's calls):
+  C1 about 2.2 M against arm A's 1.9 M, C2 about 3.0 M against 3.7 M — 19% less at
+  best. An estimate, not a run; it does not reach a third either.
+- **§110.4's bound was wrong in kind.** It took the context a build session carries
+  into close-out to be build residue a fresh session would not have. Most of it is what
+  any close-out needs and a fresh session reads again.
+- **Close-out is most of a small slice.** Of each whole stock session's input tokens,
+  close-out was 62% on C1 (1.92 M of 3.10 M) and 81% on C2 (3.72 M of 4.58 M); §110.4
+  measured 42% on the bench's larger slices. The cost is calls × standing context:
+  25 calls at 100,000 to 175,000 tokens each.
+
+| | C1 | C2 |
+|---|---|---|
+| N1 RED record | pass — the one line, verbatim, in both arms | pass — both lines, verbatim, in both arms |
+| N2 Friction | pass — none recorded, none written by either arm | pass — the one `FRICTION` line reached the index in both arms |
+| N3 Catches | pass — no fix in either arm; the same finding set aside | pass — both arms fixed the same stale doc comment |
+| N4 Mechanics | pass, both arms | pass, both arms |
+| N5 Nothing unknown | **fail** — arm B could not compare the impact view with the build's preview | **fail** — the same, and it could not re-state the build's 45-second measurement as its own |
+
+Findings one arm made and the other did not: arm A on C1 noted that the keys are written
+into stored snapshots (`sites-build.ts:92`); arm B on C2 filed a backlog entry for the
+props validator still collecting every error, which arm A measured and called clean.
+Arm A ran two lenses on C1 to arm B's one, and one on C2 to arm B's two. Arm A mutated
+both of C2's pins, arm B one. Arm B left C1's backlog entry unmarked. Three of the four
+close-outs reviewed inline on `sonnet` against a model policy that names `opus`; arm B
+said so on C2.
+
+### 111.3 What the trial showed beside its question
+
+- **The licence can be declared headless.** Five declarations through the trial verb
+  across the sessions, the guard armed, every licensed write logged `OK production write
+  (close-out license …)`, no refusal. The documented `mv` cannot be made there (§110.1).
+- **The slice record as a file works.** Both builds wrote `SCOPE`, every `RED` with its
+  failing line and exit code, and the `HANDBACK`; C2's wrote its `FRICTION` line when it
+  happened. A session with no memory of the build copied them correctly. The failing
+  line came from the agent's record, with no guard change.
+- **One friction line from the kit's own flow:** C2's build missed `/next-slice` step
+  3's `record-base` and ran it late. One occurrence.
+- **A first-call context of 45,635 tokens for `/next-slice` and 55,848 for
+  `/end-slice`** on this project, before any project file is read by choice: the CLI's
+  own prompt, `CLAUDE.md`, and the command (49,125 bytes for `end-slice.md`).
+
+### 111.4 Decision put to the owner
+
+By the registered rule the route does not ship as trialled. Recommended:
+
+1. **`/end-slice` after `/clear` is dropped**, not re-trialled. A variant that forbade
+   the whole-file read would still fall short of the criterion on this evidence, and
+   it carries N5's cost. §109.8's ruling on the review in a fresh context is a separate
+   thing and stands.
+2. **The trim batch takes close-out as its first target.** The saving is in what every
+   close-out call carries: `end-slice.md`'s size, and a rule that a command reads the
+   section of `spec/SDLC.md` it names, never the file. The byte budget §109.8 ruled
+   already covers the first; the second is §109.8's section-read ruling applied to
+   `/end-slice` as well as to orient.
+3. **The `license` verb ships in the trim batch** (`sdlc-state.py license
+   refactor|close-out "<step>"`), named in `SDLC.template.md`, `end-slice.md`, the
+   guards' refusal text and `GATE_RECIPES.md` beside the hand-moved file, which keeps
+   working. Proof cases in the state helper's suite.
+4. **The guard does not learn to log the failing line** (§110.8's open item). The
+   record line was sufficient here and nothing now consumes a guard-side copy.
+5. **The slice record file is not adopted.** Its only consumer was the fresh close-out.
+
+### 111.5 Ruled 2026-12-27 — all five of 111.4, as recommended
+
+1. `/end-slice` after `/clear` is dropped and not re-trialled.
+2. The trim batch takes close-out first: `end-slice.md` against its byte budget, and a
+   command reads the section of `spec/SDLC.md` it names, never the file.
+3. The `license` verb ships in the trim batch beside the hand-moved file, with proof
+   cases.
+4. The guard does not log the failing line.
+5. The slice record file is not adopted.
+
+The scratch clone and its snapshots are trial artifacts outside this repository and are
+not kept.
