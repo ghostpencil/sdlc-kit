@@ -27,6 +27,11 @@ whose reason is a denial is exactly what the retro looks for.
 - `/sdlc off <reason>` — no arc in flight; the reason is required. While an arc is in
   flight the helper refuses once and names `pause` as the usual verb; repeating with
   `--force` goes through, and the file and the log keep the stage that was abandoned.
+- `/sdlc license refactor|close-out <step>` — declare a TDD-guard licence: the helper
+  writes the file the guard reads and a line in the guard's log. The guard's rules are
+  its own — nothing is granted without a counted green this session.
+- `/sdlc context` — the session's context size where the CLI exposes it (Claude Code);
+  `not available` elsewhere.
 - **Who asked travels with every change.** Pass `--by owner` when the owner typed this
   command, `--by agent` when this session invokes it on its own judgement; a hook or
   launcher script passes `--by harness`. The daily commands pass their own names.

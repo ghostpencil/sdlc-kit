@@ -3,15 +3,22 @@
 Close out the phase: gate → owner acceptance review → PR → whole-arc review → merge
 approval → bookkeeping. Halts twice by schedule — acceptance review and merge
 approval — plus any owner-facing design question the work or the review surfaces,
-which halts like everywhere else. Process reference: `spec/SDLC.md`.
+which halts like everywhere else. Process reference: `spec/SDLC.md` — **read by
+section, never whole**: find the heading a step names (`grep -n '^##' spec/SDLC.md`)
+and read that range.
 
 ## How to use
 
 `/end-phase` — after the last slice of the phase has been through `/end-slice`.
 
-This command is review-heavy; check the model policy recorded in `spec/SDLC.md`
-(*Records*; `/model` to switch — on a CLI where routing is operator-performed, the
-policy names the moment to set it).
+This command is review-heavy: state the tier the model policy records for it
+(`spec/SDLC.md`, *Model policy*; `/model` to switch — on a CLI where routing is
+operator-performed, the policy names the moment to set it) before step 2. It is typed
+into a fresh session, so the tier costs nothing carried.
+
+**Typed again after rework** (step 3's *A halt that sends work back*): every step runs
+from the top on the tree as it now stands, and step 3 asks for a verdict only on the
+checklist items the rework touched and those that have none yet.
 
 ## Workflow
 
@@ -21,14 +28,13 @@ policy names the moment to set it).
   say which is open and stop — finish it via `/next-slice` + `/end-slice` first.
 - On the phase branch, working tree clean, branch pushed.
 - Record that the phase is closing: `python .github/hooks/sdlc-state.py set phase-end
-  --by end-phase` (`spec/SDLC.md` *Shape*; a project without that helper predates it —
-  skip this and step 7's `off`, and say so). A `paused` state is named in one line and
-  replaced.
+  --by end-phase` (`spec/SDLC.md` *Shape*; a project without that helper skips this
+  and step 7's `off`, and says so). A `paused` state is named in one line and replaced.
 
 ### 2. Run the gate
 
-Run the gate exactly as recorded in `spec/SDLC.md` (*Records*) — the steps recorded
-there, in order.
+Run the gate exactly as recorded in `spec/SDLC.md` (*The gate*, under *Records*) —
+the steps recorded there, in order. Nothing writes to the tree while the suite runs.
 
 Green means green **against the gate baseline recorded in `spec/SDLC.md`** (*Records*)
 — zero for a clean adoption, the recorded counts for a project adopted with a red
@@ -44,20 +50,15 @@ the spec names. Fix and re-run until green.
 **A verification script's license depends on where it lives, and the default is
 outside.** A throwaway driver written under a session temp directory is not a
 production write at all — where the TDD guards are installed they see only files
-inside the repository — so it needs no refactor license and nothing about it is owed
-here. Committing one under the
+inside the repository — so it needs no refactor license. Committing one under the
 repo makes it production source like any other file, and it takes the ordinary
-red-green path: a test first, then the script. Neither case is a special exemption,
-and reaching for one is the signal that the script wanted to be outside the repo.
+red-green path: a test first, then the script.
 
-`change-verify` is installed at `.claude/skills/change-verify/` and
-is available on both CLIs. It exercises the arc through the path a real caller takes
-rather than through the harness, which is the gap the gate cannot cover — a suite
-reaches the code through the test process, and the failures that survive a green suite
-live in startup, wiring, and configuration. Its discipline is that **a pass not
-observed is not a pass**: anything it could not exercise is reported as unverified, not
-assumed. Same caveat as its slice-level twin: this runs in the agent's shell and does
-not stand in for halt 4, the one step in this loop that runs in the owner's.
+`change-verify` (`.claude/skills/change-verify/`) exercises the arc through the path
+a real caller takes rather than through the harness — the failures that survive a
+green suite live in startup, wiring, and configuration. **A pass not observed is not a
+pass**: anything it could not exercise is reported as unverified, not assumed. It runs
+in the agent's shell and does not stand in for halt 4, which runs in the owner's.
 
 **Then draw the arc's architecture footprint**, where the project carries an
 Understand Anything graph: run `python .github/hooks/sdlc-impact.py phase <main>` —
@@ -67,8 +68,7 @@ beside the verification result. Quote it rather than paraphrase it; the point is
 the selection is mechanical. It is a comprehension aid and not verification
 (`spec/SDLC.md`, *Architecture impact view*): it gates nothing, adds no halt, and an
 `UNAVAILABLE` is one stated line rather than a blocked step. A project whose
-`spec/SDLC.md` has no such section predates the adapter — say so instead of guessing an
-invocation.
+`spec/SDLC.md` has no such section says so instead of guessing an invocation.
 
 **If the block reports `graph-freshness: may be stale`, say so in the hand-back** — the
 picture the owner is about to accept against was drawn from a tree older than this arc.
@@ -81,29 +81,19 @@ command: name `/understand` as the remedy rather than running it. A line saying 
 metadata and the graph file record different commits is the same finding, named the
 same way.
 
-This is what step 3 draws on. An arc that reaches the acceptance halt with nothing
-observed puts the owner in front of a system no one has run, and the halt passes
-vacuously.
-
 ### 3. Owner acceptance review — HALT
 
 **First, check what this arc has actually run.** If no slice's exit criteria required
 running the application — every slice behavior-neutral by construction, e.g. new code
 behind a default-off flag — then the composed system has never run outside the test
-suite, and this halt would pass vacuously: a flag-gated arc has no visible behavior by
-design, so the process is at its most confident exactly where it has observed least.
-In that case, **run the composed system locally against real data before the PR
-opens**, and put what it shows in front of the owner with the acceptance pass. On the
-arc that bought this rule, the local pass found the arc's worst defect three commits
-before the PR — 474 hermetic tests green throughout, the defect in the composition,
-invisible to every unit.
+suite, and this halt would pass vacuously. In that case, **run the composed system
+locally against real data before the PR opens**, and put what it shows in front of the
+owner with the acceptance pass.
 
 **An arc whose output reaches production state — a deploy tool, a migration, a sync, a
 job that writes where real data lives — takes this run whether or not a slice ran the
-application, and a dry run is not it.** On one arc the dry run passed and the first
-real run found four defects that 1,790 green tests, mutation testing and six slice
-reviews had missed, each in what the tests' stand-ins assumed about the real system.
-**Before any such run, answer what it writes and where** (`/plan-phase`'s consequence
+application, and a dry run is not it:** what the tests' stand-ins assume about the
+real system is exactly what a dry run does not meet. **Before any such run, answer what it writes and where** (`/plan-phase`'s consequence
 sweep asks it of every acceptance step): a run against real data is also a write to
 it, and a rehearsal pointed at a copy is safe only if the copy covers every store the
 command touches.
@@ -121,11 +111,8 @@ git log <main>..HEAD --format='%h %s%n%b' | grep -E '^[0-9a-f]{7,} |not exercise
 ```
 
 Every `not exercised:` clause other than `nothing`, grouped by the dependency it names
-and listed under the checklist as `never run against the real <X>: slices A, B, C`. A
-clause is a slice telling this halt where to look, and until this search nothing
-carried it here: on one arc seventeen slices deferred the same real dependency to
-acceptance, three named the very fact that then broke, and the list the owner was
-handed mentioned none of it. An arc with no such clause says `not exercised: nothing,
+and listed under the checklist as `never run against the real <X>: slices A, B, C` —
+each clause is a slice telling this halt where to look. An arc with no such clause says `not exercised: nothing,
 at every slice` — a search that found nothing is stated, not skipped.
 
 The owner exercises the product themselves (run command in CLAUDE.md) — do not perform
@@ -170,21 +157,33 @@ itself, item by item, covering the phase's own items and any *Preserved Behavior
 entries the spec carries: **met**, **deferred** (becomes a backlog entry, and the
 behavior does not enter the product contract), or **dropped** (the ratifying decision
 is amended in the spec — an owner ruling, halt-3 shaped, taken here). An unmet item
-with no recorded disposition is this halt not finished. The rule exists because a
-real phase was accepted with two checklist items unmet and nothing recorded; the
-absence surfaced three phases later, by external review, with every intervening
-gate green — and by then the only schema remnant of the behavior had been deleted
-as dead code.
+with no recorded disposition is this halt not finished. An item sent back (below) reads
+`not met — rework: <slice id>` until the rework's own verdict replaces it.
 
-Findings become fix commits (through the gate again). Large findings mean a new slice —
-stop and say so. Proceed only on explicit owner OK.
+**A finding that is a fix is a fix commit, through the gate again.** A finding that
+is more — it needs more than one red–green cycle, or changes a ratified decision or
+behavior — is **a halt that sends work back** (`spec/SDLC.md`, *Owner halt points*),
+and is not built in this session:
+
+1. record the verdict on the checklist item — `not met — rework: <slice id>`;
+2. write the work as a slice row in the phase spec, with its exit criteria and the
+   checklist items it answers, and name it next up in the index's START HERE;
+3. commit that docs change, push, and return the state to between-slices: `python
+   .github/hooks/sdlc-state.py set phase --by end-phase`;
+4. hand back: `/clear`, `/next-slice`, `/end-slice`, then `/end-phase` again. The
+   verdicts already recorded stand; this halt is asked again only for what the rework
+   touched.
+
+No halt is added — the verdict is this halt's answer. Proceed past this step only on
+explicit owner OK.
 
 ### 4. Open the PR
 
 If the arc already has a **draft** PR, opened only so CI runs on it (`gh pr view
 --json number,isDraft`), this is that PR: mark it ready (`gh pr ready <PR#>`) and give
 it the body below with `gh pr edit <PR#> --title … --body …`, rather than opening a
-second. Otherwise:
+second. A PR already open and ready — this command typed again after rework — is
+updated the same way, never opened twice. Otherwise:
 
 ```
 gh pr create --title "<Phase NN — title>" --body "$(cat <<'EOF'
@@ -201,13 +200,10 @@ EOF
 
 Reviewing at this scope has a precondition, re-asserted from §1 because this is where
 it is load-bearing: **the working tree is clean and every fix so far is committed.**
-The arc review reads a committed range, so an uncommitted fix is simply invisible to
-it; and if a fan-out is spawned, its reviewers also run concurrently with this session
-in the same tree, where an uncommitted fix is a fix a reviewer's `git checkout` can
-silently revert — a real arc lost two that way, and the fix-batch commit's message
-claimed both. The corollary generalizes past
-the fan-out: **a fix with no test pinning it can silently leave, so a commit message
-may not claim one.**
+The arc review reads a committed range, so an uncommitted fix is invisible to it; and
+a fan-out's reviewers run concurrently with this session in the same tree, where a
+reviewer's `git checkout` can silently revert one. The corollary: **a fix with no test
+pinning it can silently leave, so a commit message may not claim one.**
 
 Run the `diff-review` skill on the arc range (`git diff <main>...HEAD`), checked
 against the **phase's** exit criteria rather than any single slice's — at this scope
@@ -237,9 +233,8 @@ n/a — no entries on touched surfaces>`. Its negative case: pointed at an entry
 whose pinning test was renamed or deleted, it must flag that entry — a run that
 cannot fail that way is not this check. A violation that turns out deliberate is
 halt 3, not a finding to fix quietly: a ratified behavior is retired by the owner
-or not at all. A missing contract file means the project predates it
-(`/sdlc-update`'s transition note names the window) — say so in the hand-back
-rather than skipping silently.
+or not at all. A project with no contract file says so in the hand-back rather than
+skipping silently.
 
 On Claude Code a deeper specialist fan-out may be available
 (`pr-review-toolkit:review-pr` — a per-machine plugin the kit never installs); it is
@@ -250,21 +245,15 @@ the hand-back either way.
 **Verify each finding against the source
 before it enters a fix batch, and report the findings that did not survive verification
 alongside those that did** — a review finding is a claim about the code, and a claim
-with a false premise can be CRITICAL-severity and still wrong. On a real arc, two of
-five reviewers produced CRITICALs whose stated trigger was factually false; followed
-literally, this step would have taken both fixes into a live authorization path. The
-reporting half is not optional: a discarded finding is evidence about the reviewer, and
-dropping it silently teaches nobody anything.
+with a false premise can be CRITICAL-severity and still wrong.
 
-**The review is done only when every reviewer has returned** — trivially true of the
-single-reviewer default, and the trap only when a fan-out ran. With a fan-out, "done" is
-whenever the last reviewer comes back, and nothing else holds the batch: assemble the
-fix batch only after the last return, and take it through the gate as one unit. A
+**The review is done only when every reviewer has returned.** With a fan-out, assemble
+the fix batch only after the last return, and take it through the gate as one unit; a
 finding that arrives after the batch is committed re-opens the review rather than
-starting a second batch — on a real arc the batch closed while the slowest reviewer was
-still out; that reviewer returned with the arc's worst gap (nine surviving mutations at
-100% line coverage), and the interim batch had shipped its own regression. Then apply
-the surviving batch, re-run the gate, push, and update the PR body with what changed.
+starting a second batch. Then apply the surviving batch, re-run the gate, push, and
+update the PR body with what changed. **A finding that is more than a fix** is step
+3's *halt that sends work back*, taken to the owner: the PR stays open, and the next
+`/end-phase` updates it.
 If the phase was large or high-risk, suggest `/code-review ultra <PR#>` to the owner as
 an optional deeper pass (owner-triggered, paid, and Claude Code only — like
 `pr-review-toolkit` above, it does not exist on Copilot CLI).
@@ -298,9 +287,7 @@ records `acceptance delta waived — <reason>` on that item in the spec's checkl
 This is asked **inside this halt**, as a numbered decision beside the merge, because
 it is the merge decision's missing input; it is not a sixth halt and it does not
 return to step 3. A review that changed nothing on the acceptance surface says
-`acceptance delta: none` and asks nothing. One arc merged two slices and a fix the
-owner had never exercised; the next merged three must-fix defects on the acceptance
-surface and an amended decision.
+`acceptance delta: none` and asks nothing.
 
 **A must-fix that is deferred past this merge carries its operating restriction on a
 line of its own** in the summary below — `until <backlog N> lands: do not <what>` —
@@ -349,20 +336,13 @@ read before it is reconciled is a decision taken twice.
      and the phase spec, and mark `— done (<fix commit>)` on every backlog entry they
      closed. **Only then** report the open count — and say how many entries this pass
      itself just closed. The backlog bullet below asks convert/defer/drop of that
-     reconciled number: a count still carrying entries this arc delivered describes
-     the future mixed together with the past, and one was measured at 101 with a
-     shipped entry sitting inside it. **Assert the identifiers are unique in the same
+     reconciled number. **Assert the identifiers are unique in the same
      pass** — run the close-out checker's `docs-check` mode now and quote its
      `backlog:` line as part of this subject: it counts the open entries the file holds
      at `HEAD` and names any number used twice, there or across the history file, and
      any entry written without a number. The count this subject reports is that line's,
-     less the entries just marked. A collision is silent everywhere else: every downstream step addresses
-     entries by number, the retirement bullet below promises that moving entries
-     verbatim keeps an old reference resolving, and a duplicated number resolves to two
-     things and preserves the ambiguity into a file no session reads at start. One arc
-     closed with 106 entries under 104 identifiers, minted the same day by two slice
-     reviews, and the document scoping the next phase already named one of the
-     duplicates. Fix a collision here by renumbering the **later-provenance** entry to
+     less the entries just marked. A collision is silent everywhere else: every
+     downstream step addresses entries by number. Fix a collision here by renumbering the **later-provenance** entry to
      the next integer above the maximum — taken over `spec/BACKLOG.md` and, where it exists,
      `spec/PROJECT_INDEX_HISTORY.md`, as `/end-slice`'s append rule takes it — with the
      old number kept in the entry's own text as `(was N)`, the shape `spec/BACKLOG.md`'s
@@ -372,9 +352,7 @@ read before it is reconciled is a decision taken twice.
      recorded-vs-measured — the gate baseline and the coverage floor, which keep their
      decision procedures in the bullets below, **and** every other row: the gate
      commands, the CI line, the hook and guard notes, the model policy, and any row
-     this adoption authored. Adoption-authored rows are structurally unreconciled from
-     birth, nothing having ever been written to reconcile them, which is why this pass
-     is defined over the table rather than over a list of row names. A row this close
+     this adoption authored. A row this close
      produces no evidence about is reported `recorded X / not measured this close` —
      never as agreement.
 
@@ -382,9 +360,7 @@ read before it is reconciled is a decision taken twice.
      the row.** Take the number from the *enforcing* artifact — the CI workflow or build
      file for the coverage floor, this file for the red baseline — then search the whole
      spec set for the **old** value and report every file and line that still carries
-     it. Reconciling the row proves nothing about a second home three hundred lines away
-     in the same file: one arc recorded a coverage floor in four places, corrected the
-     two that a bullet happened to name, and closed green with the other two wrong. The
+     it. Reconciling the row proves nothing about a second home elsewhere. The
      output of this leg is a **file list**, not a verdict, and an empty list is the only
      pass. **This leg finds values superseded before this close; the bullets below
      supersede more, so the search runs once again as this step's last check** (*Search
@@ -402,16 +378,12 @@ read before it is reconciled is a decision taken twice.
      shrinks toward zero close by close. It runs at **every** close, not once: the
      backfill below runs once by definition, and step 5's preserved-contract check
      reads entries on touched surfaces, so neither can ever reach a behavior that never
-     became an entry. That is the gap three owner-ratified behaviors went missing
-     through, with every gate, test, and review green the whole way.
+     became an entry.
   4. **The phase spec's own *Risks & Deferred*.** Walk every entry the spec opened and
      drive each to a terminal state: **discharged** (naming what discharged it),
      **carried** (into the backlog or the next phase's scope, with the identifier it
-     was given there), or **withdrawn** (with the reason). An obligation the spec
-     attached to this arc has no other reader — the backlog walk above sees only
-     backlog entries, the *Records* walk sees only rows, and the contract walk sees only
-     ratified decisions — so without this leg a risk lapses by silence while the arc
-     that raised it closes green. Report the three counts, and list every entry that
+     was given there), or **withdrawn** (with the reason). No other leg reads an
+     obligation the spec attached to this arc. Report the three counts, and list every entry that
      ends the pass in none of the three states: that list is the finding.
   5. **The SDLC state.** Run `python .github/hooks/sdlc-state.py status` and report
      `recorded <the index's Phase line> / measured <the state word>`. The state file is
@@ -421,8 +393,7 @@ read before it is reconciled is a decision taken twice.
      with the owner before the `off` below is written, never overwritten past.
 - **Ask the deploy question, then record the verified outcome:** does this phase need
   a deploy for its changes to reach users, and has it happened? Merging is not
-  shipping — a production fix sat unshipped behind exactly this missing question once.
-  The kit cannot know the project's deploy procedure, but the question is mandatory:
+  shipping. The kit cannot know the project's deploy procedure, but the question is mandatory:
   point at wherever the project recorded the answer (`spec/SDLC.md` is the usual home;
   if nothing is recorded, that is a gap to record now). When the project deploys, do
   not stop at "yes": **verify the deployed artifact is the merged commit against the
@@ -440,9 +411,7 @@ read before it is reconciled is a decision taken twice.
 - **Then ask what the deploy turns ON:** which controls, limits, or behaviors become
   live that were not live before, and the lever that disables each one *by itself*.
   "Has it deployed" and "what did deploying activate" are different questions, and only
-  the second one catches a control the arc believed was dormant — the spec, the PR body,
-  and the index all called one dormant on a real arc while the deployment manifest
-  committed the variable that made it enforce from the first request. Answer it from the
+  the second one catches a control the arc believed was dormant. Answer it from the
   production configuration (the same artifact `/plan-phase`'s consequence sweep quotes),
   not from the test environment or the code. Anything newly live goes in the Notes cell
   beside the deploy outcome; anything without an independent off switch goes to the
@@ -459,10 +428,7 @@ read before it is reconciled is a decision taken twice.
   entry** for the remainder, its provenance naming the entry it came from. The
   grammar stays three-valued — done, dropped, unmarked — and unmarked now means only
   *untouched*; an entry left unmarked because only part of it shipped counts as open
-  in full, retires never, and reports neither what shipped nor what remains.
-  "A big enough
-  pile becomes a cleanup slice" defers indefinitely when nothing ever presents the
-  pile; this is the presentation point. One class is exempt from default deferral: an
+  in full, retires never, and reports neither what shipped nor what remains. One class is exempt from default deferral: an
   entry that contradicts a **ratified spec decision**, or a convention recorded in
   `CLAUDE.md`'s *Runtime Conventions*, is a spec conflict (halt 3), and it takes an
   explicit owner ruling — fix now, or amend the decision or convention it contradicts
@@ -488,9 +454,7 @@ read before it is reconciled is a decision taken twice.
   backfill's single run takes the **same absent direction** as the reconcile pass
   above: a decision the owner confirms as still-current whose behavior is not
   actually in the tree is put up for a restore/drop ruling — never entered as
-  current on the owner's memory, and never quietly left out. A draft that omitted
-  three such decisions, caught only because a human happened to read the phase spec
-  beside it, is what bought this sentence.
+  current on the owner's memory, and never quietly left out.
 - **Coverage floor — bump the enforcement, then reconcile:** if the coverage measured
   for the merged branch rose this arc, set the threshold — in whichever artifact
   carries it: the CI workflow file, or the build file's check rule where the workflow
@@ -513,13 +477,9 @@ read before it is reconciled is a decision taken twice.
   is the enforcement — a mismatch means the ratchet is not actually ratcheting. Read
   the measured number off the enforced run's own output: CI's printed figure where
   the check prints one, else the coverage report artifact that same run produced —
-  some check tools print only pass/fail, never a percentage, and waiting for a
-  printed figure on such a stack leaves this leg inert forever (a real arc's
-  `jacoco:check` recorded "no ratchet applied" for exactly that reason). Reading the
-  enforced run's artifact is not computing locally; re-running coverage outside the
-  enforced invocation to produce a different number is, and stays forbidden — a real
-  arc recorded a raise in the index twice while CI silently kept enforcing the old
-  floor.
+  some check tools print only pass/fail, never a percentage. Reading the enforced
+  run's artifact is not computing locally; re-running coverage outside the enforced
+  invocation to produce a different number is, and stays forbidden.
 - **Red baseline — lower it or ratify holding it:** for a project adopted with a red
   gate baseline (`spec/SDLC.md`), report this arc's count beside the recorded one. If it
   fell, lower the baseline in `spec/SDLC.md` in this same docs commit — that record *is*
@@ -530,12 +490,7 @@ read before it is reconciled is a decision taken twice.
   step 2's run, on the arc branch, which is the only measurement this close is allowed
   to use). The stamp is what makes the next close's reconcile able to read drift instead
   of assuming none: this close commits docs and bookkeeping *after* the measurement, so
-  a number written without one is already describing a tree that no longer exists — one
-  arc re-derived its baseline correctly and a close-out commit added a test underneath
-  it the same day. The
-  coverage floor ratchets by procedure; without this bullet the baseline ratchets by
-  hope, and a real adoption held one typecheck count across four arcs and twelve
-  recorded gate runs before anyone noticed the leg was inert. Never let an unchanged
+  a number written without one already describes a tree that no longer exists. Never let an unchanged
   count be reported as "held" — see the rendering rule in `spec/SDLC.md`.
 - `spec/PROJECT_INDEX.md`: add the Phase History row, **replace** the Phase section's
   text with the next state (next phase or STABILIZATION), and **replace** START HERE with the block a fresh session acts on
@@ -544,8 +499,7 @@ read before it is reconciled is a decision taken twice.
   bullet below is where it goes. **The Phase History row holds the phase, its title, the
   PR, the merge date, and in Notes the deploy outcome in its recorded form, anything the
   deploy turned on, and at most one further clause** —
-  what the arc decided and measured is the phase spec's. One adoption's "one cheap row per phase" reached 5.3 KB in a
-  single row.
+  what the arc decided and measured is the phase spec's.
 - `spec/BACKLOG.md`: append this close's deferred review findings, by `/end-slice`'s
   append rule (a line starting with its number; the number above the highest in the
   backlog and the history file together).
@@ -553,13 +507,9 @@ read before it is reconciled is a decision taken twice.
   in PROJECT_INDEX during the arc, move them into that phase's own spec file where one
   exists — the historical home. A STABILIZATION cleanup arc has no phase spec; say so
   and leave its detail where the retirement bullet below can reach it. Leave the Phase
-  History row behind and nothing else — until 0.42.0 this bullet also left "a short
-  paragraph", which is one paragraph per closed phase in a section labelled bounded,
-  and 41 closes of one adoption made that section 73 KB. The index's bounded sections (Phase, START HERE) are what
-  a fresh session reads first; they stop working as an answer to
-  "what do I do next" once closed history sits above them, and one real adoption reached
-  2,400 lines with the answer buried under five phases of merged detail. Nothing is
-  deleted — the detail is simply not this file's job past the phase close.
+  History row behind and nothing else: the index's bounded sections (Phase, START
+  HERE) are what a fresh session reads first. Nothing is deleted — the detail is not
+  this file's job past the phase close.
 - **Retire closed items to `spec/PROJECT_INDEX_HISTORY.md`.** The archive bullet above
   moves this phase's detail; this one is the exit path for the two growing records
   (`spec/SDLC.md`, *Bookkeeping rules*, states the rule). Move out of
@@ -617,16 +567,14 @@ read before it is reconciled is a decision taken twice.
     steps, each write a new note; the note it supersedes — the previous close's "held"
     line, an earlier stamp, an older update's proof — moves here in the same commit
     instead of staying on the row above or below the new one. The daily commands read
-    *Records* at every slice, and three adoptions on both CLIs measured it at 35, 39
-    and 74 KB against a template under 20.
+    *Records* at every slice.
   **Before moving a START HERE block or a status line, read what it says is owed:**
   anything owed that no backlog entry and no phase-spec line carries becomes a numbered
   backlog entry first, because the history file is read by no session that acts.
   **The move checks itself, in the agent's shell before the commit:** each moved piece, read back from the history file, must occur byte for byte
   as one span in the last commit's copy of the file it left (`git show
   HEAD:<file>`), and must no longer occur in the working file.
-  A superseded note is often a span inside a longer line — one adoption's were spans
-  inside table-cell lines of up to 11 KB — so comparing removed lines with added
+  A superseded note is often a span inside a longer line, so comparing removed lines with added
   lines fails on a correct move and is not the check; and this commit rewrites the
   same files for other reasons, so neither is rebuilding the old file. A piece that
   fails either half is the failure: it stays where it was, and is named in the
@@ -647,8 +595,7 @@ read before it is reconciled is a decision taken twice.
   `python .github/hooks/sdlc-impact.py coverage` and quote its block:
   - `full-rebuild: needed` → the graph is missing code or script files. Name them and
     write `OWNER: /understand --full` in the hand-back. Run nothing: a rebuild is an
-    owner-typed plugin command that spends model tokens. Until 0.44.0 this bullet said
-    the step ran it; across twenty-two arcs of one adoption it never once did.
+    owner-typed plugin command that spends model tokens.
   - `full-rebuild: not needed` → the graph is complete. Say so. Files
     it lists under `missing-other` are docs or config: name them, they mark no rebuild.
     Files under `gone` are ones the graph still describes and the tree no longer holds.
@@ -664,9 +611,8 @@ read before it is reconciled is a decision taken twice.
   nothing: it tells the agent to run an incremental update unprompted, which may or
   may not happen, and incremental cannot add a file. An instruction from the plugin's
   own hooks to update the graph mid-arc is not this step and is not followed on the
-  hook's say-so. The template says why. A graph missing whole files reads
-  `current` while the view leaves those files out, which is what one real adoption
-  measured: ten files absent at a phase close.
+  hook's say-so. A graph missing whole files reads `current` while the view leaves
+  those files out.
 - **Search again for every value this close superseded — the last check before the
   commit.** The coverage-floor and red-baseline bullets above write new numbers after
   the reconcile pass has run, and a search that ran before a write cannot see the
@@ -674,22 +620,18 @@ read before it is reconciled is a decision taken twice.
   measured coverage figure, the baseline, any count in *Records* — search the whole
   spec set for the value it replaced and report every file and line still carrying it
   as a current claim. An empty list is the only pass; a history note that names the
-  old value as old is not a hit. One adoption's coverage line was left stale at three
-  closes and found each time by the *next* close's search, one arc late: the search
-  had run on time and in the wrong order. Where a number has several homes, a gate
+  old value as old is not a hit. Where a number has several homes, a gate
   test asserting they agree is the better fix, and worth a backlog entry the first
   time this search finds one. **The search leaves one clause in the commit body
   below** — `search again: N values, <files still carrying one | none>`, with `0
   values` where this close changed no number — because a search that reports only in
-  a hand-back cannot later be told from one that never ran: four closes of one
-  adoption left no trace of it either way.
+  a hand-back cannot later be told from one that never ran.
 - **State the guard's mode line**, where the TDD guards are installed and
   `.git/sdlc-tdd/deny-enabled` is absent: count the `VIOLATION` lines in
   `.git/sdlc-tdd/guard.log` dated since the arc branched, and say `guard mode: logging
   since <the date the guard note in *Records* gives>, N violations this arc — arm
   deny?`. Setup installed the guards in logging mode on the promise that the owner
-  would arm deny after reading the log, and no later step gave that reading an
-  occasion; this is it. The log is this clone's, so say whose. Arming is the owner's
+  would arm deny after reading the log; this is that reading's occasion. The log is this clone's, so say whose. Arming is the owner's
   act, and on a yes the guard note is updated in this docs commit (*Records*: a note
   naming a mode is updated by whoever changes it). Armed already → nothing to state.
 - Commit the docs change (`docs: PROJECT_INDEX — Phase NN merged; next up <next>`),
@@ -705,14 +647,12 @@ read before it is reconciled is a decision taken twice.
   is answered by saying what was added. `ABOVE` after the moves above is reported to the
   owner with the section that holds the bytes — it is log-only and blocks nothing, and it
   is the one place growth made of individually reasonable additions becomes visible. The
-  first line's budget of 25 is a slice's: a phase close adds the history row and folds
-  the backlog, so `OVER` here is expected and is answered in one clause. The third line,
+  third line,
   `backlog:`, is read again here because this commit retired entries and appended others:
   its open count is the number the next arc starts from, and `DUPLICATE`, `UNNUMBERED` or
-  `MISPLACED` is fixed before this step ends, as `/end-slice` fixes it. An install older
-  than 0.42.0 prints one line, one older than 0.43.0 two, and a project whose
-  `spec/SDLC.md` has no checker note has no line to run — say so either way; never guess
-  an invocation.
+  `MISPLACED` is fixed before this step ends, as `/end-slice` fixes it. An older install
+  prints fewer lines, and a project whose `spec/SDLC.md` has no checker note has no line
+  to run — say so either way; never guess an invocation.
 - Then end the arc's state: `python .github/hooks/sdlc-state.py set off --by end-phase`
   — the kit's hooks stand down until `/plan-phase` begins the next one.
 - Suggest any durable lessons worth saving to auto-memory.
@@ -722,8 +662,7 @@ read before it is reconciled is a decision taken twice.
   teach, and the command itself refuses to run on too little evidence. **The offer
   carries the record it is declined against:** count the Kit friction log's lines
   ending `— open` and quote that count with the oldest open entry's date. "Nothing to
-  teach" is a claim about that log, and one adoption declined seventeen offers running
-  while it grew to 154 entries, 118 of them open. An offer made without the count is
+  teach" is a claim about that log. An offer made without the count is
   this bullet not done; a project with no such log says so in its place.
 
 ## Notes

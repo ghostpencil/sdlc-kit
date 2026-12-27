@@ -197,7 +197,7 @@ PY_PARSE='
 import sys,json,re,os,time
 raw=sys.stdin.buffer.read()
 d=json.loads(raw.decode("utf-8","replace"))
-o=[d.get("sessionId") or ""]
+o=[d.get("parentAgentId") or d.get("sessionId") or ""]
 o.append(str(d.get("stop_hook_active") or d.get("stopHookActive") or "false").lower())
 a=d.get("toolArgs") or d.get("tool_input") or {}
 cmd=""
@@ -229,6 +229,7 @@ i=0
 while i<len(w) and (w[i]=="env" or re.match(r"[a-z_][a-z0-9_]*=",w[i])): i+=1
 o.append(" ".join(w[i:i+3]))
 for k in ("SDLC_C1","SDLC_C2","SDLC_C3"): o.append((os.environ.get(k) or "").lower())
+o.append("1" if d.get("parentAgentId") else "")
 for p in paths:
     n=p.replace(chr(92),"/")
     o.extend([p,n,n.lower()])
@@ -244,7 +245,7 @@ JS_PARSE='
 const fs=require("fs");
 const raw=fs.readFileSync(0);
 const d=JSON.parse(raw.toString("utf8"));
-const o=[d.sessionId||""];
+const o=[d.parentAgentId||d.sessionId||""];
 o.push(String(d.stop_hook_active||d.stopHookActive||"false").toLowerCase());
 let a=d.toolArgs||d.tool_input||{},cmd="",paths=[];
 if(typeof a==="string" && !"{[".includes(a.trimStart()[0]||"")){
@@ -272,24 +273,31 @@ let i=0;
 while(i<w.length && (w[i]==="env" || /^[a-z_][a-z0-9_]*=/.test(w[i]))) i++;
 o.push(w.slice(i,i+3).join(" "));
 for(const k of ["SDLC_C1","SDLC_C2","SDLC_C3"]) o.push((process.env[k]||"").toLowerCase());
+o.push(d.parentAgentId?"1":"");
 for(const p of paths){ const n=p.replace(/\\/g,"/"); o.push(p,n,n.toLowerCase()); }
 if(process.env.SDLC_PAYLOAD){ try{ fs.writeFileSync(process.env.SDLC_PAYLOAD,raw); }catch(e){} }
 process.stdout.write(o.join("\n")+"\n");
 '
 
 # Every field this guard reads, one per line:
-#   1 sessionId  2 stop_hook_active  3 shell command  4 exit-code trailer
+#   1 the session: parentAgentId where the payload has one, sessionId otherwise
+#   2 stop_hook_active  3 shell command  4 exit-code trailer
 #   5 the runner's own report found in the output: 1, 0, or E (the pattern is invalid)
 #   6 the time, UTC  7 the command with its quoted arguments blanked (the probe)
 #   8 the probe's first three words, lowercased, after any env / NAME=value prefix
 #   9-11 the three candidate repository roots (SDLC_C1-3, pre-write only), lowercased
-#   12+ patch paths (Add/Update only - a Delete has nothing to write-guard), THREE
+#   12 1 when the payload carries a parentAgentId (a sub-agent's own call), else empty
+#   13+ patch paths (Add/Update only - a Delete has nothing to write-guard), THREE
 #        lines each: as reported, with forward slashes, and that lowercased
 # The report is matched in the parser, where a regular expression lives naturally, on
 # the output with ANSI codes and CRLF removed: Copilot strips colour itself, but a
 # project that forces it would wrap the marker (measured 2026-10-20). Fields 6-12 are
 # string work that lives here for the reason FORK gives: the parser runs once per
 # call whatever else happens, and each of them used to be a pipeline of its own.
+# A sub-agent's payloads carry their own sessionId (its agentId) and a parentAgentId
+# equal to the parent's sessionId (measured on 1.0.103, 2026-12-27). Keyed on
+# sessionId alone, every sub-agent dispatch read as a new session and cleared the
+# parent's red, green and both licences - and cleared them again on the way back.
 # The parser reads the payload from this shell's own stdin - no $(cat), no printf |
 # pipe - and in pre-write keeps a copy for the cosmetic classifier, emptied again at
 # exit (below, beside the state-note trap).
@@ -339,6 +347,7 @@ take; W=$v
 take; l1=$v
 take; l2=$v
 take; l3=$v
+take; SUB=$v
 PATHS=$rest
 
 # Code that changed OUTSIDE the editor tools (0.36.0). This guard sees only the editor
@@ -466,7 +475,8 @@ FRESHLIST
 }
 
 # Observations are SESSION-scoped: a red observed in an earlier session does not
-# license a production write in this one. A new sessionId resets them.
+# license a production write in this one. A new session resets them - and a
+# sub-agent's calls are its parent's session ($SID is field 1, above).
 prev=""
 [ -f "$S/session" ] && IFS= read -r prev < "$S/session"
 if [ -n "$SID" ] && [ "$SID" != "$prev" ]; then
@@ -727,7 +737,7 @@ PAUSEDLIST
         log "OK production write (cosmetic: $cos): $prod"
       elif [ -f "$S/deny-enabled" ]; then
         log "DENY production write without observed red: $prod"
-        emit_deny "TDD ordering: the write to $prod was denied because this session has not edited a test file and then observed a failing test run. For new behavior: write or edit one test, run it, watch it fail, then implement. Run the tests as a single bare command (no ';', '&' or '|' separators - the guard reads that run's own exit code, and a compound command's exit code is not the test's), then retry this edit. For a BEHAVIOR-PRESERVING edit at any point in the cycle (refactor, simplification, mutation testing - including a temporary mutation to prove a test of existing behavior bites): declare it instead - write one line naming the step and move to $LIC/refactor-license, then retry. That license requires a counted green run this session, is revoked by the next test edit, ends with the session, and every write made under it is logged for review. If you are running /end-slice, declare $LIC/close-out-license instead - same rules, except a test edit does NOT revoke it, because close-out's own step order edits tests between its production writes; each test edit it survives is counted in the log."
+        emit_deny "TDD ordering: the write to $prod was denied because this session has not edited a test file and then observed a failing test run. For new behavior: write or edit one test, run it, watch it fail, then implement. Run the tests as a single bare command (no ';', '&' or '|' separators - the guard reads that run's own exit code, and a compound command's exit code is not the test's), then retry this edit. For a BEHAVIOR-PRESERVING edit at any point in the cycle (refactor, simplification, mutation testing - including a temporary mutation to prove a test of existing behavior bites): declare it instead - run: python .github/hooks/sdlc-state.py license refactor '<the step>' (or write one line naming the step and move to $LIC/refactor-license), then retry. That license requires a counted green run this session, is revoked by the next test edit, ends with the session, and every write made under it is logged for review. If you are running /end-slice, declare the close-out licence instead (license close-out '<the step>', or $LIC/close-out-license) - same rules, except a test edit does NOT revoke it, because close-out's own step order edits tests between its production writes; each test edit it survives is counted in the log."
       else
         : > "$S/prod-write-observed" 2>/dev/null
         log "VIOLATION production write without observed red: $prod"
@@ -866,6 +876,12 @@ PAUSEDLIST
     exit 0 ;;
 
   stop-check)
+    # A sub-agent's own stop is not the session's: its work is judged at the parent's
+    # stop, against the one state they share.
+    if [ -n "$SUB" ]; then
+      log "stop: a sub-agent's stop (the payload carries parentAgentId) - standing down"
+      exit 0
+    fi
     # Stand down inside a forced continuation: never fight the documented block cap.
     if [ "$ACTIVE" = "true" ]; then
       log "stop: stop_hook_active set - standing down"

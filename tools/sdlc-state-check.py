@@ -338,6 +338,90 @@ def unit(src, verbose=True, counter=None, first_only=False):
         case("7b ...and nothing is written into the worktree itself",
              not os.path.exists(os.path.join(wt, "sdlc-state")))
 
+        # --- license ----------------------------------------------------------
+        tddd = os.path.join(b.git, "sdlc-tdd")
+        rmtree(tddd)
+        out = b.run("license", "close-out", "close-out: review fixes")
+        case("9 a licence with no guard state directory is exit 2 and creates nothing",
+             b.rc == 2 and not os.path.exists(tddd) and "not installed" in out, out)
+        os.makedirs(tddd)
+        out = b.run("license", "close-out", "close-out:", "review", " fixes")
+        lic = os.path.join(tddd, "close-out-license")
+        body = io.open(lic, encoding="utf-8").read() if os.path.exists(lic) else ""
+        case("9b license close-out writes the step as the file's one line",
+             b.rc == 0 and body == "close-out: review fixes\n", repr(body) + out)
+        glog = os.path.join(tddd, "guard.log")
+        gl = io.open(glog, encoding="utf-8").read() if os.path.exists(glog) else ""
+        case("9c ...and says so in the guard's own log, kind and step",
+             gl.count("\n") == 1
+             and "[sdlc-state] close-out license declared: close-out: review fixes" in gl,
+             repr(gl))
+        case("9d ...and says that no green is counted yet, when none is",
+             "no counted green" in out, out)
+        b.tdd("green-observed")
+        out = b.run("license", "refactor", "extract helper")
+        case("9e license refactor writes its own file and, behind a green, adds no note",
+             b.rc == 0 and os.path.exists(os.path.join(tddd, "refactor-license"))
+             and "no counted green" not in out, out)
+        os.remove(os.path.join(tddd, "refactor-license"))
+        out = b.run("license", "refactor", "  ")
+        case("9f a licence with an empty step is exit 2 and writes no file",
+             b.rc == 2 and not os.path.exists(os.path.join(tddd, "refactor-license")), out)
+        out = b.run("license", "deploy", "a step")
+        case("9g an unknown licence kind is exit 2 and writes no file",
+             b.rc == 2 and not os.path.exists(os.path.join(tddd, "deploy-license")), out)
+
+        # --- context ----------------------------------------------------------
+        cfg = os.path.join(base, "claude-config")
+        pdir = os.path.join(cfg, "projects", "some-slug")
+        os.makedirs(pdir)
+
+        def ctx(sid, lines=None, cwd=None):
+            e = dict(os.environ)
+            for k in ("CLAUDE_PROJECT_DIR", "SDLC_REPO_ROOT", "CLAUDE_CODE_SESSION_ID"):
+                e.pop(k, None)
+            e["CLAUDE_CONFIG_DIR"] = cfg
+            if sid is not None:
+                e["CLAUDE_CODE_SESSION_ID"] = sid
+            if lines is not None:
+                io.open(os.path.join(pdir, sid + ".jsonl"), "w", encoding="utf-8",
+                        newline="\n").write("\n".join(lines) + "\n")
+            p = subprocess.run([sys.executable, "-B", b.helper, "context"],
+                               capture_output=True, env=e, cwd=cwd or b.root)
+            return p.returncode, p.stdout.decode("utf-8", "replace").strip()
+
+        def turn(inp, made, read, side=False, kind="assistant"):
+            return ('{"type": "%s", "isSidechain": %s, "message": {"usage": '
+                    '{"input_tokens": %d, "cache_creation_input_tokens": %d, '
+                    '"cache_read_input_tokens": %d, "output_tokens": 999}}}'
+                    % (kind, "true" if side else "false", inp, made, read))
+
+        rc, out = ctx("sess-a", [turn(1, 2, 3), '{"type": "user", "message": {}}',
+                                 "not json at all \"usage\"", turn(10, 200, 3000),
+                                 turn(7, 7, 7, side=True)])
+        case("10 context sums the LAST main-thread usage block: input and both caches",
+             rc == 0 and out.startswith("context: 3,210 tokens"), out)
+        rc, out = ctx(None)
+        case("10b with no session id in the shell it says not available, exit 0",
+             rc == 0 and out.startswith("context: not available"), out)
+        rc, out = ctx("sess-missing")
+        case("10c with no transcript for the session it says not available, exit 0",
+             rc == 0 and out.startswith("context: not available"), out)
+        rc, out = ctx("sess-b", ['{"type": "user", "message": {"usage": {}}}',
+                                 turn(5, 5, 5, side=True)])
+        case("10d a transcript with only sidechain usage is not available, never a number",
+             rc == 0 and out.startswith("context: not available"), out)
+        rc, out = ctx("sess-*")
+        case("10e a session id that is not a plain id is never globbed",
+             rc == 0 and out.startswith("context: not available"), out)
+        empty = tempfile.mkdtemp(prefix="sdlc-state-nogit-")
+        try:
+            rc, out = ctx("sess-a", cwd=empty)
+            case("10f context needs no repository: it answers outside one",
+                 rc == 0 and out.startswith("context: 3,210 tokens"), out)
+        finally:
+            rmtree(empty)
+
         # --- fail direction -----------------------------------------------------
         out = b.run("frobnicate")
         case("8 an unknown verb is exit 2, not a silent success", b.rc == 2, out)
@@ -396,6 +480,40 @@ MUTATIONS = [
     ("a worktree .git file read as a plain directory (the state lands nowhere)",
      "    g = line[len(\"gitdir:\"):].strip().replace(\"\\\\\", \"/\")",
      "    g = os.path.join(root, \"nowhere\")"),
+    ("a licence declared with no step (the log cannot say what it was for)",
+     """    if not step:
+        raise Fail('license needs the step""",
+     """    if False:
+        raise Fail('license needs the step"""),
+    ("a licence of any kind (a typo writes a file no guard reads)",
+     "if not rest or rest[0] not in LICENSES:",
+     "if not rest:"),
+    ("a licence that leaves no line in the guard's log (a review cannot see it)",
+     'with open(os.path.join(d, "guard.log"), "a", encoding="utf-8", newline="\\n") as f:',
+     'with open(os.devnull, "a", encoding="utf-8", newline="\\n") as f:'),
+    ("a licence that invents the guard's state directory (licensing where no guard runs)",
+     "    if not os.path.isdir(d):\n        raise Fail(\"no guard state",
+     "    os.makedirs(d, exist_ok=True)\n    if False:\n        raise Fail(\"no guard state"),
+    ("a licence that never says no green stands behind it",
+     'if not os.path.exists(os.path.join(d, "green-observed")):',
+     "if False:"),
+    ("a context that counts a sub-agent's call as the session's",
+     'if o.get("type") != "assistant" or o.get("isSidechain"):',
+     'if o.get("type") != "assistant":'),
+    ("a context that leaves the cache out (most of a session's size)",
+     '+ int(u.get("cache_read_input_tokens") or 0))',
+     ")"),
+    ("a context that reports the first call, not the last",
+     """                             + int(u.get("cache_read_input_tokens") or 0))
+                except""",
+     """                             + int(u.get("cache_read_input_tokens") or 0))
+                    break
+                except"""),
+    ("a context that prints 0 for a transcript it could not read a number from",
+     "    if not total:\n        return no(",
+     "    if total is None:\n        total = 0\n    if False:\n        return no("),
+    ("a context that needs a repository root (it would fail where the state verbs do)",
+     '    if verb == "context":\n        cmd_context()\n        return\n', ""),
     ("a helper that writes the locale's encoding (a non-cp1252 reason crashes it)",
      'with open(os.path.join(gd, STATE_FILE), "w", encoding="utf-8", newline="\\n") as f:',
      'with open(os.path.join(gd, STATE_FILE), "w", newline="\\n") as f:'),

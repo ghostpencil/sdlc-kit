@@ -30,10 +30,24 @@ Usage:
   python .github/hooks/sdlc-state.py resume [--by <who>]     (after a pause)
   python .github/hooks/sdlc-state.py on [--by <who>]         (after an off; the same act)
   python .github/hooks/sdlc-state.py off "<reason>" [--force] [--by <who>]
+  python .github/hooks/sdlc-state.py license refactor|close-out "<step>"
+  python .github/hooks/sdlc-state.py context
 States: off phase slice close-out phase-end paused
 Who (--by): owner | agent | harness | <command name>; defaults to the verb's command.
+
+`license` declares a TDD-guard licence: it writes the one line the guard reads into
+`<git-dir>/sdlc-tdd/<kind>-license` and says so in the guard's log. It is the hand-moved
+file made a command, for a shell that may not write under `.git/`; the guard's rules are
+untouched (a licence grants nothing without a counted green this session, and a test
+edit still revokes the refactor one).
+
+`context` reports the session's context size where the CLI exposes it (Claude Code: the
+last main-thread `usage` block of the session's own transcript). It is a report and
+never a gate: anything it cannot read prints `context: not available (<why>)`, exit 0.
 """
 
+import glob
+import json
 import os
 import re
 import sys
@@ -281,10 +295,81 @@ def cmd_off(gd, args):
     print("state: off")
 
 
+LICENSES = ("refactor", "close-out")
+
+
+def cmd_license(gd, args):
+    opts, rest = parse_opts(args)
+    if not rest or rest[0] not in LICENSES:
+        raise Fail('license needs a kind: license %s "<step>"' % "|".join(LICENSES))
+    kind = rest[0]
+    step = " ".join(" ".join(rest[1:]).split())
+    if not step:
+        raise Fail('license needs the step it is declared for: license %s "<step>"' % kind)
+    d = os.path.join(gd, "sdlc-tdd")
+    if not os.path.isdir(d):
+        raise Fail("no guard state at %s: the TDD guards are not installed, or have not "
+                   "run in this clone - there is nothing to license" % d)
+    stamp = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    try:
+        with open(os.path.join(d, kind + "-license"), "w", encoding="utf-8",
+                  newline="\n") as f:
+            f.write(step + "\n")
+        with open(os.path.join(d, "guard.log"), "a", encoding="utf-8", newline="\n") as f:
+            f.write("%s [sdlc-state] %s license declared: %s\n" % (stamp, kind, step))
+    except OSError as e:
+        raise Fail("cannot write the licence under %s: %s" % (d, e))
+    print("license: %s declared - %s" % (kind, step))
+    if not os.path.exists(os.path.join(d, "green-observed")):
+        print("  no counted green this session yet: the guard grants nothing on a "
+              "licence until one bare test run passes")
+
+
+def cmd_context():
+    """One line, exit 0 whatever happens: a report must never fail the step it sits in."""
+    def no(why):
+        print("context: not available (%s)" % why)
+    sid = os.environ.get("CLAUDE_CODE_SESSION_ID", "")
+    if not sid:
+        return no("this shell names no CLAUDE_CODE_SESSION_ID")
+    if not re.match(r"^[A-Za-z0-9_-]+$", sid):
+        return no("the session id is not one this helper reads")
+    base = os.environ.get("CLAUDE_CONFIG_DIR") or os.path.join(
+        os.path.expanduser("~"), ".claude")
+    hits = glob.glob(os.path.join(base, "projects", "*", sid + ".jsonl"))
+    if len(hits) != 1:
+        return no("%d transcripts found for this session" % len(hits))
+    total = None
+    try:
+        with open(hits[0], encoding="utf-8", errors="replace") as f:
+            for ln in f:
+                if '"usage"' not in ln:
+                    continue
+                try:
+                    o = json.loads(ln)
+                    if o.get("type") != "assistant" or o.get("isSidechain"):
+                        continue
+                    u = o["message"]["usage"]
+                    total = (int(u.get("input_tokens") or 0)
+                             + int(u.get("cache_creation_input_tokens") or 0)
+                             + int(u.get("cache_read_input_tokens") or 0))
+                except (ValueError, KeyError, TypeError, AttributeError):
+                    continue
+    except OSError:
+        return no("the session transcript could not be read")
+    if not total:
+        return no("the transcript holds no main-thread usage block yet")
+    print("context: {:,} tokens at the last main-thread call (session transcript)"
+          .format(total))
+
+
 def main(argv):
     if not argv:
-        raise Fail("usage: sdlc-state.py status|set|pause|resume|on|off")
+        raise Fail("usage: sdlc-state.py status|set|pause|resume|on|off|license|context")
     verb, rest = argv[0], argv[1:]
+    if verb == "context":
+        cmd_context()
+        return
     root = repo_root()
     gd = git_dir(root)
     if verb == "status":
@@ -297,6 +382,8 @@ def main(argv):
         cmd_resume(root, gd, rest, verb)
     elif verb == "off":
         cmd_off(gd, rest)
+    elif verb == "license":
+        cmd_license(gd, rest)
     else:
         raise Fail("unknown verb %r" % verb)
 

@@ -14,6 +14,63 @@ non-installed reference docs, which are read at `/sdlc-setup` time and never re-
 to an already-adopted project; where one changes a project-owned file's template, the
 update command's version note says what to carry over by hand.
 
+## 0.46.0 — 2026-12-27
+
+The trim (`FEATURE_PLAN.md` §109–§113). Three issues from the fourth adopter and 168
+session transcripts said the same thing: the cost of a slice is the context every call
+carries, not the checks. The four daily commands had grown ninefold since 0.2.0 with
+nothing reading their size. A fresh-context close-out was trialled and failed its value
+criterion (§111), so the saving is taken where the trial pointed: in what a close-out
+call carries, and in how often it runs the suite.
+
+### Changed
+- **[installable]** **The four daily commands are shorter, and a budget keeps them so.**
+  `end-slice.md` 48.5 → 33.6 KB, `next-slice.md` 18.7 → 15.3, `end-phase.md` 52.3 →
+  47.4, `plan-phase.md` 20.4 → 18.4. Incident, version and retirement sentences are
+  gone; they remain here, in the field reports and in `FEATURE_PLAN.md`.
+  `tools/shipped-lint-check.py` holds each file to its trimmed size plus a tenth.
+- **[installable]** **A command reads the section of `spec/SDLC.md` it names, never the
+  file**, and `/next-slice` reads the index's bounded sections and the slice's own spec
+  row with the items it cites, the rest by search.
+- **[installable]** **The suite runs once per close-out.** `/end-slice` step 2 runs the
+  gate's steps that run no tests; step 7 runs the whole gate once, on the tree it
+  commits. Review and verification fixes are confirmed by a bare run of their tests.
+- **[installable]** **The model lines.** `/next-slice` states the tier the policy
+  records for slice work and says when the session is on another model. `/end-slice`
+  stays on the build's model instead of asking for a switch up at the session's
+  largest context.
+- **[installable]** **One shape for a halt that sends work back** — at a slice's halt
+  and at acceptance: the answer is recorded, the work becomes a slice row, the session
+  finishes what is built, and `/end-phase` typed again asks halt 4 only for what the
+  rework touched.
+
+### Added
+- **[installable]** **`sdlc-state.py license refactor|close-out "<step>"`** declares a
+  TDD-guard licence. The hand-moved file keeps working; a headless session's shell
+  cannot write under `.git/`, so there it could not be declared at all. Both guards'
+  refusal text names the verb.
+- **[installable]** **`sdlc-state.py context`** prints the session's context size on
+  Claude Code, from the session's own transcript, and `not available` anywhere it
+  cannot be read. `/next-slice` and `/end-slice` quote it.
+- **[installable]** **The slice review in a fresh context, as a named route.** One
+  read-only reviewer runs `diff-review`; the `lenses:` line opens `inline —` or
+  `fresh —`.
+
+### Fixed
+- **[adoption-only]** **The Copilot TDD guard cleared its state at every sub-agent**
+  (§110.2, a shipped defect nobody filed). A sub-agent's payloads
+  carry their own `sessionId`; the guard read it as a new session and removed the
+  parent's observed red, counted green and licences. The session is now
+  `parentAgentId` where the payload has one, and the stop check stands down for such a
+  payload. `/sdlc-update`'s hook walk-through carries it to an installed guard.
+
+- **[installable]** **`change-verify` no longer says the gate has already run** — at a
+  slice close the suite now runs after it.
+
+### Removed
+- **[installable]** *A ratified test is checked against the phase's own harness*
+  (0.44.0): no catch in seven arcs (§112.5).
+
 ## 0.45.0 — 2026-12-03
 
 "No behavior left unassigned" becomes a check that runs (`FEATURE_PLAN.md` §107, §108).

@@ -12528,3 +12528,128 @@ once; #28 finding 6 is what the friction log does without it (§109.7 item 9, un
    wrote it; a run of arcs with no flag is not a deletion test for it.
 6. The four rules of §104.4 ruling 2, shell-write prevention's hold and the two graph
    rules carry unchanged to TFit's first arc on 0.45.0 or later.
+
+---
+
+## 113. The trim batch built as 0.46.0 — four commands shorter against a budget that
+## runs, the suite once per close-out, two helper verbs, the Copilot guard's session
+## key; every new rule's catch criterion written before its first arc — 2026-12-27,
+## branch `0.46.0`, not tagged
+
+Built from the rulings of §109.8, §110.8, §111.5 and §112.5. No new file ships; no
+install path changes.
+
+### 113.1 What changed, by ruling
+
+| Ruling | Where it landed |
+|---|---|
+| Commands lose incident, version and retirement sentences (§109.8) | the four daily commands |
+| A byte budget, trimmed size plus a tenth (§109.8, §111.5) | `tools/shipped-lint-check.py`, a third pass with a mutation per command |
+| A command reads the section it names (§111.5) | the header of each daily command; `SDLC.template.md` header; `/next-slice` step 1; `PROJECT_INDEX.template.md`; `CLAUDE.template.md` |
+| `/next-slice` states the tier; `/end-slice`'s model line (§109.8) | both commands; *Model policy* in the template |
+| The suite once per close-out (§109.8, #28 finding 1) | `/end-slice` steps 2, 4, 6, 7; template slice steps 5, 7, 9, 10; *The Gate* |
+| One shape for a halt that sends work back (§109.8) | template *Owner halt points*; `/end-phase` step 3 and step 5; `/end-slice` step 4; `/next-slice` step 4 |
+| The `license` verb (§111.5) | `sdlc-state.template.py`; both guards' refusal text; `GATE_RECIPES.md`; template *Shape* and slice step 6; `/end-slice` step 3; `/sdlc` |
+| The Copilot guard's session key (§110.8) | `tdd-guard.template.sh` (both parser dialects, a twelfth parser field, the stop stand-down); `COPILOT.md` |
+| The context report (§110.8) | `sdlc-state.template.py context`; `/next-slice` step 1, `/end-slice` step 1 |
+| Review in a fresh context, a named option (§109.8, §110.6) | `/end-slice` step 4; template slice step 7 |
+| The own-harness sentence removed (§112.5) | `plan-phase.md`, the template's phase-start step, its marker row |
+
+| | 0.45.0 | 0.46.0 | budget |
+|---|---|---|---|
+| `end-slice.md` | 48,530 | 33,562 | 36,400 |
+| `next-slice.md` | 18,652 | 15,322 | 16,900 |
+| `end-phase.md` | 52,313 | 47,419 | 52,000 |
+| `plan-phase.md` | 20,408 | 18,419 | 20,300 |
+
+`end-slice.md` is 31% smaller with four additions inside it. **`end-phase.md` is 9%
+smaller, short of §109.2's 23% floor**: its history sentences went, but its transition
+instructions for projects not yet folded past 0.42.0–0.43.1 are conditionals a close
+still acts on and were kept, and the rework shape added 1.2 KB. Its budget is therefore
+almost its old size. It runs once per phase, in a fresh session.
+
+### 113.2 Decisions taken at build, each one the owner can reverse
+
+1. **The context report and the licence are verbs of `sdlc-state.py`, not a new
+   helper.** A new installed file is an install-path change with six homes (§109.2).
+   `context` needs no repository and exits 0 whatever it finds.
+2. **Step 7 runs the whole gate, not the test step alone**, whenever steps 4–6 edited
+   anything: the lint and typecheck steps run twice a close-out, the suite once.
+3. **"More than a fix" is defined**: more than one red–green cycle, or a changed
+   decision or behavior. §109.2 named the missing definition and did not supply one.
+4. **Orient also reads the index's two gotcha sections.** §109.7 said *Phase* and
+   *START HERE*, the rest by search; the gotcha sections are bounded and exist for a
+   fresh session, and nothing would send a slice searching for a hazard it does not
+   know about.
+5. **Orient reads the spec's *Goal*, *Non-Goals* and *Preserved Behaviors* beside the
+   slice's row and cited items**, and a spec whose rows cite no ids is read whole.
+   The scope question states what the slice does not include, and slices inherit the
+   contract through *Preserved Behaviors*.
+6. **The route word opens the `lenses:` line** (`inline —` / `fresh —`), an unmarked
+   line reading as inline, as `verify:` does it. The checker reads presence only and
+   needed no change.
+7. **On Copilot the fresh-context route is conditional on the installed script**, not
+   on the kit version: a project-owned guard takes the fix only through the update
+   walk-through, which the owner may decline. The command greps for `parentAgentId`.
+8. **`license` refuses where `sdlc-tdd/` does not exist**, and says when no counted
+   green stands behind the licence it just wrote. The trial verb did neither.
+9. **The mutation step's linter-collision page became one general paragraph** (#28's
+   smaller item), since it was the largest block of incident prose in the file.
+10. **The `harness decisions cannot` marker row is deleted, not kept as history**; the
+    update note tells a project that folded the clause it may drop it.
+
+### 113.3 Proofs run
+
+- `tools/sdlc-state-check.py` — `OK`; sixteen new cases (9–9g, 10–10f) and ten new
+  mutations, each caught.
+- `tools/tdd-guard-check.py` — `OK`, 161 + 151 cases, 66 mutations, 278 s; eight new
+  cases (16b–16i) and two new mutations. Run again after the refusal text changed.
+- `tools/tdd-guard-claude-check.py` — `OK` after its refusal text changed.
+- `tools/shipped-lint-check.py` — `all green: 4 commands within budget, 4 files, 5
+  mutations caught`; each command one byte past its budget reads `OVER`.
+- `tools/rederive-check.py` — failed once, usefully: two of the nine new markers were
+  split across a line break in the template. Re-wrapped; `all green`.
+- `gate-hook`, `skill-ledger`, `close-out`, `impact` — green, untouched. `cosmetic` is
+  owed at the release `/kit-check`.
+- **A read by a second agent with no part in the build** (the diff against the
+  template, the other commands, the skills and the reference files) found eight
+  mismatches and five lost hand-back items, all fixed before this section closed:
+  `change-verify` still said the gate had run before it; template step 8 still ran the
+  suite per mutation; step 10 lacked the command's test-step-alone case; setup's guard
+  note and Copilot model-policy comments predated the verb and the stay-on-model line;
+  *Shape* did not list `/end-phase` as a writer of `phase`; and the update note said an
+  unfolded file wins where nothing makes it. The budgets were set before those fixes
+  and were not raised.
+- The helper's `context` verb read this session's own transcript (205,998 tokens).
+
+**Not proven, stated:** that a Copilot sub-agent's own `agentStop` payload carries
+`parentAgentId`. §110.2 recorded it of the sub-agent's hook payloads as a class and of
+`agentStop` only by its `sessionId`; the logging hook is gone. If it does not, the
+stand-down never fires, that stop arrives under the sub-agent's own id, and the reset
+clears the parent's state exactly as before: the fix would then cover a sub-agent's
+writes and test runs and not its stop. One `copilot -p` run with a payload logger
+settles it (about 16 AI credits, §110.2's cost); owed before the tag, on the owner's
+word.
+
+### 113.4 Catch criteria, written now (§16)
+
+| Rule | A catch is | Deleted or reworked when |
+|---|---|---|
+| The byte budget | a release whose command change had to remove text, or raised a budget in a commit that says why | two releases raise a budget with no reason given |
+| Section reads | the bench's before/after profile: characters entering before the first edit, and context at `/end-slice`, both down on Phase 12 against §109.1's medians | the profile shows no fall, or a slice misses a decision it did not read (a review finding naming an unread item) |
+| The suite once | suite runs per close-out in the guard log, one where there were two or more | a close-out commits on a tree the suite never ran on |
+| The tier line | a hand-back naming a mismatch, or the share of slice calls on the recorded tier rising from §109.2's 7% | two arcs with the line stated and the share unmoved: the line is prose, and the pin is the fix |
+| A halt that sends work back | a rework slice row written at a halt, closed by the ordinary loop | a rework still built inside `/end-phase` or at close-out, on a project that folded the rule |
+| The `license` verb | declarations in `guard.log` carrying `[sdlc-state]` | none in two arcs under armed guards |
+| The context line | quoted at orient and at close-out; the retro can read a slice's size without a transcript | `not available` on Claude Code: the undocumented variable or shape moved |
+| Fresh-context review | **§109.7 item 4's criterion, two arcs:** no finding class the inline route catches goes missing — read from `lenses:` lines by route, applied / not clean, against §112.3's table | a class present inline and absent fresh over two arcs: the route is withdrawn |
+| The session key | a Copilot arc with a sub-agent dispatched mid-slice and no `new session` line beside it in the log | — (a defect fix) |
+
+### 113.5 Owed, in order
+
+The `agentStop` payload check (113.3); the release `/kit-check` with all ten suites;
+the manifest by `sha256sum --text` and the workflow's four gates run locally; the
+owner's word to merge, tag and push; then, as §109.7 listed them, the four adopter
+updates, the bench's before-and-after profile, `FIELD_REPORT_2026-12-09.md` for #28,
+the replies on #28–#30, and the small #28 batch. Unruled still: §109.7 item 9 and
+whether #30 becomes a report file.

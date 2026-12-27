@@ -353,6 +353,15 @@ def stop(root, active=False, sid=SID):
     return d
 
 
+def sub(payload, parent=SID, agent="agent-7"):
+    """The same payload as a sub-agent sends it: its own sessionId, equal to its
+    agentId, and a parentAgentId equal to the parent's sessionId - measured on
+    Copilot CLI 1.0.103 (FEATURE_PLAN.md 110.2)."""
+    d = dict(payload)
+    d.update({"sessionId": agent, "agentId": agent, "parentAgentId": parent})
+    return d
+
+
 def reopen_git(root, mode, newline=None):
     """Rewrite a worktree's .git FILE. Windows git marks it hidden, and a hidden file
     cannot be opened for a truncating write there - so remove it, then create it."""
@@ -614,6 +623,81 @@ def unit(guard_src, verbose=True, counter=None, parser=None, first_only=False,
         b.run("pre-write", write(R, [("Update", "payments.py")], sid="session-two"))
         check("16 a new session clears the earlier red -> VIOLATION",
               "VIOLATION" in b.tail(), b.tail())
+
+        seg("16b-16i a sub-agent's calls are its parent's session")
+        # FEATURE_PLAN.md 110.2: keyed on sessionId alone, every sub-agent dispatch
+        # read as a new session and cleared the parent's red, green and both licences -
+        # from the sub-agent's first call, and again on the way back to the parent.
+        # Deny armed, and the parent's state fully licensing, for case 16's reason.
+        def resets():
+            return [l for l in b.loglines() if "new session" in l]
+
+        b.reset_state(); b.arm_deny()
+        b.run("pre-write", write(R, [("Add", "tests/test_payments.py")]))
+        pause()
+        b.run("observe-test", shell(R, "python -m pytest", 1))
+        out = b.run("pre-write", sub(write(R, [("Update", "payments.py")])))
+        check("16b a sub-agent's production write is licensed by the parent's red",
+              out == "" and "OK production write (red observed" in b.tail()
+              and len(resets()) == 1, b.tail() + " | " + repr(out))
+
+        # The parent's state here would block a stop: a production write, no green.
+        out = b.run("stop-check", sub(stop(R)))
+        check("16c the stop check stands down on a sub-agent's own stop",
+              out == "" and b.rc == 0 and "sub-agent's stop" in b.tail()
+              and "standing down" in b.tail(), b.tail() + " | " + repr(out))
+        out = b.run("stop-check", stop(R))
+        j = json.loads(out) if out.startswith("{") else {}
+        check("16d ...and the parent's stop is still judged, on state nothing cleared",
+              j.get("decision") == "block" and "no green test run" in (j.get("reason") or "")
+              and len(resets()) == 1, b.tail() + " | " + repr(out))
+        out = b.run("pre-write", write(R, [("Update", "payments.py")]))
+        check("16e the parent's red survives the sub-agent's write and stop",
+              out == "" and "OK production write (red observed" in b.tail(),
+              b.tail() + " | " + repr(out))
+
+        # The exposed step (110.2): a licence declared, then a sub-agent fan-out.
+        b.run("observe-test", shell(R, "python -m pytest", 0))
+        pause()
+        b.run("pre-write", write(R, [("Update", "tests/test_payments.py")]))
+        io.open(os.path.join(b.state, "close-out-license"), "w").write(
+            "close-out: mutation check\n")
+        b.run("stop-check", sub(stop(R)))
+        out = b.run("pre-write", sub(write(R, [("Update", "payments.py")])))
+        check("16f the counted green and the licence survive a sub-agent's stop, and "
+              "license its write",
+              out == "" and "close-out license: close-out: mutation check" in b.tail()
+              and len(resets()) == 1, b.tail() + " | " + repr(out))
+
+        # A sub-agent's test run is the session's too, in both directions.
+        pause()
+        b.run("observe-test", shell(R, "python -m pytest", 1))
+        pause()
+        b.run("observe-test", sub(shell(R, "python -m pytest", 0)))
+        out = b.run("stop-check", stop(R))
+        check("16g a green the sub-agent ran satisfies the parent's stop",
+              out == "" and "stop: clean (green observed" in b.tail(),
+              b.tail() + " | " + repr(out))
+
+        # A genuinely new session still resets - with no parentAgentId, and with one
+        # that names a different parent.
+        out = b.run("pre-write", write(R, [("Update", "payments.py")], sid="session-two"))
+        check("16h a new sessionId with no parentAgentId still clears everything -> deny",
+              "permissionDecision" in out and len(resets()) == 2
+              and "new session session-two" in resets()[-1]
+              and not os.path.exists(os.path.join(b.state, "close-out-license"))
+              and not os.path.exists(os.path.join(b.state, "green-observed")),
+              b.tail() + " | " + repr(out))
+        b.run("pre-write", write(R, [("Add", "tests/test_payments.py")], sid="session-two"))
+        pause()
+        b.run("observe-test", shell(R, "python -m pytest", 1, sid="session-two"))
+        out = b.run("pre-write", sub(write(R, [("Update", "payments.py")]),
+                                     parent="session-three", agent="agent-9"))
+        check("16i a sub-agent is judged against ITS parent's state: another session's "
+              "red licenses nothing -> deny",
+              "permissionDecision" in out and len(resets()) == 3
+              and "new session session-three" in resets()[-1],
+              b.tail() + " | " + repr(out))
 
         seg("17 no parser never denies")
         # Criterion D5: the guard's own failure must never become a denial.
@@ -1697,6 +1781,15 @@ MUTATIONS = [
      lambda s: s.replace(
          'if [ -n "$SID" ] && [ "$SID" != "$prev" ]; then',
          'if false; then')),
+    ("key the session on sessionId alone (every sub-agent dispatch clears the "
+     "parent's red, green and both licences - FEATURE_PLAN.md 110.2)",
+     lambda s: s.replace('o=[d.get("parentAgentId") or d.get("sessionId") or ""]',
+                         'o=[d.get("sessionId") or ""]')
+                .replace('const o=[d.parentAgentId||d.sessionId||""];',
+                         'const o=[d.sessionId||""];')),
+    ("run the stop check on a sub-agent's own stop (it is blocked for the parent's "
+     "unfinished cycle, at every dispatch)",
+     lambda s: s.replace('if [ -n "$SUB" ]; then', 'if false; then')),
     ("deny on the guard's own parse failure (violates criterion D5)",
      lambda s: s.replace(
          '  exit 0\nfi\n\nrest=$F',

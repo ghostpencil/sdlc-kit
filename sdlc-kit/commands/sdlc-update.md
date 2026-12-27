@@ -378,7 +378,6 @@ their release's note, which is how they were missed. A note dated before 0.32.0 
 | 0.44.0 | the phase-end graph check reports and never rebuilds | `The check reports; it never rebuilds.` |
 | 0.44.0 | the plan asks whether code lands under an exempt path | `phase puts production code under a path the guards` |
 | 0.44.0 | a decision about an outside tool quotes its evidence | `quotes its evidence**: the tool's own output` |
-| 0.44.0 | a ratified test is checked against the phase's own harness | `harness decisions cannot` |
 | 0.44.0 | each slice carries a size line | `a size line each` |
 | 0.44.0 | orient searches the backlog for the slice's own identifier | `for this slice's own identifier` |
 | 0.44.0 | a slice too big for a session is split at the scope halt | `is split here, at the halt` |
@@ -397,6 +396,15 @@ their release's note, which is how they were missed. A note dated before 0.32.0 
 | 0.45.0 | each slice row cites the ids it builds, by part where split | `the decision and behavior ids it builds` |
 | 0.45.0 | every decision and behavior is named in *Slices* | `Every decision and behavior is named` |
 | 0.45.0 | `plan-check` runs before approval | `mode reads the spec` |
+| 0.46.0 | a command reads the section it names, never the file | `never the whole file` |
+| 0.46.0 | a halt that sends work back has one shape | `A halt that sends work back` |
+| 0.46.0 | each command states its tier; `/end-slice` stays on the build's model | `stays on the model the slice was built on` |
+| 0.46.0 | nothing writes to the tree while the suite runs | `Nothing writes to the tree while the suite runs` |
+| 0.46.0 | the phase spec is written so a slice reads its own part | `a slice can read its own part` |
+| 0.46.0 | orient reads by section, and states tier and context size | `what this slice needs, by section` |
+| 0.46.0 | the licence is declared through the state helper | `license close-out "<step>"` |
+| 0.46.0 | the review runs inline or in a fresh context | `by one read-only reviewer in a fresh context` |
+| 0.46.0 | the suite runs once per close-out, at the commit step | `every step, once, on the tree as it now stands` |
 
 ### 5. Apply
 
@@ -1085,6 +1093,47 @@ their release's note, which is how they were missed. A note dated before 0.32.0 
     and behavior is named in *Slices*; `plan-check` before approval), and the 0.44.0
     *quotes its evidence* row has a longer marker. The old one matched rules that only
     mention evidence.
+- **0.46.0 cuts what every call of a slice session carries, and fixes the Copilot
+  guard's session key.**
+  - **Arrives by copy:** the four daily commands, each shorter (their incident, version
+    and retirement sentences are gone; the rules are unchanged unless listed below),
+    and `.github/hooks/sdlc-state.py`, which gains two verbs. `license
+    refactor|close-out "<step>"` declares a TDD-guard licence — the hand-moved file
+    keeps working. `context` prints the session's context size on Claude Code and
+    `not available` elsewhere. Run both once after the copy and show the owner the
+    lines; nothing is recorded.
+  - **Copilot CLI, TDD guards installed — the guard cleared its state at every
+    sub-agent.** A sub-agent's hook payloads carry their own `sessionId` and a
+    `parentAgentId`; the guard read each as a new session and removed the parent's
+    observed red, counted green and licences. The template now keys the session on
+    `parentAgentId` where present, and its stop check stands down for such a payload.
+    It reaches `.github/hooks/sdlc-tdd-guard.sh` through the walk-through below — say
+    at that script's decision that this is a defect fix, not a preference. Until the
+    installed script contains `parentAgentId`, `/end-slice`'s fresh-context review
+    route is not used on Copilot there (the command checks).
+  - **The guards' refusal text names the `license` verb** (both dialects) — the same
+    walk-through. A resolved guard note in *Records* that tells the session to move a
+    file gains the verb beside it: hand the owner that one clause.
+  - **`CLAUDE.md` and `spec/PROJECT_INDEX.md` are project-owned: hand the owner three
+    changes** from the templates — `CLAUDE.md`'s *Minimize Context* list (the index by
+    its bounded sections) and its `spec/PHASE_NN_*.md` row (a slice reads its own row
+    and cited items), and the index header's sentence that said the file is read whole.
+  - **Rules to fold from `templates/SDLC.template.md`** — step 4's table carries nine
+    new 0.46.0 rows. The largest is slice-loop steps 5 and 10: the close-out runs the
+    gate's no-test steps first and **the suite once, at the commit step**; steps 7 and
+    9 confirm a fix with a bare run of its tests, and step 6's licence now covers
+    steps 7 through 10. Folding those four steps together is one decision.
+  - **One rule is removed**: *a ratified test is checked against the phase's own
+    harness* (0.44.0) found nothing in seven arcs and left the template; its row left
+    step 4's table. A spec that folded the clause (`harness decisions cannot`) may drop
+    it — tell the owner, and leave it where they want it kept.
+  - **A project that declines the fold is told what that means, at step 4's halt.**
+    The commands name sections its file already has, except *A halt that sends work
+    back*, whose shape each command also states inline. But `/end-slice` now reads
+    `spec/SDLC.md` by section and its steps state the new order themselves, so a
+    session will run the suite once whatever an unfolded slice loop says: the file and
+    the command then disagree, the file is supposed to win, and nothing makes it.
+    Fold steps 5–10, or record the reworded-on-purpose answer knowing that.
 - **Project-owned hook scripts: walk the owner through every template change, and
   offer to apply it — with review.** Five scripts are instantiated from templates and
   then owned by the project: `.github/hooks/sdlc-gate.sh` (from

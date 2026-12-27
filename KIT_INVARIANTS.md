@@ -391,7 +391,15 @@ outside *Slices* or inside a word must be seen not to count, and a spec with no 
 section or no bold ids must be seen to read `CANNOT CHECK` at exit 2), and the cosmetic
 classifier's **no-API TypeScript** (0.45.0, `tools/cosmetic-check.py`: a `typescript`
 exporting a version and no compiler API must be seen to read cannot-tell, naming its
-version) — the
+version), the **command byte budgets** (0.46.0, `tools/shipped-lint-check.py`: each of
+the four daily commands, one byte past its budget, must be seen to read `OVER`), the
+state helper's **`license` and `context` verbs** (0.46.0, `tools/sdlc-state-check.py`:
+a licence with no step, an unknown kind or no guard state directory must be seen
+refused at exit 2 with no file written, and a transcript holding only a sub-agent's
+usage must be seen to read `not available`, never a number) and the Copilot guard's
+**session key** (0.46.0, `tools/tdd-guard-check.py`: a sub-agent's payload must be
+seen to leave the parent's red, green and licence standing, and its own stop seen to
+stand down) — the
 `tools/` proof suites, and `/kit-check` itself — must state how it is
 proven to **fail**, and is trusted only once it has been made to disagree.
 **This list is the check's denominator and goes stale silently**: a check added without

@@ -413,6 +413,13 @@ classifier's subprocesses, bounded at 12 s compile and 8 s compare.
   seven times in a single phase (field, 2026-09-01). Every test edit it survives is
   **counted** in the log, so a license held open past close-out is visible in review
   rather than silent.
+  **Either licence is declared through the state helper** — `python
+  .github/hooks/sdlc-state.py license refactor|close-out "<step>"` — which writes the
+  file the guard reads and one line in `guard.log`, and refuses an empty step. The
+  hand-moved file keeps working; the verb exists because a headless session's shell is
+  refused any write naming a path under `.git/` (measured on Claude Code 2.1.358), so
+  there the file cannot be moved at all. The helper changes no guard rule: a licence
+  still grants nothing without a counted green this session.
   Field-driven: with only the red license, armed close-out passes (`change-simplify`,
   mutation testing) forced synthetic test-edit/red cycles or suppressed legitimate
   quality moves.

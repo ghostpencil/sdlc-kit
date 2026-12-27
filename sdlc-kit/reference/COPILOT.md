@@ -421,13 +421,18 @@ decomposes an objective into dependency-ordered work items and dispatches the
 independent ones to sub-agents simultaneously; each sub-agent gets its own context
 window on a **shared filesystem with no file locking** — two sub-agents writing one
 file is a silent last-write-wins, the blog's own warning — and `.github/agents/`
-definitions can serve as the sub-agents. The kit's sweeps keep running serially, for
-two reasons stated rather than implied: the sweeps' value is a complete read, not a
-fast one, and whether the kit's hooks fire inside `/fleet` sub-agents at all
-(`preToolUse` in a sub-agent? `subagentStop` versus `agentStop`?) is unmeasured — a
-sweep whose guards silently stopped firing is worse than a slow sweep. That is a bench
-question before any use, and the generated `spec/SDLC.md` continues to say the sweeps
-are serial. The older measurement stands for what a *skill* can do: `task`,
+definitions can serve as the sub-agents. The kit's sweeps keep running serially,
+because their value is a complete read, not a fast one, and the generated
+`spec/SDLC.md` continues to say so. The kit's hooks do fire inside a sub-agent
+(measured 2026-12-27 on Copilot CLI 1.0.103, one `task` sub-agent): `preToolUse` and
+`postToolUse` fire there under the sub-agent's own `sessionId` — equal to its
+`agentId` — with a `parentAgentId` naming the parent's `sessionId`, and the
+sub-agent's end fires `agentStop` with the sub-agent's id, then `subagentStop` with
+the parent's. The TDD guard therefore keys its session on `parentAgentId` where the
+payload has one and `sessionId` otherwise, so a sub-agent's writes and test runs are
+judged against its parent's state and clear none of it, and its stop check stands
+down for a payload that carries `parentAgentId`. The kit wires nothing to
+`subagentStop`. The older measurement stands for what a *skill* can do: `task`,
 `list_agents`, `read_agent` and `write_agent` are builtin tools, delegation to a named
 custom agent succeeds, but no subagent type equivalent to Claude Code's
 `general-purpose` exists — only agents defined in `.github/agents/` or supplied by a
@@ -806,7 +811,7 @@ launcher routes). What moved:
   1.0.81 (resources moved to `/plugin`, `/mcp`, `/skills`); `copilot plugins install
   --skill` became `copilot skill add [--project]` in 1.0.85.
 - Hook events inside a subagent are recorded since 1.0.81, so hooks do run there —
-  evidence for the `/fleet` question above, not an answer to it.
+  measured since: the `/fleet` paragraph above.
 
 Upstream issues, state as of **2026-08-07** (both moved since the 2026-08-03 record):
 `github/copilot-cli#618` (markdown prompt files) **closed 2026-03-05** — declined by a

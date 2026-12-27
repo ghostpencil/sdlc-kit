@@ -19,6 +19,13 @@ Two passes:
   2. a mutation pass that plants each defect class this suite exists to catch into a
      copy of a shipped file and requires pass 1 to notice it.
 
+A third pass needs no linter: the four daily commands against a byte budget each
+(FEATURE_PLAN.md 109.8, 111.5). Every call of a slice session carries the command that
+started it, and from 0.2.0 to 0.45.0 those four files grew ninefold with no check
+reading their size. A budget is what its trim produced plus a tenth: a rule added to a
+command at its budget has to remove a line to make room, or raise the number here in a
+commit that says why.
+
 Needs ruff (`python -m ruff`); without it the run reports SKIPPED and exits 1 as
 INCOMPLETE - an unrun proof is not a passing one.
 
@@ -183,7 +190,64 @@ def mutation_pass(files, verbose=True):
     return survived
 
 
+# bytes, set at the 0.46.0 trim: the trimmed size plus a tenth, rounded up to 100
+BUDGETS = {
+    "sdlc-kit/commands/next-slice.md": 16900,
+    "sdlc-kit/commands/end-slice.md": 36400,
+    "sdlc-kit/commands/end-phase.md": 52000,
+    "sdlc-kit/commands/plan-phase.md": 20300,
+}
+
+
+def budget_pass(grow=0, verbose=True):
+    """-> the commands over budget. `grow` is the mutation's planted bytes."""
+    over = []
+    for name in sorted(BUDGETS):
+        path = os.path.join(REPO, name)
+        if not os.path.isfile(path):
+            over.append(name)
+            if verbose:
+                print("FAIL  %s is missing - a budget with no file is not a pass" % name)
+            continue
+        size = os.path.getsize(path) + grow
+        ok = size <= BUDGETS[name]
+        if not ok:
+            over.append(name)
+        if verbose:
+            print("%s  %s  %d of %d bytes" % ("PASS" if ok else "OVER", name, size,
+                                             BUDGETS[name]))
+    return over
+
+
+def budget_mutations():
+    """Each command, grown past its own headroom, must read OVER."""
+    survived = []
+    for name in sorted(BUDGETS):
+        room = BUDGETS[name] - os.path.getsize(os.path.join(REPO, name))
+        saved = dict(BUDGETS)
+        for other in BUDGETS:
+            if other != name:
+                BUDGETS[other] = 10 ** 9
+        caught = budget_pass(grow=room + 1, verbose=False) == [name]
+        BUDGETS.update(saved)
+        print("%s  %s one byte past its budget" % ("caught  " if caught else "SURVIVED",
+                                                  name))
+        if not caught:
+            survived.append(name)
+    return survived
+
+
 def main():
+    print("== command byte budgets: %d files ==" % len(BUDGETS))
+    over = guarded("budget pass", ["(crashed)"], budget_pass)
+    if over:
+        print("\nOVER BUDGET: %s - trim the command, or raise its budget in a commit "
+              "that says what the new text catches" % ", ".join(over))
+        return 1
+    if guarded("budget mutations", ["(crashed)"], budget_mutations):
+        print("\nBUDGET MUTATIONS SURVIVED - the budget pass does not catch growth")
+        return 1
+    print()
     files = shipped()
     print("== shipped Python files: %d (git ls-files sdlc-kit '*.py') ==" % len(files))
     if not files:
@@ -212,7 +276,8 @@ def main():
     if guarded.crashed:
         print("\nCRASHED passes: %s - those cases did not run" % ", ".join(guarded.crashed))
         return 1
-    print("\nall green: %d files, %d mutations caught" % (len(files), len(MUTATIONS)))
+    print("\nall green: %d commands within budget, %d files, %d mutations caught"
+          % (len(BUDGETS), len(files), len(MUTATIONS)))
     return 0
 
 

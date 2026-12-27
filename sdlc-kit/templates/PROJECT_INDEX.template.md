@@ -13,8 +13,9 @@ Sections are marked **bounded** or **growing**. A bounded section holds one curr
 statement and a close **replaces** it; a growing one gains entries, and closed ones
 retire to `spec/PROJECT_INDEX_HISTORY.md` at the phase close. A number this project
 enforces has **one home** and every other mention links to it. The rules are in
-`spec/SDLC.md`, *Bookkeeping rules*. This file is read whole at every slice, and the
-close-outs' `docs-check` reports its size in bytes.
+`spec/SDLC.md`, *Bookkeeping rules*. Every slice reads the bounded sections — *Phase*,
+*START HERE* and the two gotcha sections — and the growing ones by search; the
+close-outs' `docs-check` reports the file's size in bytes.
 
 ## Phase — *bounded*
 

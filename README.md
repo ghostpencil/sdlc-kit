@@ -292,7 +292,7 @@ tools/impact-check.py                ← proves the architecture-impact adapter,
 tools/sdlc-state-check.py            ← proves the SDLC state helper, every verb + mutations
 tools/cosmetic-check.py              ← proves the cosmetic-edit classifier, corpus + mutations
                                        (TypeScript installs passed in with --ts; not vendored)
-tools/shipped-lint-check.py          ← lints every shipped .py with stock ruff, + mutations
+tools/shipped-lint-check.py          ← lints every shipped .py with stock ruff, and holds the four daily commands to byte budgets, + mutations
 tools/rederive-check.py              ← proves /sdlc-update's hook re-derive helper, extracted
                                        from the command, cases + mutations
 tools/impact-fixtures/               ← the IMPACT proof's seed pair, minimized from a real

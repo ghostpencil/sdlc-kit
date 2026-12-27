@@ -2,7 +2,9 @@
 
 Turn a phase idea into a build-ready `spec/PHASE_NN_*.md` by **interrogating the owner**
 and **adversarially attacking the requirements** until no material gaps remain. The spec
-is written last, not first. Process reference: `spec/SDLC.md`.
+is written last, not first. Process reference: `spec/SDLC.md` — **read by section,
+never whole**: find the heading a step names (`grep -n '^##' spec/SDLC.md`) and read
+that range.
 
 Prime directive: **never fill a gap with an assumption.** Every gap, ambiguity, or
 contradiction becomes a question to the owner. If the owner answers "you decide," record
@@ -15,17 +17,17 @@ spec — silence is never approval.
 Optional argument to skip candidate selection: `/plan-phase 12` or
 `/plan-phase user accounts`.
 
-This command is analysis-heavy; check the model policy recorded in `spec/SDLC.md`
-(*Records*; `/model` to switch).
+This command is analysis-heavy: state the tier the model policy records for planning
+(`spec/SDLC.md`, *Model policy*; `/model` to switch) before the interview starts.
 
 ## Workflow
 
 ### 1. Orient
 
 Record that planning has begun: `python .github/hooks/sdlc-state.py set phase --by
-plan-phase` (state `phase`, `stage: planning`; `spec/SDLC.md` *Shape* is the canonical
-statement). A project without that helper predates it — skip this and say so. If the
-state reads `paused`, say so in one line; this write replaces it.
+plan-phase` (state `phase`, `stage: planning`; `spec/SDLC.md` *Shape*). A project
+without that helper skips this and says so. If the state reads `paused`, say so in one
+line; this write replaces it.
 
 Read `spec/PROJECT_INDEX.md` and `spec/BACKLOG.md` — the deferred backlog, read whole
 here because candidate selection weighs every open entry. Then, only
@@ -94,8 +96,8 @@ subagent ever interacts with the owner.
   the contract out of the per-slice read. **An entry the phase would remove or alter
   is an owner question** — at this halt or halt 3, never a decision the plan makes:
   a rewrite that drops a ratified behavior is indistinguishable from an
-  implementation simplification unless someone is made to say which it is, and one
-  passed silently exactly that way on a real adoption. When a touched surface
+  implementation simplification unless someone is made to say which it is. When a
+  touched surface
   **consumes** data the contract's *Trust boundaries* section classifies untrusted,
   re-read those invariants and carry the applicable ones the same way — the
   producer's boundary rules were ratified in a phase spec no later phase reads, and
@@ -124,20 +126,15 @@ subagent ever interacts with the owner.
     question scans the checks. For every verification a hit names, and every
     acceptance-checklist step that runs a command, say what it writes when run against
     real data, and where — and whether "point it at a copy" redirects **every** store
-    the command touches, not only the one the instruction names. A rehearsal aimed at a
-    copied data directory once marked 35 real items as promoted, because a second store
-    lived outside that directory; every slice review was clean, the defect being in the
-    procedure and not in any diff.
+    the command touches, not only the one the instruction names — a second store
+    outside the copied directory is written for real.
 
   One more question, asked of the phase rather than of a hit: **does this phase put
   production code under a path the TDD guards exempt or the process scope excludes?**
   Read the guard note's exempt pattern and *Scope* (`spec/SDLC.md` *Records*) against
   where the slices will write. A directory exempted when it held one-off scripts stops
-  deserving it the day a module lands there — one adoption's `scripts/` went from
-  bootstrap scripts to three modules, one under coverage, with the pattern unchanged —
-  and nothing else re-reads the pattern. A yes is a numbered decision: narrow the
-  pattern, or
-  move the code.
+  deserving it the day a module lands there, and nothing else re-reads the pattern. A
+  yes is a numbered decision: narrow the pattern, or move the code.
 - **Cross-system sweep** — list every existing subsystem the feature reads or writes.
   Each touched system needs a stated interaction rule (or an explicit "unaffected").
 - **Persistence & compatibility sweep** — new/changed models → migration plan, seed/
@@ -151,27 +148,13 @@ subagent ever interacts with the owner.
   happen. If no real caller can reach it in this phase — there is no seam to inject
   the malformed input, the failure needs a service nobody can break on demand — say so
   in the spec **at plan time**, with what would create the seam, so the halt inherits
-  a known limit instead of discovering one. Assignment used to end the question:
-  nothing downstream asked how the item was reached, and the sweep was then cited as
-  proof that every exit criterion had an observer. A real phase closed with a
-  malformed-feed behavior that passed three adapter pins plus an owner ruling and was
-  honestly reported *not exercised live* at halt 3 — the escape hatch working exactly
-  as written. "Feels right" is not an exit criterion. Each slice's exit criteria
-  name **what observes them and when** — a local
-  command, the gate, CI on the main branch, or the owner. A criterion naming an
-  observer that does not run at that point is a planning defect, not a slice problem —
-  **and so is a test the phase ratifies that its own harness decisions cannot run**: read
-  each ratified test against what this same spec decided about fakes, isolation and what
-  the suite may reach, since a test promised against a real dependency the phase also
-  decided to stand in for is a criterion nothing will observe (one arc ratified an
-  integration test its own isolation decision made impossible to run, and met the
-  conflict mid-slice, as a halt);
-  the kit's own former ratchet phrasing is the recorded exposure — "raise the
+  a known limit instead of discovering one. "Feels right" is not an exit criterion.
+  Each slice's exit criteria name **what observes them and when** — a local command,
+  the gate, CI on the main branch, or the owner. A criterion naming an observer that
+  does not run at that point is a planning defect, not a slice problem: "raise the
   coverage floor from CI's printed number" is unsatisfiable on an arc branch whenever
-  CI runs only on the main branch, and unsatisfiable everywhere on a stack whose
-  check prints no figure (the phrasing now names the enforced run's report artifact
-  as the fallback source) — and a real arc wrote that criterion twice in one planning
-  session against a convention its own previous arc had recorded. Separately: if **every**
+  CI runs only on the main branch, and everywhere on a stack whose check prints no
+  figure. Separately: if **every**
   slice comes out behavior-neutral by construction (nothing runs until an activation
   moment), flag it in the spec now — `/end-phase` will owe a local real-data pass of
   the composed system before the PR, and an acceptance checklist written entirely for
@@ -188,11 +171,8 @@ path, rather than judging from memory of the code. **The same holds for what a d
 assumes outside the codebase.** A claim about an external tool — a CLI's flag, what a
 command prints, what a service returns — is checked by running a probe now and quoting
 the tool's own output, with its version; a decision that rests on a measured figure
-quotes the raw capture the figure was read from, not the summary of it. One adoption
-ratified an option that depended on how an external CLI reads its prompt, unprobed;
-the owner chose it at a slice's scope halt, it could not work, and a second halt
-replaced it. A claim nobody could probe is tagged **estimated**, which step 6 puts in
-front of the owner.
+quotes the raw capture the figure was read from, not the summary of it. A claim nobody
+could probe is tagged **estimated**, which step 6 puts in front of the owner.
 
 ### 5. Draft the spec
 
@@ -235,37 +215,31 @@ size).
 (`**D7**`, `**B3**`), and each is cited on the slice row that builds it, or listed on one
 line at the end of *Slices* — `Not built by a slice: D1, D2 (scope); D28 (process)` —
 with its reason (`scope`, `process`, `acceptance only`, `deferred`, `internal`). A
-behavior is cited **by its own id**: citing the decisions under it does not count, because
-that is how one arc's behavior reached the end with two of its clauses built nowhere and
-sixteen slice reviews clean — the slice cited the behavior's decisions, and its review
-read only those. **An item whose observable clauses land on different slices is cited by
-part**: `D15 (parse)` on the schema slice, `D15 (shown)` on the slice that displays it.
-The part is what that slice's review quotes against the build. Another arc had a
-decision reading "stored and **shown**". It cited the decision whole on the schema slice,
-which could not show anything. No slice built "shown", and the whole-arc review found it
-as a CRITICAL. Step 6 checks the citations; the split into parts is yours, and the owner
-sees it at approval.
+behavior is cited **by its own id**: citing the decisions under it does not count,
+because a slice's review reads only what its row cites. **An item whose observable
+clauses land on different slices is cited by part**: `D15 (parse)` on the schema slice,
+`D15 (shown)` on the slice that displays it — a decision reading "stored and **shown**",
+cited whole on the schema slice, leaves "shown" built by no one. The part is what that
+slice's review quotes against the build. Step 6 checks the citations; the split into
+parts is yours, and the owner sees it at approval.
 
 **Each slice carries a size line, and step 6 shows them side by side**:
 `size: <N> behaviors, <N> decisions, ~<N> TDD cycles`. Nothing else measures a slice
-before it starts, and "one-session-sized" was asserted on every slice of an arc that
-then split five of its seventeen at the scope halt. The line sets no bound and forces no
-split — a number that fits one project is wrong for the next — it makes the outlier
-visible to the owner at approval, where splitting costs a line in the spec. `/next-slice`
-step 2 is the second chance.
+before it starts. The line sets no bound and forces no split — a number that fits one
+project is wrong for the next — it makes the outlier visible to the owner at approval,
+where splitting costs a line in the spec. `/next-slice` step 2 is the second chance.
 
-**Keep the spec lean enough to be read whole at every slice.** Decisions, behaviors,
-slices, and checklists are the spec; interview transcripts, survey output, and other
-bulk research go to an appendix file the spec links
-(`spec/PHASE_NN_<SLUG>_NOTES.md`), loaded only when a slice needs it.
+**Write the spec so a slice can read its own part.** `/next-slice` reads the *Goal*,
+the slice's row, the items that row cites, *Non-Goals* and *Preserved Behaviors* — not
+the file — so each decision and behavior stands on its own under its bold id: what a
+slice needs to build it is in the item, never only in a neighbour or in prose between
+items. Decisions, behaviors, slices, and checklists are the spec; interview
+transcripts, survey output, and other bulk research go to an appendix file the spec
+links (`spec/PHASE_NN_<SLUG>_NOTES.md`), loaded only when a slice needs it.
 `CLAUDE.md`'s spec-loading table carries one row for every such appendix
 (`spec/PHASE_NN_*_NOTES.md`): check the row is there, add it once if this project's
-table predates it, and add a row of this appendix's own only when its trigger differs
-from that one. A row per phase made one adoption's `CLAUDE.md` pay, in every session
-and permanently, a smaller version of the tax this rule exists to remove — 23 rows
-that differed only in the file name. `/next-slice` reads the phase spec
-at every slice: a real adoption's 173 KB phase spec taxed every session of its arc
-with detail no single slice used.
+table lacks it, and add a row of this appendix's own only when its trigger differs
+from that one.
 
 ### 6. Approval — owner halt
 

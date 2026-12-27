@@ -184,7 +184,8 @@ For each, read the named files in full — do not sample — and cite evidence p
   guard-log counts, the CI read at slice close and at orient, and the phase close's
   `not exercised:` search, acceptance delta and `search again:` clause (all 0.44.0), the
   close-out checker's `plan-check` mode and the cosmetic classifier's no-API TypeScript
-  (both 0.45.0), the
+  (both 0.45.0), the command byte budgets, the state helper's `license` and `context`
+  verbs and the Copilot guard's session key (all 0.46.0), the
   `tools/` proof suites, and this command.
 - **14 — recorded values name their enforcement:** enumerate every step in `commands/`
   and `templates/` that records a value or state (floors, baselines, statuses, deploy

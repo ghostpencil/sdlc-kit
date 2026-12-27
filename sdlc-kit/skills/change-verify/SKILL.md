@@ -41,9 +41,9 @@ Arguments, all optional:
 
 ## What this skill is not
 
-- **Not the gate.** Lint, typecheck, and tests are `/end-slice` step 2 and have already
-  run. Do not re-run them and report the result here; a green gate is the precondition
-  for this pass, not its outcome.
+- **Not the gate.** Lint, typecheck, and tests are the calling command's own steps —
+  at a slice close the suite runs once, after this pass, on the tree that is committed.
+  Do not run the gate and report the result here; it is not this pass's outcome.
 - **Not `diff-review`.** That reads the change against the spec and the project's
   conventions. This one runs it. A change can review clean and not work.
 - **Not owner acceptance.** Phase end *(halt 4)* has the owner run the project
@@ -51,7 +51,8 @@ Arguments, all optional:
   the owner's differ, and this skill cannot stand in for it — at most it makes the
   halt likelier to pass by finding the breakage first.
 - **Not a fixer.** What you find comes back as findings. The calling command or the
-  session applies them, then the gate runs again.
+  session applies them and confirms each with a run of the tests that pin it; the gate is
+  the calling command's.
 
 ## Workflow
 

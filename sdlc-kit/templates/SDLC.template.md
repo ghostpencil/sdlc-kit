@@ -7,7 +7,10 @@ this file and a command disagree, this file wins — fix the command.
 
 Commands state nothing project-specific; every project fact lives in this file. Anything
 here that a command would need to know — the gate commands, the gate baseline, the scope
-of this process — is recorded below and read from here.
+of this process — is recorded below and read from here. **A command reads the section
+of this file it names, never the whole file**: it finds the heading by search and
+reads that range. Every call of a session carries what the session has loaded, so a
+file read whole at orient is paid for at each call until `/clear`.
 
 **Kit version:** {{KIT_VERSION}} (adopted {{ADOPTION_DATE}} — a claim whose evidencing
 artifact is the adoption commit; on disagreement the commit wins). Update procedure:
@@ -54,8 +57,12 @@ line is a state word and whose later lines are optional `key: value` for people.
 `off` — no arc in flight, the kit's hooks stand down; written by setup, by `/end-phase`
 after its docs commit, and by `/sdlc off`. `phase` — a phase is planned or between
 slices; written by `/plan-phase` (`stage: planning` at its first step, `phase: NN` once
-the branch exists) and by `/end-slice` after the push. `slice` — a slice is open; written
-by `/next-slice`. `close-out` — `/end-slice` is running; written at its licence step.
+the branch exists), by `/end-slice` after the push, and by `/end-phase` when a halt
+sends work back. `slice` — a slice is open; written
+by `/next-slice`. `close-out` — `/end-slice` is running; written at its licence step
+(the licence itself is declared through the same helper: `python
+.github/hooks/sdlc-state.py license refactor|close-out "<step>"`, which writes the file
+the guard reads and a line in the guard's log).
 `phase-end` — `/end-phase` is running; written at its first step. `paused` — an arc is in
 flight and suspended, `stage:` holding what resume restores; written only by `/sdlc
 pause <reason>`. The TDD legs (RED, GREEN, REFACTOR, CLOSE-OUT) are never restated here:
@@ -130,6 +137,21 @@ rather than chaining into `/end-slice` (see *Slice loop*).
    approval through a human PR reviewer instead of the owner-in-session records that
    routing here; the reviewer's approval then satisfies this halt, and the merge still
    waits for it.
+
+### A halt that sends work back
+
+A halt's answer that asks for **more than a fix** — more than one red–green cycle, or a
+changed decision or behavior — is not built in the session that asked. One shape, at a
+slice's halt and at halt 4 alike: the session **records the answer where the halt
+records it** (the checklist item, the decision in the phase spec); **writes the work
+as a slice row** in the phase spec — a suffix on the slice it came from (`S8b`) or the
+next number, with its exit criteria — and names it next up in START HERE; **finishes
+its own command for what is already built** (a slice closes the part that is done;
+`/end-phase` commits the docs change and stops before the PR, or leaves an open PR
+open); and hands back to `/clear` and `/next-slice`. The new slice runs the ordinary
+loop. `/end-phase`, typed again, runs from its first step, and halt 4 is asked again
+only for the items the rework touched and those with no verdict yet. No halt is added:
+the answer is the halt's own.
 
 ### The hand-back standard
 
@@ -287,6 +309,8 @@ lint error, naming the file), and the **reach note** the rule above requires:
      simplification, mutation testing, including a temporary mutation to prove a
      test of existing behavior bites, at any point in the cycle, not only at
      close-out — is licensed without a fresh red by declaring it:
+     `python .github/hooks/sdlc-state.py license refactor "<step>"` (`license close-out`
+     during `/end-slice`), or by hand
      one line naming the step and move to `.git/sdlc-tdd/refactor-license` (the git
      directory's — see below for a linked worktree), valid only
      behind a counted green, revoked by the next test edit, every write under it
@@ -440,6 +464,14 @@ reconciles it against the settings file or `COPILOT_MODEL`, so whoever changes t
 updates this section.
 
 {{MODEL_POLICY}}
+
+**Each daily command states the tier this policy records for its work**, and
+`/next-slice` says so when the session is on a different model, where the CLI tells
+it. **`/end-slice` stays on the model the slice was built on**, unless this policy names
+it as a moment the operator sets the model: where the review's tier is higher and the
+CLI can route a sub-agent's model, the review goes to a reviewer in a fresh context
+(slice step 7), since switching the session up carries the whole build context to the
+larger model.
 <!-- SETUP: Owner-confirmed at setup. The
      kit's recommended default is three tiers by task shape: High (`opus`) for
      planning, analysis, and adversarial review; Medium (`sonnet`) for writing code to
@@ -454,7 +486,10 @@ updates this section.
      no longer exists is exactly the drift it looks like.
      Copilot CLI dialect — routing is OPERATOR-PERFORMED: no file the kit installs can
      set the model, so the policy text above must name which commands run at which
-     tier (/plan-phase, /end-phase, and /end-slice's review are High at minimum) and
+     tier (/plan-phase, /end-phase, and /end-slice's review are High at minimum; for
+     /end-slice the owner chooses and the policy says which — the operator sets the
+     model before it, carrying the build's context at that tier, or the review runs on
+     the slice's tier, ratified with what that forfeits) and
      instruct the operator to set the model — /model in-session, or COPILOT_MODEL for
      a scripted run — BEFORE invoking a High-tier command. A tier policy nobody
      executes is prose; naming the moment it is executed is what makes it a step. A
@@ -471,6 +506,10 @@ recorded counts for a project adopted mid-flight. Any *increase* is a regression
 fixed in the slice that caused it, never accepted as a cost. The baseline only ever
 moves down, as the STABILIZATION backlog burns it toward zero; when it changes, it is
 re-recorded in *Records* in the same commit.
+
+**Nothing writes to the tree while the suite runs**, and **a slice close runs the suite
+once, on the tree it commits** (*Slice loop*, steps 5 and 10): a suite run before the
+review's fixes and the mutation check is a run on a tree nobody commits.
 
 A count can also hold still because the checker stopped looking: suppressions, skipped
 tests, and constructs that hide code from analysis (an unannotated decorator can type
@@ -811,8 +850,7 @@ Run `/plan-phase` at a phase boundary (after `/end-phase` post-merge bookkeeping
    *Product contract* above), user-visible surface + acceptance-review checklist, slices
    with exit criteria that name **what observes them and when** (a criterion naming an
    observer that does not run at that point — CI on an arc branch, typically — is a
-   planning defect, and so is a ratified test the phase's own harness decisions cannot
-   run), **a size line each** (behaviors, decisions it implements, estimated TDD cycles —
+   planning defect), **a size line each** (behaviors, decisions it implements, estimated TDD cycles —
    reported so an outlier is visible at approval, with no bound that forces a split),
    **the decision and behavior ids it builds** — a behavior by its own id, never only
    through its decisions, and an item whose observable clauses land on different slices
@@ -828,11 +866,13 @@ Run `/plan-phase` at a phase boundary (after `/end-phase` post-merge bookkeeping
    downstream asks about reaches halt 4 as a checklist line nobody can exercise. Any
    decision carrying a number is tagged **measured** (naming the run, count, or query
    behind it) or **estimated** — the same distinction the deferred backlog draws about
-   causes, applied where a number is first ratified. The spec stays lean enough to be
-   read whole at every slice — decisions, behaviors, slices, and checklists are the spec;
+   causes, applied where a number is first ratified. The spec is written so
+   a slice can read its own part: each decision and behavior stands on its own under its
+   bold id, because `/next-slice` reads the slice's row and the items it cites, not the
+   file. Decisions, behaviors, slices, and checklists are the spec;
    bulk research and interview detail go to an appendix file the spec links, covered by
-   the one appendix row in `CLAUDE.md`'s spec-loading table, loaded only when a slice needs it
-   (`/next-slice` reads the phase spec at every slice).
+   the one appendix row in `CLAUDE.md`'s spec-loading table, loaded only when a slice
+   needs it.
 4. The close-out checker's `plan-check` mode reads the spec, in the agent's shell (the
    *Records* invocation, `plan-check <spec>` in place of `check`). It must print `OK`, and the hand-back quotes
    it: every decision and behavior is named in *Slices*. It checks items, never clauses.
@@ -846,8 +886,13 @@ Run `/plan-phase` at a phase boundary (after `/end-phase` post-merge bookkeeping
 
 Run `/next-slice` in a **fresh session**:
 
-1. Read `CLAUDE.md` + `spec/PROJECT_INDEX.md`, then the phase spec. Load no other specs
-   until needed (context-minimization rule).
+1. Read `CLAUDE.md`, then **what this slice needs, by section**: the index's *Phase*,
+   *START HERE* and gotcha sections, and from the phase spec its goal, the slice's own
+   row, the items that row cites, and its non-goals and preserved behaviors — the rest
+   of either file by search, and no other spec until needed (context-minimization
+   rule). A spec whose slice rows cite no ids is read whole. Orient ends by stating the
+   model tier *Model policy* records for slice work and, where the CLI exposes it, the
+   session's context size (`sdlc-state.py context`) — reports, never gates.
    Two reads belong to orient because nothing else would make them. **Search
    `spec/BACKLOG.md` for this slice's own identifier** (a search, never a load): an entry
    an earlier close addressed to this slice is read by its number, and a slice cannot go
@@ -942,7 +987,10 @@ daily loop, not a sixth halt.
 
 Run `/end-slice` when the slice's exit criteria are met:
 
-5. Run the gate.
+5. Run the gate's steps that run no tests — lint, typecheck. **The suite runs once per
+   close-out, at step 10, on the tree as it will be committed**; where the recorded
+   gate is one command that cannot be split, the whole gate runs there. `/end-slice`
+   opens by stating the session's context size, where the CLI exposes it.
    **Where the TDD guards are installed, the close first reads the guard's log for this
    slice** — the lines dated since the slice's base — and carries three counts to the
    hand-back: production writes made while paused; `VIOLATION` lines, each a production
@@ -952,9 +1000,11 @@ Run `/end-slice` when the slice's exit criteria are met:
    report, never a refusal. A nonzero collection-error count is the owner's cue to take
    the strict RED pattern or record keeping the default (*Records*); before this read
    existed, one adoption's log held 26 violations no step had ever opened.
-6. Close-out licence, where the TDD guards are installed: declared once, before step
-   7's first edit, and covering steps 7 through 9 — their review fixes, mutations and
-   probes are all production writes made after the gate has run. It is the close-out
+6. Close-out licence, where the TDD guards are installed: declared once (`sdlc-state.py
+   license close-out "<step>"`, or the hand-moved file), before step 7's first edit,
+   and covering steps 7 through 10 — their review fixes, mutations, probes and gate
+   fixes are all production writes. The counted green behind it is the build's last
+   one. It is the close-out
    licence rather than the refactor one because close-out's own order puts test edits
    between those writes, and a test edit revokes a refactor licence. It ends with the
    session, so a session restarted mid-close-out re-declares it before its next
@@ -962,7 +1012,11 @@ Run `/end-slice` when the slice's exit criteria are met:
    it was retired after its final clock failed, and duplication is step 7's review's to
    find. The number stays so every step reference holds.)
 7. Slice code review (the `diff-review` skill on the diff — its Spec and Standards axes
-   reported side by side, never merged; plus the matching
+   reported side by side, never merged — **run inline, or
+   by one read-only reviewer in a fresh context** given the diff, the slice's exit criteria and cited items, and the
+   triggered lens names, its findings triaged like any others and the route opening
+   the `lenses:` line (`inline —` / `fresh —`; on Copilot CLI only where the installed
+   guard keys its session on `parentAgentId`, or no guard is installed); plus the matching
    lens from `.claude/commands/REVIEW_LENSES.md` when the slice changed error
    propagation, added a catch or failure path or logging around one, swept for a
    pattern or wrote a script or check whose output will be trusted, touched an
@@ -987,11 +1041,12 @@ Run `/end-slice` when the slice's exit criteria are met:
    verification are reported, not dropped — a finding is a claim about the code, and
    severity is asserted rather than measured. Apply CRITICAL/HIGH fixes now; defer the
    rest to the backlog (`spec/BACKLOG.md`) with a one-line rationale each, cause marked
-   measured or suspected. Re-run the gate if anything changed. The review is done when
+   measured or suspected. A fix is confirmed by a bare run of the tests that pin it; the
+   suite waits for step 10. The review is done when
    every finding is dispatched — fixed, deferred with its marker, discarded with its
    reason, or raised to the owner — and the hand-back names the discards.
 8. Mutation check: every new guard, branch, or error path this slice added is deleted
-   or inverted once and the suite watched to fail on exactly the intended test, then
+   or inverted once and the test that claims to pin it watched to fail, then
    restored and confirmed green by a bare test run — where the guards are installed a
    gate run, compound or wrapped, may not count (mutation-testing skill for anything
    beyond a quick delete-and-run; the runs happen
@@ -1053,11 +1108,14 @@ Run `/end-slice` when the slice's exit criteria are met:
    disappeared on a real arc while every key stayed present and the record read as
    complete. The step runs in the agent's shell, and a pass there
    does not stand in for halt 4's owner acceptance.
-   A break it observes is fixed through the same loop as a review fix: apply, re-run
-   the gate, and any new guard joins step 8's mutation obligation.
+   A break it observes is fixed through the same loop as a review fix: apply, confirm
+   with a bare run of its tests, and any new guard joins step 8's mutation obligation.
    **A docs-only slice (step 4) states the skip** — `verify: skipped — docs-only
    slice`. Its narrower docs form (0.32.0–0.40.1) was retired on its clock.
-10. Commit — the multi-line message written in the shell tool's own literal form: a
+10. **Run the gate as recorded, every step, once, on the tree as it now stands** — a
+    red step is fixed and the gate re-run, and a fix that adds a guard owes step 8 for
+    it; where steps 7–9 changed nothing and step 5 ran the no-test steps, the test
+    step alone is the gate here. Then commit — the multi-line message written in the shell tool's own literal form: a
     heredoc on a POSIX shell tool (Claude Code's Bash), a single-quoted here-string
     on a PowerShell one (Copilot CLI's measured shell tool). Subject line in the
     project's own convention where one is recorded; the kit's default shape is
@@ -1069,7 +1127,7 @@ Run `/end-slice` when the slice's exit criteria are met:
     slice`), the `mutation:` and `verify:` lines from steps 8 and 9,
     and the `lenses:` line from step 7's review.
 11. Verify the record: run the close-out checker on the commit just made — **in the
-    agent's shell tool**, the same scope as steps 5–9, using the invocation line the
+    agent's shell tool**, the same scope as steps 5–10, using the invocation line the
     close-out checker note in this file's *Records* section records **for the CLI
     running this session** (on a both-CLIs project the note carries one line each) — and
     quote its output in full — a pass not observed is not a pass. The
@@ -1160,8 +1218,9 @@ Run `/end-phase` when the last slice is done:
    the real <X>: slices A, B, C` — because each clause is a slice telling this halt where
    to look, and until this list existed nothing carried it here: on one arc seventeen
    slices deferred the same real dependency to acceptance, and both breaks the owner then
-   found came through it. Findings become fix commits
-   (back to the slice loop if large). This is the one step in the *slice and phase loop*
+   found came through it. Findings become fix commits; one that is
+   more than a fix is recorded `not met — rework: <slice id>` and takes *A halt that
+   sends work back*. This is the one step in the *slice and phase loop*
    that runs in the **owner's** shell rather than an agent's — setup has its own
    owner-shell asks, for the same reason — and the two are different
    environments: different `PATH`, an unloaded profile, sometimes a different
