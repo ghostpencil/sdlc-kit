@@ -12705,3 +12705,25 @@ first run. The published archive was downloaded and verified: both checksums `OK
 helper carrying both verbs, `end-slice.md` at 33,811 bytes. Owed now, as 113.6 lists:
 the four adopter updates, the bench's before-and-after profile, the seventeenth field
 report, the replies on #28–#30, the small #28 batch.
+
+---
+
+## 114. The two rulings §109.8 left open — taken 2026-12-27
+
+1. **Friction escalation at the third recurrence (§109.7 item 9) — not built. §87.7
+   ruling 7 stands**: skipped retros change no rule, and `/end-slice` gains no
+   escalation. The friction log's two repairs go ahead in the small #28 batch as
+   §109.7 item 8 already placed them: a recurrence counter in place of appended prose,
+   and a `routed to backlog #N` disposition. Not ruled, because it was not chosen: the
+   friction sweep at a declined retro (§87.5 item 7's open question). It stays open and
+   is not built.
+2. **#30 becomes a field-report file**, generalized like its predecessors, with its
+   README tree row and `CLAUDE.md` paragraph — written **after** the bench's
+   before-and-after profile, so the file carries the result beside the claim. #28
+   remains the seventeenth (`FIELD_REPORT_2026-12-09.md`); #30 is the eighteenth and
+   takes its own filing date, 2026-12-27.
+
+**Owed, in order, replacing 113.6's list:** the four adopter updates; the bench's
+profile; `FIELD_REPORT_2026-12-09.md` (#28); `FIELD_REPORT_2026-12-27.md` (#30); the
+replies on #28–#30; the small #28 batch. #29 and #30 finding 5 stay held until the
+bench's Phase 12.
