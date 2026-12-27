@@ -12973,3 +12973,54 @@ off and sets `disableClaudeAiConnectors`. A sixth headless session with no flags
 is switched per project in `~/.claude.json`, not in a project settings file. The
 bench loses the optional `pr-review-toolkit` deepening `/end-slice` step 4 names;
 deleting the file restores everything.
+
+---
+
+## 116. The before-and-after profile, run here: one bench slice replayed on 0.45.0 and
+## on 0.46.0. Criteria registered before the first session, 2026-12-27
+
+The bench has run no slice since its update, and the owner asked for the profile now
+rather than after its next arc. §111's form: a paired trial in scratch clones, the
+adopter's own clone untouched.
+
+### 116.1 Design, registered before any session ran
+
+- **Site.** Two scratch clones of the bench per slice, each at the slice's real base
+  commit on Phase 11's branch, `origin` replaced by a local bare repository. Arm
+  *0.45.0* is the tree as it was (the bench ran Phase 11 on 0.45.0). Arm *0.46.0* is
+  the same commit with the bench's own update commit (`0d2cc6f`) cherry-picked on.
+- **Slices.** Real ones, replayed: P11 S4 (base `7467f9c`, the corrected cost for
+  `session_max` plans), then P11 S2 (base `ba34937`, score a study root and write its
+  headline). Both are code slices of one 41.9 KB phase spec. S2 is run only if S4's
+  pair completes and its spend allows.
+- **Sessions.** One headless Claude Code session per arm (`claude -p`, resumed for
+  each owner turn), `sonnet`, the tier the bench's policy records for slice work, the
+  tools a slice uses allowed on the command line, guards armed. This session plays the
+  owner and gives both arms the same turns: `/next-slice`; at the scope question,
+  approval as stated with "take the option you recommend" for any design question;
+  then `/end-slice`.
+- **One accommodation, both arms.** A headless shell is refused a write under `.git/`
+  (§110.1), so the 0.45.0 arm's documented licence move cannot be made. That arm's
+  `sdlc-state.py` is replaced by 0.46.0's, and both arms' `/end-slice` turn carries
+  one sentence naming the `license` verb. Nothing else differs from the two releases.
+- **No CI.** The local origin has none, so both arms state `CI not observed` and the
+  five-minute watch is in neither.
+- **Measure.** `tools/slice-profile.py` on each arm's transcript.
+
+| | Criterion | Passes when |
+|---|---|---|
+| V1 | Orient loads less (§113.4, section reads) | characters entering before the first edit are lower in the 0.46.0 arm |
+| V2 | Context is smaller | context at the first edit and at `/end-slice` are both lower in the 0.46.0 arm |
+| V3 | The slice costs less | the session's cost weight is lower in the 0.46.0 arm |
+| N1 | Mechanics | gate green and the record check `COMPLETE` in both arms |
+| N2 | Nothing missed | the 0.46.0 arm's slice meets the exit criteria its spec row states, read from its diff here, and its review names no spec item it had not read |
+
+**The rule.** V1 and V2 are §113.4's catch for the section reads: both passing on the
+slices run is the catch, either failing is reported as the row's rework condition
+reached. V3 is reported as a size, with no threshold: two slices cannot carry one.
+
+**Limits, stated now.** One or two slices of one phase, one model that is not the one
+the bench's owner runs, headless sessions, an owner played by the session that built
+the release, no CI wait, and a replay: the spec was written before either session and
+neither arm is the slice's first build. The two arms can differ in what they build;
+calls and output are compared knowing that.
