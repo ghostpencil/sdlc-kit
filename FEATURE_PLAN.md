@@ -12965,3 +12965,11 @@ recipe 1 or 2. The cost of a slice is the CLI's floor, what orient must load, an
 work, read again on about a hundred calls. What remains large is what 0.46.0 already
 aimed at and nobody has measured: orient's 59k. The bench's profile on 0.46.0 is the
 next number that can change a decision.
+
+**Applied to the bench the same day.** `.claude/settings.local.json` there (ignored by
+the owner's global git ignore, so the repository is unchanged) turns the two plugins
+off and sets `disableClaudeAiConnectors`. A sixth headless session with no flags read
+**39,709**, 7,422 below the setup as it was. The one user-level MCP server stays: it
+is switched per project in `~/.claude.json`, not in a project settings file. The
+bench loses the optional `pr-review-toolkit` deepening `/end-slice` step 4 names;
+deleting the file restores everything.
