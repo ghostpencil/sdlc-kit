@@ -427,8 +427,8 @@ because their value is a complete read, not a fast one, and the generated
 (measured 2026-12-27 on Copilot CLI 1.0.103, one `task` sub-agent): `preToolUse` and
 `postToolUse` fire there under the sub-agent's own `sessionId` — equal to its
 `agentId` — with a `parentAgentId` naming the parent's `sessionId`, and the
-sub-agent's end fires `agentStop` with the sub-agent's id, then `subagentStop` with
-the parent's. The TDD guard therefore keys its session on `parentAgentId` where the
+sub-agent's end fires `agentStop` with the sub-agent's id — `parentAgentId` present
+there too (1.0.129) — then `subagentStop` with the parent's. The TDD guard therefore keys its session on `parentAgentId` where the
 payload has one and `sessionId` otherwise, so a sub-agent's writes and test runs are
 judged against its parent's state and clear none of it, and its stop check stands
 down for a payload that carries `parentAgentId`. The kit wires nothing to

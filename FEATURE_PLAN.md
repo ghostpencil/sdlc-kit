@@ -12622,14 +12622,16 @@ almost its old size. It runs once per phase, in a fresh session.
   and were not raised.
 - The helper's `context` verb read this session's own transcript (205,998 tokens).
 
-**Not proven, stated:** that a Copilot sub-agent's own `agentStop` payload carries
-`parentAgentId`. §110.2 recorded it of the sub-agent's hook payloads as a class and of
-`agentStop` only by its `sessionId`; the logging hook is gone. If it does not, the
-stand-down never fires, that stop arrives under the sub-agent's own id, and the reset
-clears the parent's state exactly as before: the fix would then cover a sub-agent's
-writes and test runs and not its stop. One `copilot -p` run with a payload logger
-settles it (about 16 AI credits, §110.2's cost); owed before the tag, on the owner's
-word.
+**The one assumption, probed 2026-12-27 on the owner's word and confirmed.** Whether a
+Copilot sub-agent's own `agentStop` payload carries `parentAgentId` was not recorded
+in §110.2. One `copilot -p` session in the standing bench with a temporary payload
+logger (CLI 1.0.129, one `explore` sub-agent, 7.79 AI credits; the logger removed
+afterwards): the sub-agent's `agentStop` carries `sessionId` = `agentId` = its own id
+**and `parentAgentId`** = the parent's `sessionId`; the parent's `agentStop` carries no
+`parentAgentId`; `subagentStop` carries the parent's `sessionId` with `parentAgentId`
+set to it as well, and the kit wires nothing to it. The stand-down fires where it was
+built to. The bench's own older guard logged `new session … previous observations
+cleared` twice in the same run, which is the defect as shipped.
 
 ### 113.4 Catch criteria, written now (§16)
 
@@ -12647,7 +12649,7 @@ word.
 
 ### 113.5 Owed, in order
 
-The `agentStop` payload check (113.3); the release `/kit-check` with all ten suites;
+The release `/kit-check` with all ten suites;
 the manifest by `sha256sum --text` and the workflow's four gates run locally; the
 owner's word to merge, tag and push; then, as §109.7 listed them, the four adopter
 updates, the bench's before-and-after profile, `FIELD_REPORT_2026-12-09.md` for #28,
