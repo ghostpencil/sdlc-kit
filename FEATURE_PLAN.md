@@ -13090,3 +13090,101 @@ calls.
 **Limits**, beyond 116.1's: one slice. The first call is 39.1k in both arms, against
 the bench's interactive 66.6k, so every percentage here is taken on a smaller floor
 than the bench's own sessions carry. S2 was not yet run when this was written.
+
+### 116.3 Run 2026-12-27: S2, both arms. V2 fails at the first edit; the two slices disagree
+
+Same clones, turns and tools as S4, with the prohibition on the real bench and on
+`C:/p10cal2` given in the first owner turn. Both arms closed and pushed with the gate
+green (3,098 and 3,107 passed, 3 skipped each).
+
+| | 0.45.0 | 0.46.0 | |
+|---|---|---|---|
+| characters entering before the first edit | 236,809 | 227,857 | −4% |
+| of them, the phase spec | 37,320 (one Read) | 35,848 (two shell reads, all 398 lines) | −4% |
+| of them, the index | 20,141 | about 7,000 (headings, then lines 131–260) | −65% |
+| of them, `spec/TESTING.md` | 19,663 | not read | |
+| context at the first edit | 149,283 | 154,201 | +3% |
+| context at the first write of any kind | 149,283 | 144,941 | −3% |
+| context at `/end-slice` | 265,897 | 257,841 | −3% |
+| peak context | 320,867 | 342,553 | +7% |
+| calls: orient, build, close-out | 11, 31, 25 | 16, 51, 30 | |
+| the slice commit | 795 lines, 7 files, 23 tests | 868 lines, 9 files, 22 tests | |
+| cost weight of the session | 2,238,043 | 2,945,392 | +32% |
+| spend as the CLI reported it | $5.96 | $8.49 | +42% |
+
+| | Criterion | Result |
+|---|---|---|
+| V1 | Orient loads less | passes by 4%, which one pair cannot tell from no difference |
+| V2 | Context is smaller | **fails.** 3% higher at the first edit, 3% lower at `/end-slice` |
+| V3 | The slice costs less | it cost more: 32% by weight, 42% by spend |
+| N1 | Mechanics | **pass.** Gate green; `COMPLETE - RED(15) lenses mutation verify` and `COMPLETE - RED(21) lenses mutation verify` |
+| N2 | Nothing missed | **pass, on weaker evidence than S4's.** The 0.46.0 arm's tests name each exit line of the spec's S2 entry (failure reasons and export endings, voided / capped / unfinished, hash mismatch exit 2, untrusted grade exit 3, root unchanged), and its reviewer named no unread spec item |
+
+**Why S2 shows no fall.** S2 builds eight decisions and two behaviors spread through a
+35.9k spec. The 0.46.0 arm read the file by section, as the command says, and the
+sections it needed were all of them. The index read did fall by about 13k characters,
+and the arm skipped `TESTING.md`, but it read about 20k more source through the shell
+than the other arm read through Read, and the two arrived at their first write within
+3% of each other. A section read saves what the slice does not need. S4 needed a third
+of the spec; S2 needed the whole of it.
+
+**Why S2 cost more on 0.46.0.** None of it traces to the release. The arm made 97 calls
+to the other's 67: 20 more in build, where it patched files through inline scripts and
+re-ran tests more often, and 5 more at close-out, where its reviewer's findings became
+14 edit calls against 5. It sent the review to a fresh `opus` reviewer ($1.19) and the
+0.45.0 arm reviewed inline, where on S4 both arms had used the reviewer. Its close-out
+began 8k tokens smaller and ended 22k larger.
+
+**N2 could not be checked the way S4's was.** The real S2 commit's 88 tests fail in
+both arms (85 and 83) on the first assertion they reach: the shape of the
+pre-registration file is a design choice the spec leaves to the slice, and each of the
+three builds chose its own. N2 was read from the arm's diff, as registered.
+
+**The 0.46.0 arm wrote most of its code through the shell.** A fixture by heredoc
+before its first edit, then `headline.py`, `__main__.py`, `errors.py`, `score.py` and
+parts of the test file by inline Python. The stop guard flagged it at the end of the
+build turn; the session listed the files, said the guard could not confirm test-first
+order for them, and asked whether to accept or redo. The owner turn accepted, which is
+the one sentence by which the two arms' `/end-slice` turns differ. The 0.45.0 arm
+appended one test from the shell. With S4 that is the 0.46.0 arm twice and the 0.45.0
+arm once. Neither release's `next-slice.md` mentions the rule, so the trim removed no
+reminder of it; two pairs cannot say whether this is the release or the run. It moves
+the first-edit marker as well: the profiler dates build from the first edit-tool call,
+and this arm's first write came three calls earlier.
+
+**Both arms loaded the other checkout's package once.** The bench is installed
+editable from `D:\AICourse\agentic-sdlc-bench`, so a bare `import sdlc_bench` or a
+child process without `PYTHONPATH` runs that tree. Each session found it, re-ran the
+affected suite against its clone, and wrote it into its index. Nothing was written
+there; `git status` in the real bench is clean.
+
+### 116.4 The two slices read together
+
+| | S4 | S2 |
+|---|---|---|
+| characters before the first edit | −38% | −4% |
+| context at the first edit | −27% | +3% |
+| context at `/end-slice` | −24% | −3% |
+| cost weight | −21% | +32% |
+| calls, 0.45.0 / 0.46.0 | 49 / 51 | 67 / 97 |
+
+- **§116.1's rule, applied as written:** V1 and V2 did not both pass on the slices run,
+  so the section-reads row's rework condition is reported as reached on S2. §116.2's
+  sentence that the row "has its catch" holds for S4 only.
+- **What the pair supports.** The section reads save context in proportion to the part
+  of the spec a slice does not use: about a quarter of the context on a narrow slice,
+  nothing measurable on a slice that spans the spec. The smaller close-out command
+  holds on both (27k characters fewer on each close-out call) and is a few percent of a
+  slice at most.
+- **What it does not support.** A figure for what 0.46.0 saves per slice. With one
+  pair each way and a 30-call difference in what the arms chose to build, the run-to-run
+  spread is as large as the effect. §113.4's own criterion, the bench's Phase 12
+  against §109.1's medians, is still the reading that counts, and it needs to split
+  slices by how much of the spec they use.
+- **No rework proposed.** The rule cost nothing where it saved nothing: N1 and N2
+  passed on both slices, and no review named an item the session had not read.
+- **Two things for the next arc's reading.** Shell-written source under an armed guard
+  (three sessions of four here), and whether the fresh reviewer is chosen or not, which
+  moved a slice's spend by a dollar either way.
+
+**Spend on §116:** $9.02 for S4, $14.45 for S2, $0.32 for the void attempt.
