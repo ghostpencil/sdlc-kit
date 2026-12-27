@@ -13187,3 +13187,36 @@ there; `git status` in the real bench is clean.
   moved a slice's spend by a dollar either way.
 
 **Spend on §116:** $9.02 for S4, $14.45 for S2, $0.32 for the void attempt.
+
+## 117. Cost against slice size, read from the bench's 148 sessions (2026-12-27)
+
+The question after §116: does a slice's cost rise faster than its size? It was asked
+expecting yes. The answer is no, and by a wide margin.
+
+**Method.** Each session's cost weight (115.1) against the characters it wrote to
+non-markdown files through the edit tools, 144 sessions with any. A proxy: it counts
+rewrites, and misses code written through the shell.
+
+| Fifth, by code written | code chars | calls | cost weight | orient | build | close-out | cost per 1k chars |
+|---|---|---|---|---|---|---|---|
+| 1 | 5,394 | 63 | 1,280,983 | 20% | 23% | 52% | 246,999 |
+| 2 | 15,764 | 90 | 2,174,035 | 14% | 39% | 46% | 151,724 |
+| 3 | 24,534 | 100 | 2,436,986 | 15% | 40% | 46% | 98,736 |
+| 4 | 35,429 | 116 | 2,965,815 | 10% | 49% | 40% | 82,016 |
+| 5 | 54,174 | 122 | 3,747,646 | 8% | 55% | 36% | 70,712 |
+
+- **Ten times the code costs about two and a half times as much.** The log-log slope
+  of cost on code written is 0.41 (r² 0.64). Build alone is 0.71, close-out 0.30,
+  orient 0.02.
+- **A slice carries a fixed cost of roughly a million**, read off the fifths: orient and
+  close-out are 72% of the smallest fifth's cost and barely grow. On the median slice
+  that is about two fifths of the whole.
+- **The smallest slices pay three and a half times as much per character as the
+  largest.** By these medians, one 54k slice costs 3.7M and two of 25k cost 4.9M.
+- **At equal size, cost still varies by half.** The 75th percentile is 1.5 times the
+  25th inside every fifth, which is the spread §116 ran into.
+
+**What it says about the earlier sections.** §115 and §116 worked on the content of
+the fixed part (its calls, its command text) and moved it by single percents. The
+number of times the fixed part is paid was never a variable: it is set at `/plan-phase`
+by how the phase is cut. Nothing here is designed or ruled.
