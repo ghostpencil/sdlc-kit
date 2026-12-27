@@ -12929,3 +12929,39 @@ number, and 115.4's batch is the smaller, certain one.
 On the same reading, orient's own loads before 0.46.0, in characters per slice: the
 phase spec 32,848, the command 20,179, the index 11,751, test and source files 14,529.
 The first and third are what the section-read rule was aimed at.
+
+### 115.10 The floor probe, run 2026-12-27: the floor is the CLI's, not the setup's
+
+Five headless sessions in the bench's directory (`claude -p`, one-word prompt, CLI
+2.1.358, nothing persisted, no file in the bench changed), each read from its own
+`usage` block. The plugins were turned off with `--settings`, the MCP servers and
+connectors with `--strict-mcp-config` and an empty server list.
+
+| | first-call context | against the setup as it is |
+|---|---|---|
+| the setup as it is | 47,131 | |
+| the two user-level plugins off | 43,628 | −3,503 |
+| every MCP server and connector off | 42,702 | −4,429 |
+| both off | 39,199 | −7,932 (17%) |
+| both off, and every skill and command off | 37,712 | −9,419 |
+
+- **115.2 and 115.6 overstated it.** They called 58k of the floor "the owner's CLI
+  setup" and estimated a tenth of a slice's cost from halving it. What the owner's
+  setup adds is about 8k. The other 39k is the CLI's own prompt and tools with the
+  project's `CLAUDE.md` (4.6k of it): no setting reaches it. **Turning both off is
+  worth about 3% of a slice's cost**, by 115.6's own arithmetic (8k off a context
+  near 180k, on the three quarters of cost that is cache reads).
+- The last row is not an option: it turns off `/next-slice` itself.
+- **Limit.** A headless session is not the interactive one. The transcripts' first
+  call is 66,604 with the command's 3.8k inside it, so an interactive floor near 63k
+  against 47k here, and those sessions ran on a different model. The 16k between the
+  two was not attributed, and the setup's share of it is unknown. The interactive
+  number is one `sdlc-state.py context` line at the bench's next `/next-slice`, before
+  and after the settings change.
+
+**What this does to the ranking.** No single lever found after the trim is worth more
+than about 7% of a slice: the call batch about 7, the setup about 3, a quieter test
+recipe 1 or 2. The cost of a slice is the CLI's floor, what orient must load, and the
+work, read again on about a hundred calls. What remains large is what 0.46.0 already
+aimed at and nobody has measured: orient's 59k. The bench's profile on 0.46.0 is the
+next number that can change a decision.
