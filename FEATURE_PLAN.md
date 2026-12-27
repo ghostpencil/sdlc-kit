@@ -12695,3 +12695,13 @@ owner's word to merge, tag and push; then, as §109.7 listed them, the four adop
 updates, the bench's before-and-after profile, `FIELD_REPORT_2026-12-09.md` for #28,
 the replies on #28–#30, and the small #28 batch. Unruled still: §109.7 item 9 and
 whether #30 becomes a report file.
+
+### 113.7 Released (2026-12-27)
+
+`main` fast-forwarded to `be6b6a7`, tag `v0.46.0`, both pushed on the owner's word;
+the four workflow gates were run locally first. Release run 52138506866 green on its
+first run. The published archive was downloaded and verified: both checksums `OK`,
+`VERSION` 0.46.0, manifest 46 of 46, the guard carrying `parentAgentId`, the state
+helper carrying both verbs, `end-slice.md` at 33,811 bytes. Owed now, as 113.6 lists:
+the four adopter updates, the bench's before-and-after profile, the seventeenth field
+report, the replies on #28–#30, the small #28 batch.
