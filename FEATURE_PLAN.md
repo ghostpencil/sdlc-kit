@@ -224,7 +224,8 @@ probe it asked for is §110, ruled in §110.8, with a Copilot guard defect nobod
 route failed its value criterion and was dropped; the trim batch takes close-out first
 and gains a `license` verb for the state helper (§111.5).
 All four adopters are on 0.45.0;
-the bench has closed Phases 05–11 since §104 and that reading is owed (§109.7 item 11).
+the bench has closed Phases 05–11 since §104, read in §112 and ruled the same day
+(§112.5).
 Issues #23–#26 (the fourth adopter's first four
 arcs) were triaged in §103 (2026-12-02), built as 0.44.0 (§105), filed as the
 fourteenth–sixteenth field reports and closed with replies (§106.6–§106.7); all four
@@ -12362,3 +12363,168 @@ By the registered rule the route does not ship as trialled. Recommended:
 
 The scratch clone and its snapshots are trial artifacts outside this repository and are
 not kept.
+
+---
+
+## 112. Seven arcs read against the standing clocks — eleven of the 0.44.0 rules have a
+## catch, `plan-check` has none by its own wording and is met 7 of 7 where it was met 0
+## of 4, and the four rules carried to TFit are still unread — 2026-12-27, rulings owed
+
+The reading §109.7 item 11 owed, taken before the trim batch is built.
+
+| Arcs | Merged | Kit they ran under | Counts toward |
+|---|---|---|---|
+| bench Phases 05–11 (seven) | 2026-12-05 → 12-26 | 0.45.0 | the 0.44.0 rules (§105.4) and `plan-check` (§107.4) |
+
+TFit, ai-news and chainmail have run no arc since their 0.45.0 updates of 2026-12-03.
+So this is again one adopter's reading, and **the four rules §104.4 carried to TFit's
+first arc, and shell-write prevention's hold, are still unread** and carry as they stand.
+
+**How it was read.** From the bench clone: the record lines of its 103 slice commits,
+the seven phase-close commit bodies, the guard log (14,385 lines), the phase specs and
+their appendices, the backlog, and the Phase 07 retro (#28). And, for the first time,
+**the session transcripts** on this machine: §104 said no hand-back is recorded, but
+every hand-back is in a transcript, and most of §105.4's catches are a sentence in one.
+They were searched by pattern, not read whole. A row marked *found by search* means a
+match was read in context; *none found* means the search found nothing, which is weaker
+than a reading that found nothing.
+
+### 112.1 The 0.44.0 rules, row by row (§105.4)
+
+**(i) `VIOLATION` count at slice close — CATCH, in its one eligible arc.** Phase 05 ran
+with the guard logging. A slice close on 2026-12-05 states "Guard violations: 2, in
+logging mode" and names both writes. Deny was armed the same day (ii), so Phases 06–11
+are not eligible. Twelve denials in those six arcs, each spoken.
+
+**(ii) The arm-deny line — CATCH.** Phase 05's close put it as a decision: `guard mode:
+logging since 2026-11-28, 4 violations this arc (this clone's log) — arm deny?`. The
+clone's `deny-enabled` file is dated three minutes later. The rule did what setup's
+sentence promised and no earlier arc had.
+
+**(iii) Collection-error reds — not eligible.** The bench took the strict pattern at
+its 0.44.0 update (`RED pattern: strict (offered 2026-12-03)`), which is the rule's own
+remedy taken before any arc. #28 finding 3 is the cost of that remedy under deny (§109.3).
+
+**(iv) CI read at close and orient — CATCH.** Phase 07, 2026-12-08: CI failed on
+`c2adde4` after a locally green close. The cause was a real defect, a file name whose
+case Windows ignores and Linux does not. It was fixed in the same session, not left to
+the next slice's orient. CI is routinely stated at orient.
+
+**(v) `not exercised:` in halt 4's list — CATCH, moderately evidenced.** 88 of 103
+slice commits carry a clause other than `nothing`. Phase 09's close collects "the
+slices' `not exercised:` list" for the acceptance pass in so many words. Phase 06's
+acceptance ran the real runs its slices had deferred to the checklist, produced four
+findings and one owner waiver (vii). No artifact ties a finding to a named clause.
+
+**(vi) The slice-ID backlog search — CATCH.** Stated at orient in 34 sessions. Phase 06
+S8: "only #135 is addressed to this slice", then closed there; Phase 06 S10 inherited
+an entry the same way. The rest read "no entry addressed".
+
+**(vii) Acceptance delta — CATCH.** Stated at the five merge halts the search surfaced
+(Phases 05, 06, 07, 08, 10). Phase 06: one commit after acceptance touched checklist item 4, the delta
+named it, and the owner's waiver is recorded in the spec's checklist.
+
+**(viii) The restriction line — CATCH, three arcs.** Phase 06 ("until backlog 144
+lands, do not run the scored study"), Phase 10 (costs from the new fold) and Phase 11
+(runs that give the Coder a summary). Each on its own line at the merge halt; "none" is
+stated where nothing is deferred.
+
+**(ix) Runtime Convention override — CATCH.** Phase 06, 2026-12-05: a handler logging
+against the recorded convention under a ratified decision was named "a Runtime
+Convention conflict, so it goes to halt 3". One counter-case: backlog 210, a convention
+finding from Phase 09's whole-arc review, went to the backlog and was owner-decided two
+arcs later at Phase 11's close.
+
+**(x) Owner command form; delegated form — CATCH, both.** Phases 05, 06 and 07 give
+the checklist as commands the owner runs in their own shell, each writing a transcript
+the agent then reads before proposing verdicts. Phase 05's item 7 is recorded
+`met — agent-run`.
+
+**(xi) The size line; the scope-halt split — CATCH, and its limit is #28's finding 2.**
+Outliers are named at approval in Phases 05, 06 and 09, and the named ones were split
+(P06 S6 and S10, P09 S5). But 39 of the 101 slices closed carry a split suffix, most of
+them never named: Phase 07 split six of ten planned slices, with estimates low by 2 to
+3.5 times. The line names an outlier; nothing compares its guess with the result.
+
+**(xii) External-tool evidence; test against its own harness — one catch for the
+first, none found for the second.** Phase 05's appendix holds a raw capture of a
+path-length probe run at planning, and the decision cites it. Phase 06's appendix
+sorts its external claims under "read 2026-12-05; not probed on this machine". No
+ratified test reworded at planning was found by search.
+
+**(xiii) The exempt-path question — CATCH.** Phase 05 D4 narrows `GUARD_EXEMPT_PATTERN`
+at planning ("narrowed at round 5"), dropping `scripts/*`. It had a backlog entry
+behind it (#119), so the question was not its only cause.
+
+**(xiv) `search again:` clause — MET.** Present in all seven phase-close commit bodies,
+five to seven values each, every one `none`. The clause proves the search ran; it has
+not yet found a stale value.
+
+**(xv) Two-commit freshness; report-only coverage step — not eligible.** The bench has
+no graph. TFit has, and has run no arc.
+
+**(xvi) Restriction-free rows.** The half-way and RED-pattern lines are update-time
+with no arc clock; `docs-check` quoting owes no catch.
+
+### 112.2 `plan-check` (0.45.0, §107.4)
+
+Seven plans, seven `plan-check: OK` lines quoted at approval, and **no `UNCITED` output
+in any planning session**: the planner cites as it drafts, so the check never flags.
+By §107.4's wording that is no catch (a flag resolved, then quoted by a Spec axis) and
+no weak catch either, in seven eligible arcs: a deletion candidate.
+
+Run today over all eleven specs, the check reads `UNCITED` on Phases 01–04 (8 to 18
+decisions each, written before the rule) and `OK` on Phases 05–11. The rule is met 7 of
+7 where it was met 0 of 4. The failure condition has not occurred: no whole-arc review
+found an orphaned item. The known limit has: #28 finding 5, a clause of Phase 07's D4
+built by no slice under an `OK` (§109.3).
+
+### 112.3 Lenses and settled clocks, for the record
+
+| lens | applied / not clean, 103 slices |
+|---|---|
+| `error propagation` | 59 / 13 |
+| `untrusted input` | 36 / 10 |
+| `test-double fidelity` | 36 / 6 |
+| `verify the denominator` | 28 / 11 |
+| `logging and swallowed errors` | 24 / 3 |
+| `consumers of changed behavior` | 12 / 2 |
+| `disposal-intent` | 4 / 1 |
+
+Seven lines read `no lens triggered`. `change-verify`: 2 dispatches, 92 inline, 9
+skipped with a reason. One retro in seven arcs (Phase 07), so R3.8's aging rule ran
+once; #28 finding 6 is what the friction log does without it (§109.7 item 9, unruled).
+
+### 112.4 Rulings owed
+
+1. **Close ten clocks as satisfied:** the `VIOLATION` count, the arm-deny line, the CI
+   read, the slice-ID search, the acceptance delta, the restriction line, the Runtime
+   Convention override, the owner and delegated command forms, the exempt-path
+   question and the `search again:` clause. *Recommended.* The trim may shorten their
+   text but not remove a rule.
+2. **`not exercised:` in halt 4's list (v) — keep, one more arc.** The catch is real
+   but no record ties a finding to a clause. *Recommended: keep; no new record.*
+3. **The size line (xi) — keep, and take #28 finding 2 as its repair** in the small
+   batch after the trim, where §109.8 already put the rest of #28. *Recommended.*
+4. **External-tool evidence — close on Phase 05's catch. Test against its own harness
+   — one sentence in `plan-phase.md`, no catch found in seven arcs.** *Recommended:
+   remove the harness sentence in the trim; the alternative is one more arc.*
+5. **`plan-check` — keep, and rewrite its criterion.** §107.4 defined the catch as a
+   flag, and a planner who complies never produces one. *Recommended: the rule is kept
+   on its measured effect (0 of 4 before, 7 of 7 after); its failure condition stands
+   as written; "two arcs with no flag" stops being a deletion test for it.* The
+   alternative is the §16 letter: delete the check and keep the cite-or-say sentence.
+6. **Carry, unchanged:** the four rules of §104.4 ruling 2, shell-write prevention's
+   hold, and the two graph rules, all to TFit's first arc on 0.45.0 or later.
+
+### 112.5 Ruled 2026-12-27 — all six of 112.4, as recommended
+
+1. The ten clocks close as satisfied.
+2. `not exercised:` in halt 4's list is kept one more arc, with no new record.
+3. The size line is kept; #28 finding 2 is its repair, in the small batch after the trim.
+4. External-tool evidence closes on its catch; the own-harness sentence is removed in
+   the trim.
+5. `plan-check` is kept on its measured effect. Its failure condition stands as §107.4
+   wrote it; a run of arcs with no flag is not a deletion test for it.
+6. The four rules of §104.4 ruling 2, shell-write prevention's hold and the two graph
+   rules carry unchanged to TFit's first arc on 0.45.0 or later.
