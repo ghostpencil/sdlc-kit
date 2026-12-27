@@ -13351,3 +13351,81 @@ Every lever sized or tried since §115, against a slice's cost:
 
 The one reading that is large and not yet contradicted is §117's: a slice carries a
 fixed cost of about a million, and the count of slices is what multiplies it.
+
+## 119. Slice count: the same work cut as two slices and as one. One paired trial,
+## criteria registered before any session runs (2026-12-27)
+
+§117 read from 148 sessions that a slice carries a fixed cost and that cost grows far
+slower than code written. That is a correlation: the large slices in that data were
+planned large, perhaps because they were the coherent ones. The owner asked for a test.
+The same work is built twice here, once as the two slices its phase planned and once
+as one slice.
+
+### 119.1 Design
+
+- **Work.** Bench Phase 11, S1 (the headline rule, a pure function and a strict file
+  reader; the real commit wrote 14.9k characters of Python) and S2 (scoring a study
+  root and `report --headline`, 35.8k). Adjacent, S2 consumes S1, both edit
+  `headline.py`. Together 51k, the size of §117's largest fifth; apart, its second and
+  fourth.
+- **Site.** Two scratch clones of the bench at `f145e36`, the commit that added the
+  Phase 11 spec, so neither spec nor index carries any "as built" line. `main` cut back
+  to `0de2576`, a local bare origin, the bench's 0.46.0 update (`0d2cc6f`)
+  cherry-picked, guards armed. §116.1's method.
+- **Arm *two*.** The spec as planned. One session runs `/next-slice`, builds S1 and
+  runs `/end-slice`. A second, new session does the same for S2 on the first's result.
+- **Arm *one*.** Before its session, the spec's S1 and S2 rows are replaced by one row:
+  both titles, the union of what they build, both exit lists word for word, the size
+  lines added (3 behaviors, 8 decisions, ~18 TDD cycles). The index's slice count and
+  *Next* line are changed to match. Committed on the base as a trial commit. One
+  session builds the row.
+- **Sessions.** Headless `claude -p`, `sonnet`, the same tools as §116. This session
+  plays the owner with the same turns in all three: `/next-slice` with the replay notes
+  (throwaway clone, do not open the real bench or `C:/p10cal2`, set `PYTHONPATH`); at
+  the scope question, approval as stated, "take the option you recommend" for design
+  questions; then `/end-slice` with the headless licence sentence.
+- **Two known sources of spread are fixed in every session**, by one sentence each in
+  the owner turns: source and tests are written with the edit tools, not from the
+  shell; the diff review goes to a fresh reviewer. §116 found each moving a session by
+  a dollar or by a guard question.
+- **If the merged session asks to split** at the scope question, as `next-slice.md`
+  tells it to for a slice that reads as more than one session, the owner turn says to
+  take it whole, and the proposal is reported.
+- **Measure.** `tools/slice-profile.py` on each transcript, main thread. Arm *two* is
+  the sum of its two sessions. Reviewer spend and wall time are reported beside it.
+
+**What §117 predicts**, from its fifths: arm *two* about 5.1M of weight (2.2M and
+3.0M), arm *one* about 3.7M, 27% lower. Orient and close-out together 2.8M against
+1.65M, 41% lower. Build 2.3M against 2.1M.
+
+| | Criterion | Passes when |
+|---|---|---|
+| C1 | The fixed part is paid once | arm *one*'s orient and close-out weight is lower than the sum of arm *two*'s. A fall under 20% is reported as not told from spread |
+| C2 | Build does not give it back | reported as a size: arm *one*'s build weight against the sum of the two builds. Each build call in the larger session reads a larger context, and this is where the correlation can fail |
+| C3 | The work costs less | reported as a size: total weight, main-thread spend, reviewer spend, wall time |
+| Q1 | Mechanics | gate green and the record check `COMPLETE` in all three sessions |
+| Q2 | The same work is delivered | every exit line of both spec rows is met in each arm, read from the diffs here |
+| Q3 | Test-first holds | reported: the red count on each close-out record line, guard refusals and stop-guard questions in each arm's log |
+| Q4 | The review still works | reported side by side: findings fixed and deferred, mutations run and caught. Fails if arm *one*'s close-out skips or shortens a step the record names |
+| Q5 | One session holds it | arm *one* reaches the hand-back and closes without compaction and without splitting mid-slice. Peak context reported |
+
+**The rule, and what one pair can show.** At equal size two sessions differ by half
+(§117), and §116's S2 arms differed by 32% for no cause found. So:
+
+- **C1 failing contradicts §117 as a lever.** The fixed part is the mechanism. If
+  paying it once does not lower it on a pair chosen to show it, the reading is
+  withdrawn.
+- **Q1, Q2 or Q5 failing puts a ceiling on it**: work of this size does not fit one
+  slice at the quality the two-slice arm reached.
+- **C1 passing, with the total lower, is consistent with §117 and no more.** It
+  licenses a second pair (P11 S3 with S4, base `6265fb6`), not a design. A saving
+  figure for a phase is not supported by one pair or by two.
+- **C1 passing with the total not lower** says build gave the saving back. That is
+  reported as the finding, and §117's 30% is corrected to what was measured.
+
+**Limits, stated now.** One pair, of one phase, replayed: the spec existed before
+either arm, and the merged row was written here, not by `/plan-phase`, which might
+have planned the larger slice differently. The two slices are unequal, and S1 is the
+easy kind. `sonnet`, headless, the owner played by this session, no CI. The 41-minute
+suite runs once in arm *one* and twice in arm *two*; that is real and is in wall time
+only. Quality is read from one build each, by the session that designed the trial.
