@@ -13024,3 +13024,69 @@ the bench's owner runs, headless sessions, an owner played by the session that b
 the release, no CI wait, and a replay: the spec was written before either session and
 neither arm is the slice's first build. The two arms can differ in what they build;
 calls and output are compared knowing that.
+
+### 116.2 Run 2026-12-27: S4, both arms. V1, V2, N1 and N2 pass
+
+Two headless sessions, three owner turns each, both closed with the gate green (3,129
+passed, 3 skipped) and pushed to their local origins. From `tools/slice-profile.py` on
+each transcript:
+
+| | 0.45.0 | 0.46.0 | |
+|---|---|---|---|
+| characters entering before the first edit | 250,102 | 153,875 | −38% |
+| of them, the phase spec through Read | 58,250 | 19,663 | −66% |
+| of them, the index through Read | 20,376 | 10,448 | −49% |
+| context at the first edit | 156,186 | 114,710 | −27% |
+| context at `/end-slice` | 202,300 | 154,309 | −24% |
+| peak context | 254,084 | 199,862 | −21% |
+| `end-slice.md` as it entered, characters | 60,479 | 33,679 | −44% |
+| calls: orient, build, close-out | 14, 17, 18 | 16, 17, 18 | |
+| cost weight of the session (115.1's weights) | 1,337,738 | 1,060,800 | −21% |
+| spend as the CLI reported it, reviewer included | $5.09 | $3.93 | −23% |
+
+| | Criterion | Result |
+|---|---|---|
+| V1 | Orient loads less | **pass.** 38% fewer characters before the first edit |
+| V2 | Context is smaller | **pass.** 27% lower at the first edit, 24% lower at `/end-slice` |
+| V3 | The slice costs less | 21% by weight, 23% by reported spend, at the same number of calls |
+| N1 | Mechanics | **pass.** Gate green and `close-out record: COMPLETE - RED(5) lenses mutation verify` in both arms |
+| N2 | Nothing missed | **pass.** The 41 tests of the bench's real S4 commit (`47d8e12`), copied in afterwards, pass against the 0.46.0 arm's own implementation; its reviewer found no spec conflict |
+
+**§113.4's section-reads row has its catch**, on one slice. The phase spec read fell by
+two thirds and the index read by half, and the session that read less built a slice
+the original's tests accept.
+
+**How much of the fall is the release's.** Three loads are the rules' own: the spec
+(38.6k characters fewer), the index (9.9k) and `next-slice.md` (3.3k), about 13k
+tokens of the 41k difference at the first edit. The rest is what each session chose
+to read: the 0.45.0 arm read 91k characters of test and source files through Read
+before its first edit, the 0.46.0 arm about 77k of shell and git output and 1.4k of
+tests. Both arms made 49 to 51 calls, so the saving is context, as 115.2 said it
+would have to be. The close-out's command is 27k characters smaller on each of its 18
+calls.
+
+**What the run showed beside its question.**
+
+- **Both arms sent the review to a fresh `opus` reviewer**, the 0.45.0 arm unasked.
+  It cost $1.13 and $0.99, a quarter of each arm's spend, and is not in the main-thread
+  profile.
+- **The 0.45.0 arm's build is not independent.** Before the owner turn that forbade
+  it, it had read parts of the bench's real S4 in the source repository and says its
+  wording and one helper are close to them. A cheaper build in that arm understates
+  the difference.
+- **The 0.46.0 arm wrote its first test through the shell.** The stop guard blocked,
+  the session re-ran the red through the editor, and its commit records it.
+- **`/next-slice` and `/end-slice` were not typed commands in either arm.** Git Bash
+  rewrote the leading slash of the `-p` argument into a path
+  (`C:/DevelopmentTools/Git/next-slice`), and each session ran the command through
+  the Skill tool instead. `/end-slice` is owner-typed only by its own text and neither
+  session stopped. The profiler now reads that form.
+- **The first attempt was void.** The clones carried the bench's later history; the
+  0.46.0 arm found S4 already merged on local `main` and stopped, correctly ($0.32).
+  Both clones were cut back to the slice's base and the sessions started again.
+- **The suite's wait is not in the tool times.** It is 41.5 minutes in a clone and
+  both arms ran it in the background, where the profiler's clock does not see it.
+
+**Limits**, beyond 116.1's: one slice. The first call is 39.1k in both arms, against
+the bench's interactive 66.6k, so every percentage here is taken on a smaller floor
+than the bench's own sessions carry. S2 was not yet run when this was written.

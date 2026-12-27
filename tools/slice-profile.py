@@ -36,10 +36,30 @@ WEIGHT = {"input": 1.0, "write": 1.25, "read": 0.1, "output": 5.0}
 PHASES = ("orient", "build", "close")
 GROUPS = ("steps 1-3", "steps 4-7", "steps 8-9", "step 10")
 COMMAND = re.compile(r"<command-name>(/[\w:-]+)")
+# A headless turn (`claude -p "/next-slice"`) carries no tag, and Git Bash rewrites a
+# leading slash into a path before the CLI sees it: both still end in the command's name.
+HEADLESS = re.compile(r"\s*\S*/(next-slice|end-slice)\b")
 
 
 def stamp(s):
     return datetime.fromisoformat(s.replace("Z", "+00:00")).timestamp()
+
+
+class Hit:
+    """The one method of a regex match the callers use."""
+    def __init__(self, name):
+        self.name = name
+
+    def group(self, _):
+        return self.name
+
+
+def command_in(text):
+    m = COMMAND.search(text)
+    if m:
+        return m
+    m = HEADLESS.match(text)
+    return Hit("/" + m.group(1)) if m else None
 
 
 def text_of(content):
@@ -131,7 +151,7 @@ def read_session(path):
     first = None
     for d in rows:
         if d["type"] == "user":
-            m = COMMAND.search(text_of(d["message"].get("content")))
+            m = command_in(text_of(d["message"].get("content")))
             if m and m.group(1) != "/clear":
                 first = m.group(1)
                 break
@@ -163,7 +183,7 @@ def read_session(path):
                         waited[(ph, src)] += t - t0
                         entered[(ph, src)] += size_of(b.get("content"))
                 continue
-            m = COMMAND.search(text_of(content))
+            m = command_in(text_of(content))
             if m and m.group(1) == "/end-slice":
                 phase, closed = "close", True
             elif m and phase == "close" and m.group(1) not in ("/clear", "/next-slice"):
