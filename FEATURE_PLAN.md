@@ -13858,3 +13858,147 @@ proposed and none refused.
 **Owed at release:** the CHANGELOG entry, the version, the manifest, and the fold
 marker for the template clause in `/sdlc-update`'s step 5, with the unbuilt §115.4
 batch and the small #28 batch if they ride the same release.
+
+---
+
+## 122. The 0.47.0 batch: slice actuals recorded at close-out, designed; six other
+## candidates sized from the record before any is proposed (2026-12-28). Rulings owed
+
+The owner's word of 2026-12-28: §121.4 item 2 goes into the next release, and other
+improvements are to be explored with it. This section designs item 2 and sizes six
+candidates. One of the six is worth building, one closes a standing hold, and four are
+dropped on their numbers.
+
+**Method.** The bench's 257 transcripts (148 slice sessions) and its guard log (14,394
+lines from 2026-11-29), TFit's guard log (23,635 lines from 2026-08-15), read by
+scratch scripts (`sz.py`, `rev3.py`), not kept. Cost weights are §115's.
+
+### 122.1 Slice actuals at close-out (§121.4 item 2, ruled in)
+
+**The gap it closes is already written into the kit.** `/next-slice` step 2 sizes a row
+"against what earlier slices of this arc actually took", and 121.6 makes `/plan-phase`
+size a merged row the same way. Nothing records what a slice took. The session
+estimates it from the index's prose or does not.
+
+**The line.** One line under the row's size line in the phase spec, written at
+close-out:
+
+`actual: <N> lines changed, <N>k context at close-out`
+
+- **Lines changed, not characters.** `git diff --shortstat` over the slice's commits,
+  code only, is one command on both CLIs. Characters written came from transcripts
+  (§117) and are not available to a session.
+- **Context at close-out** is what `sdlc-state.py context` prints today at
+  `/end-slice`'s opening. On Copilot, which has no transcript to read, the line carries
+  lines changed alone.
+- **No cost figure.** A session cannot read its own spend, and §121.1 shows context at
+  close-out is the bound that matters.
+
+**Who writes it.** §115.4's `sdlc-state.py brief` verb, which is unbuilt, prints the
+line with the other close-out facts. The session copies it into the spec in the docs
+commit `/end-slice` already makes. No call is added to the close-out the same batch is
+shortening.
+
+**Who reads it.** `/plan-phase` step 5 reads the `actual:` lines of the last two
+phases before writing size lines. `/next-slice` step 2 reads the lines of the rows
+already closed in this arc. Each is a section read of a spec the command already opens.
+
+**What it does not do.** It sets no bound and computes nothing. A table like 121.1
+needs a script, and 121.1 found the planned cycle count explains a seventh of the
+cost. The line gives the planner the project's own numbers and leaves the judgment.
+
+**Catch criterion** (§16): at the first `/plan-phase` after an arc that recorded
+actuals, the approval hand-back cites at least one of them beside a size line, or at a
+split or a merge. **Deleted** if two planned phases pass with the lines present and no
+size, split or merge traced to one.
+
+**Rulings owed:** the line's home (the phase spec row, recommended, or the slice
+commit body); built inside `brief` (recommended) or as its own verb.
+
+### 122.2 Sized: #31, the guard counts a GREEN at a background launch. Build it
+
+- **177 background test launches** on the bench. 95 were not counted, 93 of them
+  because the command was compound. **82 were counted GREEN at launch**, before the
+  run had an outcome.
+- **Of the 67 whose end is on record, 10 failed: 15%, in 8 sessions.** 7 of the 10
+  were the full gate suite.
+- **What a counted GREEN licenses**: it is the gate behind a refactor licence or a
+  close-out licence, and it makes the stop check read clean. A false one licenses
+  production writes without a red on a suite that then fails.
+- **§120's open case is answered from the record.** 23 of the 82 were never asked to
+  run in the background: the harness moved them there at the 2 or 10 minute timeout.
+  Their result record carries `backgroundTaskId` and `timedOutAfterMs`, so fix 1's one
+  field covers both routes. That is the transcript's copy of the result; one probe
+  call confirms the hook payload matches before the fix is written.
+- **Copilot is still not measured.** Its probe is part of the build.
+
+**Recommended: build §120's fix 1 in 0.47.0**, refuse to count and say so, with the
+payload probe for the timeout route and the Copilot probe first.
+
+### 122.3 Sized: shell-written source under an armed guard. Close the hold, unbuilt
+
+- **The bench's detector has no line**: zero `code changed outside the editor tools`
+  in 14,394. A search of the transcripts finds 12 shell commands that name a code
+  path as a write target, in 11 of 148 sessions. Five are a scratch file made and
+  removed, one is an empty append, three write outside the repository. **Three are
+  real**: two `sed -i` on source, one test appended by heredoc.
+- **TFit's detector has five `BLOCK` lines, the last on 2026-11-12.** None since
+  0.41.0 shipped on 2026-11-21, which is the count the hold was waiting for (§93.7
+  ruling 4, §104.4 ruling 3).
+- **§116's three sessions of four were headless `sonnet` replays.** The real arcs,
+  with an owner present, do not show it.
+- **One limit seen on the way.** The bench's three real writes drew no report. That is
+  consistent with the detector's stated rule: it skips a path a pre-write already saw,
+  so a file edited through the editor and then changed by `sed` is invisible. Not
+  verified per write, and three in 148 sessions is the size of it.
+
+**Recommended: close the shell-write prevention hold and build nothing.** A trial's
+replay sessions overstate this route, which is worth knowing when reading one.
+
+### 122.4 Sized and dropped
+
+- **Review depth in large sessions.** 86 uncompacted close-outs with a parsed count.
+  Findings rise with code written (rank 0.55) and with context at close-out (0.38),
+  and those two move together (0.84). Holding code constant, context is at −0.19.
+  Findings per 10k characters run about 1.0 below 220k of context and 0.5 to 0.8
+  above 260k, on 15 sessions. A larger slice also yields fewer findings per character
+  for the plain reason that cost is sub-linear in size (§117). **The record cannot
+  separate the two, and no lever follows.** 121.5's and §119's counts stand as
+  unconfirmed.
+- **The reviewer agent.** No agent was dispatched in any of the 148 bench close-outs,
+  and none in TFit's retained transcripts. Every closing report read says the review
+  ran inline. The $1 choice exists only in the headless replays. **Nothing to size.**
+- **Waiting on CI.** After the push a close-out runs 7 minutes at the median, 7% of
+  the session's wall time, in 4 calls costing 0.11M, 5% of the slice, and that
+  includes the hand-back every close-out writes. The CI calls themselves are 2.3%.
+  The close-out's 39 minutes is the bench's suite. **No lever.**
+- **A side reading.** 16 of the 31 idle compactions struck sessions already closed
+  and left open, compacting a context nobody would use again. Their cost is not in
+  the transcript (121.5). The hand-back already says `/clear`.
+
+### 122.5 The held items, read
+
+- **#29 and #30 finding 5** are held until the bench's Phase 12 (§109.4). Phase 12
+  is not planned. **Still held.**
+- **Shell-write prevention**: 122.3.
+- **#18's plan-time boundary prompt** was held one arc (§93.7 ruling 6) and
+  corroborated once since (§103.3, a cp1252 crash found at the whole-arc review).
+  This pass did not search the arcs after 0.44.0 for a boundary defect, so it has no
+  new number. **Still held; a reading is owed and is not this section's.**
+
+### 122.6 What 0.47.0 would carry, and the rulings owed
+
+Built: the size line in both directions (121.6). Ruled and unbuilt: §115.4's
+close-out batch, the small #28 batch. Proposed here:
+
+1. **Slice actuals** (122.1), with its two choices. *Recommended as designed.*
+2. **#31, fix 1** (122.2), after the two probes. *Recommended.*
+3. **Close the shell-write prevention hold**, nothing built (122.3). *Recommended.*
+4. **Drop** review depth, the reviewer agent and CI waiting as candidates (122.4).
+   *Recommended.*
+5. **Any candidate the owner adds.** This pass sized the six on the list and found
+   one build among them.
+
+Said plainly: the survey found little. After the trim, the bench's record holds one
+defect worth a fix and no further cost lever above a few percent. The batch is mostly
+work already ruled.
