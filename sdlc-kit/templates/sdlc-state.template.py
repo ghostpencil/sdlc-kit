@@ -50,7 +50,8 @@ never a gate: anything it cannot read prints `context: not available (<why>)`, e
 
 `brief` is `/end-slice`'s opening facts in one call: the context line, the `status`
 block, the branch, the tree, the diff against the slice base, three counts from the
-guard's log since the base commit, and the slice's `actual:` line. Like `context` it is
+guard's log since the base commit, and the slice's `actual:` line (code lines changed,
+the reds the guard counted, the context size - each only where it can be read). Like `context` it is
 a report: it refuses nothing, exits 0, and prints `not available` for a part it cannot
 read. `--base` defaults to HEAD; a slice that already committed passes the parent of its
 first commit.
@@ -89,6 +90,7 @@ SDLC_MD = os.path.join("spec", "SDLC.md")
 RED_CLAUSE = "collection-error red signal:"
 PAUSED_LINE = "paused: unguarded production write: "
 VIOLATION_LINE = "VIOLATION production write without observed red: "
+RED_LINE = "RED observed (exit "
 INDEX = os.path.join("spec", "PROJECT_INDEX.md")
 
 
@@ -453,14 +455,14 @@ def red_signal(root):
 
 
 def guard_counts(root, gd, since):
-    """Three lines from the guard's log, for the lines stamped at or after `since`
-    (an ISO UTC stamp, or '' for the whole log)."""
+    """-> (three lines from the guard's log, the reds it counted), for the lines
+    stamped at or after `since`, an ISO UTC stamp. No log: one line and None."""
     try:
         with open(os.path.join(gd, "sdlc-tdd", "guard.log"), encoding="utf-8",
                   errors="replace") as f:
             lines = [ln.rstrip("\n") for ln in f if ln[:20] >= since]
     except OSError:
-        return ["guard log: not available (no guard log in this clone)"]
+        return ["guard log: not available (no guard log in this clone)"], None
     paused = [ln for ln in lines if PAUSED_LINE in ln]
     files = []
     for ln in lines:
@@ -488,7 +490,7 @@ def guard_counts(root, gd, since):
     else:
         out.append("collection-error reds: n/a (the guard note has no %s clause)"
                    % RED_CLAUSE.rstrip(":"))
-    return out
+    return out, sum(1 for ln in lines if RED_LINE in ln)
 
 
 def cmd_brief(root, gd, args):
@@ -543,8 +545,9 @@ def cmd_brief(root, gd, args):
     else:
         out.append("diff --stat: not available")
 
-    out.extend(guard_counts(root, gd, since) if since else
-               ["guard log: not available (no base to date it from)"])
+    counts, reds = guard_counts(root, gd, since) if since else (
+        ["guard log: not available (no base to date it from)"], None)
+    out.extend(counts)
 
     actual = "actual: not available"
     if tree:
@@ -557,6 +560,8 @@ def cmd_brief(root, gd, args):
                         and not is_docs(parts[2]):
                     n += int(parts[0]) + int(parts[1])
             actual = "actual: %d lines changed" % n
+            if reds is not None:
+                actual += ", %d reds counted" % reds
             if tokens:
                 actual += ", %dk context at close-out" % int(round(tokens / 1000.0))
     out.append(actual)

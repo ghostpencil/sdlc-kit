@@ -479,7 +479,7 @@ def unit(src, verbose=True, counter=None, first_only=False):
                  and "context: not available" in out and "state: absent" in out
                  and "branch: arc (the main branch is not known" in out
                  and "status: 0 path(s) - clean" in out and "nothing since the base" in out
-                 and "actual: 0 lines changed" in out and "base: " in out
+                 and out.endswith("actual: 0 lines changed") and "base: " in out
                  and "2021-01-01T00:00:00Z" in out, out)
 
             tdd = os.path.join(repo, ".git", "sdlc-tdd")
@@ -553,7 +553,8 @@ def unit(src, verbose=True, counter=None, first_only=False):
                  rc == 0 and "src/new.py" in out.split("diff --stat", 1)[1]
                  and "NOTES.md" in out.split("diff --stat", 1)[1]
                  and "run.log" not in out
-                 and "actual: 3 lines changed, 211k context at close-out" in out, out)
+                 and "actual: 3 lines changed, 2 reds counted, 211k context at close-out"
+                 in out, out)
             case("11g brief leaves the real index as it found it and no scratch index "
                  "behind",
                  before == after and "?? src/new.py" in after
@@ -748,6 +749,9 @@ MUTATIONS = [
      'if " -> paused " in ln:'),
     ("a brief that does not say it is on the main branch",
      "    elif br == main:\n", "    elif False:\n"),
+    ("an actual line whose reds are the whole log's, or any line naming RED",
+     "sum(1 for ln in lines if RED_LINE in ln)",
+     "sum(1 for ln in lines if \"RED\" in ln or True)"),
     ("an actual line that counts spec and markdown as code",
      "                        and not is_docs(parts[2]):", "                        :"),
     ("a tree hash that misses untracked files (a new module is invisible)",

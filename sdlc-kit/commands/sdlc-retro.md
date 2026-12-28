@@ -293,7 +293,9 @@ legitimate outcome and worth recording; a manufactured finding is not.
   the log's own section prescribes and step 2's sweep reads; flipping in any other
   wording forks the format the next sweep parses. **The disposition is required, and
   only two of its three values close the entry:** `implemented in <commit>` and
-  `ruled unpreventable` are closed; **`RULING OPEN`** is not. Absorption on its own
+  `ruled unpreventable` are closed; **`RULING OPEN`** is not. (A line `/end-slice`
+  already closed as `routed to backlog #<N>` is closed too, and is not this step's to
+  flip.) Absorption on its own
   records that a finding was *transmitted upstream*, and transmission is not
   resolution — a hazard absorbed by two consecutive retros, with an owner ruling taken
   on it both times and nothing built, reached **eleven** recorded recurrences while

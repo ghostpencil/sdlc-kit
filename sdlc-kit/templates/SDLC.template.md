@@ -511,6 +511,19 @@ re-recorded in *Records* in the same commit.
 once, on the tree it commits** (*Slice loop*, steps 5 and 10): a suite run before the
 review's fixes and the mutation check is a run on a tree nobody commits.
 
+**The whole suite is owed when the tree differs, outside `spec/` and markdown, from the
+tree of its last green full run — and nowhere else.** `/next-slice` runs none at orient:
+its baseline is CI's reading of the head and the last close's record. A build runs its
+cycle's own tests, and a session that wants the whole suite earlier says why in one
+line. A close records its green run (`sdlc-state.py suite record "<the runner's summary
+line>"`, with the coverage total where the gate reports one) and a later step asks
+(`sdlc-state.py suite check`): `suite: current` skips the test step, and the hand-back
+quotes that line in place of a test count, so "gate green" always names the run it
+rests on. `owed`, no record, no helper, or any doubt runs the suite. The record is this
+clone's and the session's own statement that the run was green. CI stays authoritative,
+and a change outside the tree — a dependency with no lockfile, a service the tests
+reach, another machine — is CI's to see.
+
 A count can also hold still because the checker stopped looking: suppressions, skipped
 tests, and constructs that hide code from analysis (an unannotated decorator can type
 everything it wraps as `Any`) freeze the number while shrinking what it measures. A
@@ -854,7 +867,8 @@ Run `/plan-phase` at a phase boundary (after `/end-phase` post-merge bookkeeping
    reported so an outlier is visible at approval, and so are adjacent small rows: every
    slice pays one orient and one close-out whatever it builds, so two small rows with no
    owner halt between them are one row unless there is a reason to keep them apart; no
-   bound forces a split or a merge),
+   bound forces a split or a merge; where the last two phases' specs carry `actual:`
+   lines under their rows, the estimates are read against them),
    **the decision and behavior ids it builds** — a behavior by its own id, never only
    through its decisions, and an item whose observable clauses land on different slices
    **by part** (`D15 (parse)` here, `D15 (shown)` there) — and
@@ -904,7 +918,8 @@ Run `/next-slice` in a **fresh session**:
    first work, before its own.
 2. Identify the next unstarted slice and its exit criteria; confirm scope with the owner
    in one question *(halt 2 — skipped when the slice is recorded OWNER-DECIDED with
-   scope)*. **A slice that reads as more than one session is split here, at the halt**:
+   scope)*. **A slice that reads as more than one session — its size line read against
+   the `actual:` lines of the rows this arc already closed — is split here, at the halt**:
    name the halves, and on the owner's yes record them in the phase spec's slice list
    before any work starts — a split made mid-slice is the fallback, not the plan. If the
    slice comes from the backlog, **re-derive the entry's stated cause
@@ -993,8 +1008,10 @@ Run `/end-slice` when the slice's exit criteria are met:
 5. Run the gate's steps that run no tests — lint, typecheck. **The suite runs once per
    close-out, at step 10, on the tree as it will be committed**; where the recorded
    gate is one command that cannot be split, the whole gate runs there. `/end-slice`
-   opens by stating the session's context size, where the CLI exposes it.
-   **Where the TDD guards are installed, the close first reads the guard's log for this
+   opens with one read of *Records* and one call, `sdlc-state.py brief`, which prints
+   the session's context size where the CLI exposes it, the state, the branch, the
+   tree, and the slice's `actual:` line.
+   **Where the TDD guards are installed, the same call reads the guard's log for this
    slice** — the lines dated since the slice's base — and carries three counts to the
    hand-back: production writes made while paused; `VIOLATION` lines, each a production
    write with no observed red and no licence, which a guard in logging mode records and
@@ -1119,7 +1136,9 @@ Run `/end-slice` when the slice's exit criteria are met:
 10. **Run the gate as recorded, every step, once, on the tree as it now stands** — a
     red step is fixed and the gate re-run, and a fix that adds a guard owes step 8 for
     it; where steps 7–9 changed nothing and step 5 ran the no-test steps, the test
-    step alone is the gate here. Then commit — the multi-line message written in the shell tool's own literal form: a
+    step alone is the gate here. The test step is skipped only on `suite: current`
+    (*The Gate*) — a docs-only slice, or a close typed again after its suite ran —
+    and a green full run is recorded before the commit. Then commit — the multi-line message written in the shell tool's own literal form: a
     heredoc on a POSIX shell tool (Claude Code's Bash), a single-quoted here-string
     on a PowerShell one (Copilot CLI's measured shell tool). Subject line in the
     project's own convention where one is recorded; the kit's default shape is
@@ -1152,7 +1171,12 @@ Run `/end-slice` when the slice's exit criteria are met:
     while the evidence is still accurate, in the log's one-line shape
     (`- <date> — <friction> — open`; a step skipped for the same reason three slices
     running is friction too, written once per reason per arc, and so is one dependency
-    named in `not exercised:` three slices running) — then commit the docs change. That
+    named in `not exercised:` three slices running; a friction already on an open line
+    raises that line's count — `(×3, last S7)` before ` — open` — and adds no prose,
+    and one the project fixed on its own side closes as ` — routed to backlog #<N>`),
+    and the slice's `actual:` line — code lines changed, reds the guard counted,
+    context at close-out, as `brief` printed it — written under the slice row's size
+    line in the phase spec — then commit the docs change. That
     rule
     carries a **budget of 25 added lines** for this commit, counted over the index
     and `spec/BACKLOG.md` together — the status line
@@ -1192,7 +1216,8 @@ Run `/end-slice` when the slice's exit criteria are met:
 
 Run `/end-phase` when the last slice is done:
 
-1. Run the gate; run whatever phase-level verification the phase spec calls for
+1. Run the gate — its test step only where `suite check` reads `owed` (*The Gate*);
+   run whatever phase-level verification the phase spec calls for
    (the `change-verify` skill on the arc, plus any smoke test, end-to-end run, or
    manual script the spec names). The gate is evidence about the suite; this step is
    the only one before halt 4 that produces evidence about the **behavior**, since a
@@ -1473,7 +1498,7 @@ Run `/end-phase` when the last slice is done:
   verdict is taken), a Kit-friction line flipped to a **closed** absorbed form
   (`- <date> — <friction> — absorbed by retro <date> — implemented in <commit>`,
   `— implemented in kit vX.Y.Z` as `/sdlc-update` writes it, or `— ruled
-  unpreventable`) more
+  unpreventable`; or a line `/end-slice` closed as `— routed to backlog #<N>`) more
   than one phase ago — move verbatim to
   `spec/PROJECT_INDEX_HISTORY.md` (created on first write), one dated section
   per phase close, any numbering and all provenance preserved so an old reference

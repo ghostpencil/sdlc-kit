@@ -348,7 +348,8 @@ MUTATIONS = [
      "else if ($0 ~ /Behaviors/)"),
     ("plan_citations_read_everywhere", '    sec == "slices" {\n', "    1 {\n"),
     ("plan_word_boundary_dropped",
-     "        if (pre !~ /[0-9A-Za-z]/ && s !~ /^[0-9A-Za-z]/) cite(id)", "        cite(id)"),
+     "        if (pre !~ /[0-9A-Za-z]/ && s !~ /^[0-9A-Za-z]/) {\n          cite(id)",
+     "        if (1) {\n          cite(id)"),
     ("plan_ranges_not_expanded",
      "if (M == L && b >= a && b - a <= 500) for (k = a; k <= b; k++) cite(L k)", ""),
     ("plan_en_dash_ranges_unread",
@@ -356,10 +357,28 @@ MUTATIONS = [
     ("plan_mixed_letter_range_expanded", "if (M == L && b >= a", "if (b >= a"),
     ("plan_suffix_folded", "match(s, /^[DB][0-9]+[a-z]?/); id",
      "match(s, /^[DB][0-9]+/); id"),
-    ("plan_uncited_exits_zero", '"$PUNC" "$SPEC"\n    exit 1\n', '"$PUNC" "$SPEC"\n    exit 0\n'),
+    ("plan_uncited_exits_zero", '    parts_line\n    exit 1\n', '    parts_line\n    exit 0\n'),
     ("plan_no_slices_guard_dropped", '[ "$P_SL" -gt 0 ] || cannot', "true || cannot"),
     ("plan_no_items_guard_dropped", '[ $((P_ND + P_NB)) -gt 0 ] || cannot', "true || cannot"),
     ("plan_cannot_prefix_lost", "  CPFX=plan-check\n", ""),
+    # --- the parts line (0.47.0): a count beside an item cited by part.
+    ("plan_parts_line_not_printed",
+     '"$P_ND" "$P_NB" "$SPEC"\n  parts_line\n', '"$P_ND" "$P_NB" "$SPEC"\n'),
+    ("plan_parts_line_lost_on_uncited",
+     '"$PUNC" "$SPEC"\n    parts_line\n', '"$PUNC" "$SPEC"\n'),
+    ("plan_not_built_reason_read_as_a_part",
+     "if ($0 !~ /^[ \\t]*Not built by a slice:/ && match(s,", "if (match(s,"),
+    ("plan_repeated_part_counted_twice",
+     "if (!((id, p) in seenp)) { seenp[id, p] = 1; np[id]++ }", "np[id]++"),
+    ("plan_own_id_counted_as_a_sub_label",
+     'nsub[cur] += gsub(/\\*\\*[^*]+\\*\\*/, "", t) - 1',
+     'nsub[cur] += gsub(/\\*\\*[^*]+\\*\\*/, "", t)'),
+    ("plan_sub_labels_on_continuation_lines_unread",
+     'sec == "items" && cur != "" { t = $0; nsub[cur] += gsub(',
+     'sec == "nothing" && cur != "" { t = $0; nsub[cur] += gsub('),
+    ("plan_part_of_an_undefined_item_listed",
+     "for (i = 1; i <= n; i++) if (np[order[i]] > 0)",
+     "for (k in np) order[++n] = k\n      for (i = 1; i <= n; i++) if (np[order[i]] > 0)"),
 ]
 
 
@@ -781,10 +800,26 @@ _P_OK = _spec(u"- **D1** one.\n- **D2** two.\n- **D5a** amended.\n",
               u"- **S1 — Build (B1, D1, D15 (shown)).** Exit: a test.\n"
               u"2. **S2 Store.** D5a.\n\nNot built by a slice: D2 (scope).\n")
 
+_P_PARTS = _spec(u"- **D4** Costs. **Ratification:** by the owner.\n"
+                 u"  **Labelling:** every row. **Storage:** one table.\n"
+                 u"  - **Shown:** on the page.\n- **D9** plain, **one** label.\n",
+                 u"- **B2 Show.** Prints it.\n",
+                 u"- **S1** D4 (ratification), B2 (page).\n"
+                 u"- **S2** D4 (labelling). And again D4 (labelling).\n- **S3** D9.\n")
+
 PLAN_CASES = [
     ("plan_all_cited_is_ok", _P_OK, 0,
      ["plan-check: OK - 3 decisions and 1 behaviors in spec/PHASE_01_T.md",
-      "items only"], ["UNCITED"]),
+      "items only"], ["UNCITED", "parts -"]),
+    # #28 finding 5, as it survived triage: D4 has four bold sub-labels and two
+    # parts cite it. The count is shown; nothing is failed on it.
+    ("plan_parts_and_sub_labels_are_counted", _P_PARTS, 0,
+     ["plan-check: OK - 2 decisions and 1 behaviors",
+      "plan-check: parts - D4: 4 sub-labels, 2 parts; B2: 0 sub-labels, 1 parts. A count"],
+     ["UNCITED", "D9:", "5 sub-labels", "3 parts"]),
+    ("plan_parts_line_is_printed_beside_an_uncited_verdict",
+     _P_PARTS.replace(u"- **S3** D9.\n", u""), 1,
+     ["UNCITED - D9 in", "plan-check: parts - D4: 4 sub-labels, 2 parts"], ["OK -"]),
     # TFit P30's shape: a behavior mapped only through its decisions. The decision
     # is cited; the behavior is not, and that is the finding (#20 F2).
     ("plan_behavior_cited_only_through_its_decisions",

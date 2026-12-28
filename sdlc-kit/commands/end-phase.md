@@ -35,6 +35,16 @@ checklist items the rework touched and those that have none yet.
 Run the gate exactly as recorded in `spec/SDLC.md` (*The gate*, under *Records*) —
 the steps recorded there, in order. Nothing writes to the tree while the suite runs.
 
+**The steps that run no tests always run. The suite runs only when it is owed**
+(`spec/SDLC.md`, *The Gate*): ask `python .github/hooks/sdlc-state.py suite check`. On
+`suite: current` the test step is not run — the tree is the one the last close ran it
+on, docs apart — and that line, quoted, is this step's measurement wherever a later
+step says "step 2's run". A number step 7 reconciles that the line does not carry (a
+coverage total, where the gate measures one) means the suite runs after all. `owed`,
+a helper without the verb, or any doubt: the suite runs, and a green run is recorded
+(`suite record "<the runner's summary line, and the coverage total where there is
+one>"`). After step 5's fixes it is owed again.
+
 Green means green **against the gate baseline recorded in `spec/SDLC.md`** (*Records*)
 — zero for a clean adoption, the recorded counts for a project adopted with a red
 baseline. Any increase is a regression. Read the baseline; never assume it is zero.
@@ -100,7 +110,9 @@ command touches.
 Tell the owner the phase is gate-green and ready for their acceptance pass, per the
 hand-back standard (`spec/SDLC.md`, *Owner halt points*): a plain-English executive
 summary in bullets — what the phase delivers, what to exercise, the exact command to
-run — with the checklist as detail below it. List what to
+run — with the checklist as detail below it. **A script or command this hand-back
+gives the owner is run once here first**, on its own output path, and what it printed
+is said: a halt script that fails on its first real run costs the owner the halt. List what to
 look at: the phase's user-visible behaviors from the spec's acceptance checklist, plus
 any live-data notes from PROJECT_INDEX, **plus what the arc's own slices said they
 never ran**:
@@ -517,8 +529,8 @@ read before it is reconciled is a decision taken twice.
   (<fix commit>)` or `— dropped (owner, <date>)`, written by the backlog bullet
   above or by the slice that closed them — and out of the index: Kit-friction lines flipped
   `absorbed` with a **closed** disposition — `implemented in <commit>` (or `in kit
-  vX.Y.Z`, as `/sdlc-update` writes it) or `ruled unpreventable` — more than one phase
-  ago. **An entry marked `RULING OPEN` does not
+  vX.Y.Z`, as `/sdlc-update` writes it) or `ruled unpreventable` — or closed by
+  `/end-slice` as `routed to backlog #<N>`, more than one phase ago. **An entry marked `RULING OPEN` does not
   retire however old it is:** absorption records that a finding was transmitted, not
   that anything changed, and retiring one to a file no session reads at start is the
   burial the disposition exists to prevent. (Environment gotchas are a bounded section
@@ -526,8 +538,7 @@ read before it is reconciled is a decision taken twice.
   one cheap row per phase.) On first retirement create the file with a one-line
   header — "History of `spec/PROJECT_INDEX.md` and `spec/SDLC.md` *Records* — retired
   entries and superseded text, and `/sdlc-update`'s answered fold markers; nothing here
-  is open." (a file created before 0.42.0 says "closed items only", one before 0.43.1
-  omits the fold markers; leave either) — then, this
+  is open." — then, this
   close and every close, append one dated section (`## Retired at Phase NN close —
   <date>`) and move the entries **verbatim** — any numbering, provenance tags, and
   markers intact, so an old reference to an entry still resolves. Then the step's
@@ -548,17 +559,12 @@ read before it is reconciled is a decision taken twice.
   unfindable by the rule that was supposed to make retirement safe.
 - **Move what this close replaced to `spec/PROJECT_INDEX_HISTORY.md`.** The retirement
   bullet above is the exit path for closed *entries*; this one is the exit path for
-  *replaced text*, which no marker ever closes. Three kinds, each moved **verbatim**
+  *replaced text*, which no marker ever closes. Two kinds, each moved **verbatim**
   under its own heading in the history file (created with the retirement bullet's
   one-line header if this is the first write to it) — `## Superseded at Phase NN close — <date>`, kept apart from the retired entries so the closing-marker re-read above
   never mistakes it for an open entry:
-  - the Phase section's text and the START HERE block this close replaced, with any
-    status lines still stacked there from before 0.42.0;
-  - any closed-phase paragraph still sitting in a bounded section from an earlier
-    close — the first close on 0.42.0 or later clears the whole stack, once;
-  - **whatever this close replaced on a `spec/SDLC.md` *Records* row — and, at the
-    first close on 0.42.0 or later, every older note a newer one on the same row had
-    already superseded.** A row holds
+  - the Phase section's text and the START HERE block this close replaced;
+  - **whatever this close replaced on a `spec/SDLC.md` *Records* row.** A row holds
     the current value, its `@ <short-sha>` stamp, and its latest proof or catch with
     the reach note — a catch that arose on its own is carried onto the new record,
     never superseded by a proof constructed later. Decline lines stay on their row,
@@ -589,9 +595,7 @@ read before it is reconciled is a decision taken twice.
   phase-end check (`spec/SDLC.md`, *Architecture impact view*). **It reports; it runs
   no rebuild.** The tree is settled and no slice is mid-flight. Read the
   `Graph refresh:` line there first. No such line → the project predates the rule: say
-  so and run nothing. A line ending `off` → one line. A line ending `on` — `phase-end
-  coverage-report on`, or `phase-end full-when-code-missing on` on a process file not
-  yet folded past 0.43.1, which reads the same — → run
+  so and run nothing. A line ending `off` → one line. A line ending `on` → run
   `python .github/hooks/sdlc-impact.py coverage` and quote its block:
   - `full-rebuild: needed` → the graph is missing code or script files. Name them and
     write `OWNER: /understand --full` in the hand-back. Run nothing: a rebuild is an

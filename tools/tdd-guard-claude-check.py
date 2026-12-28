@@ -627,6 +627,73 @@ def unit(guard_src, verbose=True, counter=None, first_only=False):
              bad.rc == 0 and not bad.state_has("red-observed")
              and any("TEST_REPORT_PATTERN is not a valid" in l for l in bad.loglines()))
 
+        # --- pytest's strict pattern, and the first red it leaves (sdlc-kit#28 f3) --
+        # Strict refuses a collection error, so a new module's ImportError at the
+        # top of the test file counts nothing. The same import inside the test body
+        # fails as a TEST, under FAILURES: that is the sanctioned first red.
+        strict = Bench(os.path.join(base, "strict"),
+                       guard_src.replace("{{TEST_REPORT_PATTERN}}", "=+ FAILURES =+"))
+        strict.seed("session", SID)
+        strict.arm_deny()
+        strict.run("pre-write", write(strict.root, "tests/test_new.py"))
+        time.sleep(0.05)
+        strict.run("observe-test", red(
+            strict.root, "pytest -q", code=2,
+            body="=========================== ERRORS ===========================\n"
+                 "ImportError while importing test module\n"
+                 "Interrupted: 1 error during collection"))
+        case("31g under the strict pattern a collection error counts no RED",
+             not strict.state_has("red-observed")
+             and "NOT counted" in strict.tail())
+        strict.run("pre-write", write(strict.root, "pay.py"))
+        case("31h ...so the stub is still denied behind it",
+             "DENY production write" in strict.tail())
+        strict.run("observe-test", red(
+            strict.root, "pytest -q", code=1,
+            body=REPORT + "    def test_fee():\n>       from pay import fee\n"
+                 "E       ModuleNotFoundError: No module named 'pay'"))
+        case("31i the import moved into the test body fails as a test: a counted RED",
+             strict.state_has("red-observed")
+             and "RED observed (exit 1)" in strict.tail())
+        out = strict.run("pre-write", write(strict.root, "pay.py"))
+        case("31j ...and the production write behind it is allowed, armed",
+             out == "" and "DENY" not in strict.tail())
+
+        # --- a background launch has no outcome yet (sdlc-kit#31) -----------------
+        def bg(root, cmd, asked=True, moved=False):
+            p = green(root, cmd)
+            if asked:
+                p["tool_input"]["run_in_background"] = True
+            p["tool_response"] = {"stdout": "", "stderr": "", "interrupted": False,
+                                  "isImage": False, "backgroundTaskId": "b1",
+                                  "backgroundOutputPath": "C:\\t\\b1.output"}
+            if moved:
+                p["tool_response"]["timedOutAfterMs"] = 120000
+            return p
+
+        b.reset_state()
+        out = b.run("observe-test", bg(b.root, "pytest -q"))
+        case("32 a test run launched in the background counts no GREEN, out loud",
+             not b.state_has("green-observed")
+             and "NOT counted (background launch" in b.tail()
+             and "NOT counted" in out and "foreground" in out)
+        b.reset_state()
+        out = b.run("observe-test", bg(b.root, "pytest -q", asked=False, moved=True))
+        case("32a ...nor one the harness moved there at the tool's timeout",
+             not b.state_has("green-observed") and "NOT counted" in out)
+        b.reset_state()
+        p = green(b.root, "pytest -q")
+        p["tool_input"]["run_in_background"] = True
+        out = b.run("observe-test", p)
+        case("32b ...nor one that asked for the background, whatever the result says",
+             not b.state_has("green-observed") and "NOT counted" in out)
+        b.reset_state()
+        p = green(b.root, "pytest -q")
+        p["tool_response"] = "ok"
+        b.run("observe-test", p)
+        case("32c a foreground pass still counts, whatever shape its result has",
+             b.state_has("green-observed"))
+
         # --- commands that name the runner without running it (84.4(1)) --------
         # Their SUCCESS was the worse defect: a GREEN that satisfied the stop guard
         # with no test run at all.
@@ -1146,6 +1213,26 @@ MUTATIONS = [
     ("count compound commands (a red test behind `; echo done` records a false GREEN)",
      'if any(c in cmd for c in (";", "&", "|")):',
      'if False:'),
+    ("count a background launch as a green (sdlc-kit#31: no outcome exists yet)",
+     'if (isinstance(resp, dict) and resp.get("backgroundTaskId")) \\\n'
+     '                or TOOL_INPUT.get("run_in_background") is True:',
+     'if False:'),
+    ("read the background from the request only (a run moved there at the timeout "
+     "counts)",
+     'if (isinstance(resp, dict) and resp.get("backgroundTaskId")) \\\n'
+     '                or TOOL_INPUT.get("run_in_background") is True:',
+     'if TOOL_INPUT.get("run_in_background") is True:'),
+    ("read the background from the result only (a launch whose result names no "
+     "task counts)",
+     '                or TOOL_INPUT.get("run_in_background") is True:',
+     '                or False:'),
+    ("refuse a background launch without a word (log-only: the session never "
+     "learns its green did not register)",
+     '            speak("TDD ordering: that test run was NOT counted - it is running in "',
+     '            (lambda *_: None)("TDD ordering: that test run was NOT counted - it is running in "'),
+    ("crash on a result that is not an object",
+     'if (isinstance(resp, dict) and resp.get("backgroundTaskId")) \\\n',
+     'if (resp.get("backgroundTaskId")) \\\n'),
     ("count interrupted failures as reds",
      'if D.get("is_interrupt"):',
      'if False:'),

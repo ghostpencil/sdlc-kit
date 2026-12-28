@@ -92,7 +92,8 @@ subagent ever interacts with the owner.
   by design; if it is absent, the project predates it — say so, and the phase-close
   reconcile owns the backfill offer). List the entries on surfaces this phase
   touches and carry them into the spec's *Preserved Behaviors* section verbatim,
-  pins included; slices then inherit them from the phase spec, which is what keeps
+  pins included, **each cited by its `(P<NN> D<M>)` tag, never by a line number**,
+  which shifts; slices then inherit them from the phase spec, which is what keeps
   the contract out of the per-slice read. **An entry the phase would remove or alter
   is an owner question** — at this halt or halt 3, never a decision the plan makes:
   a rewrite that drops a ratified behavior is indistinguishable from an
@@ -230,7 +231,9 @@ outgrows its context before close-out. A small row still pays one whole orient a
 whole close-out, which cost about the same whatever the slice builds — so two adjacent
 small rows with no owner halt between them, neither waiting on the other's review, are
 drafted as one row, or kept apart for a reason you can state. A merged row must still be
-one-session-sized against what this project's earlier slices took. The line sets no
+one-session-sized against what this project's earlier slices took: read the `actual:`
+lines under the slice rows of the last two phases' specs, where they carry them, before
+writing a size line. The line sets no
 bound and forces neither a split nor a merge — a number that fits one project is wrong
 for the next — it makes the outlier and the merge candidate visible to the owner at
 approval, where either costs a line in the spec. `/next-slice` step 2 is the second
@@ -257,7 +260,9 @@ decision or behavior no slice row cites and the *Not built by a slice* line does
 list: cite it, split it, or list it with its reason, then run it again. Its exit is 1,
 and no spec goes to approval on it. `CANNOT CHECK` is a defect in the spec's shape (no
 *Slices* section, no bold ids) or in the invocation; fix it, never skip it. Quote the
-`OK` line in the hand-back. The check reads items, not clauses.
+`OK` line in the hand-back, and the `parts` line where it prints one: for an item cited
+by part, its bold sub-labels beside the parts that cite it — a count for the owner,
+never a verdict. The check reads items, not clauses.
 
 Present the spec per the hand-back standard (`spec/SDLC.md`, *Owner halt points*):
 open with a plain-English executive summary in bullets — what the phase delivers, the

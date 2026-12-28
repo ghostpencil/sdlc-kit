@@ -71,10 +71,14 @@ absorbs it:
 
 ```
 - <YYYY-MM-DD> — <the friction, one sentence> — open
+- <YYYY-MM-DD> — <the friction, one sentence> (×3, last S7) — open
+- <YYYY-MM-DD> — <the friction, one sentence> — routed to backlog #<N>
 - <YYYY-MM-DD> — <the friction, one sentence> — absorbed by retro <YYYY-MM-DD> — <implemented in <commit> | ruled unpreventable | RULING OPEN>
 ```
 
-Only the first two dispositions close an entry. `RULING OPEN` stays live and never
+A friction that recurs raises its line's count and adds no prose. `routed to backlog`
+is closed: the project fixed it on its own side, and the entry named carries the fix.
+Of a retro's dispositions, only the first two close an entry. `RULING OPEN` stays live and never
 retires, however old; `/sdlc-update` flips one to `implemented in kit vX.Y.Z` when the
 owner confirms the applied release fixed it. An entry with no status word is one
 `/sdlc-retro`'s sweep has to guess about.

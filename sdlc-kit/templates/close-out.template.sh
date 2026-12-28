@@ -334,8 +334,12 @@ if [ "$MODE" = "plan-check" ]; then
       s = $0; sub(/^([-*+][ \t]+|[0-9]+\.[ \t]+)?\*\*/, "", s)
       match(s, /^[DB][0-9]+[a-z]?/); id = substr(s, 1, RLENGTH)
       if (!(id in defd)) { defd[id] = 1; order[++n] = id; if (id ~ /^D/) nd++; else nb++ }
+      # Bold sub-labels inside the item, its own id apart: the count the parts line
+      # sets beside the parts that cite it.
+      cur = id; t = $0; nsub[cur] += gsub(/\*\*[^*]+\*\*/, "", t) - 1
       next
     }
+    sec == "items" && cur != "" { t = $0; nsub[cur] += gsub(/\*\*[^*]+\*\*/, "", t) }
     sec == "slices" {
       s = $0
       while (match(s, /[DB][0-9]+(-|\342\200\223)[DB]?[0-9]+/)) {
@@ -354,23 +358,43 @@ if [ "$MODE" = "plan-check" ]; then
       while (match(s, /[DB][0-9]+[a-z]?/)) {
         pre = (RSTART > 1) ? substr(s, RSTART - 1, 1) : ""
         id = substr(s, RSTART, RLENGTH); s = substr(s, RSTART + RLENGTH)
-        if (pre !~ /[0-9A-Za-z]/ && s !~ /^[0-9A-Za-z]/) cite(id)
+        if (pre !~ /[0-9A-Za-z]/ && s !~ /^[0-9A-Za-z]/) {
+          cite(id)
+          # D15 (shown): a part. The reasons on the "Not built" line are not parts.
+          if ($0 !~ /^[ \t]*Not built by a slice:/ && match(s, /^[ \t]*\([^()]*\)/)) {
+            p = substr(s, 1, RLENGTH)
+            if (!((id, p) in seenp)) { seenp[id, p] = 1; np[id]++ }
+          }
+        }
       }
     }
     END {
       u = ""; for (i = 1; i <= n; i++) if (!(order[i] in cited)) u = u " " order[i]
-      printf "%d %d %d|%s", slices + 0, nd + 0, nb + 0, u
+      pl = ""
+      for (i = 1; i <= n; i++) if (np[order[i]] > 0)
+        pl = pl (pl == "" ? "" : "; ") order[i] ": " nsub[order[i]] + 0 " sub-labels, " np[order[i]] " parts"
+      printf "%d %d %d|%s|%s", slices + 0, nd + 0, nb + 0, u, pl
     }' "$SPEC" 2>/dev/null) || cannot "the spec could not be read"
-  PUNC=${PSTAT#*|}
+  PREST=${PSTAT#*|}
+  PUNC=${PREST%%|*}
+  PPART=${PREST#*|}
+  # 0.47.0: for an item cited by part, its bold sub-labels beside the parts that
+  # cite it. A count the owner reads at approval, never a verdict: run as a check
+  # on one adopter's approved spec it fired on 26 labels for one real defect.
+  parts_line() {
+    [ -z "$PPART" ] || printf 'plan-check: parts - %s. A count for the owner at approval, not a verdict: more sub-labels than parts can be a clause no slice builds.\n' "$PPART"
+  }
   set -- ${PSTAT%%|*}
   P_SL=${1:-0}; P_ND=${2:-0}; P_NB=${3:-0}
   [ "$P_SL" -gt 0 ] || cannot "'$SPEC' has no '## Slices' section"
   [ $((P_ND + P_NB)) -gt 0 ] || cannot "no item in '$SPEC' opens with its bold id (**D1**, **B1**) under '## Owner Decisions' or '## Behaviors', so there is nothing to count"
   if [ -n "$PUNC" ]; then
     printf 'plan-check: UNCITED -%s in %s: named by no slice row and not on the "Not built by a slice:" line. Cite each on the slice that builds it - a behavior by its own id, not through its decisions - and by part where its clauses land on different slices (D15 (parse) on one, D15 (shown) on another); or list it on that line with its reason (scope, process, acceptance only, deferred, internal).\n' "$PUNC" "$SPEC"
+    parts_line
     exit 1
   fi
   printf 'plan-check: OK - %s decisions and %s behaviors in %s, each named in its Slices section - items only; whether a slice builds every clause of what it cites is the planner'"'"'s split and the owner'"'"'s read.\n' "$P_ND" "$P_NB" "$SPEC"
+  parts_line
   exit 0
 fi
 

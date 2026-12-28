@@ -25,44 +25,43 @@ on every remaining call.
 
 ### 1. Sanity check
 
-- **State the session's context size:** `python .github/hooks/sdlc-state.py context`,
-  its one line quoted. `not available` is a complete answer; a project without the
-  helper, or a helper without the verb, says so and goes on.
-- **Read the SDLC state before anything writes it:** `python .github/hooks/sdlc-state.py
-  status`, quoted (`spec/SDLC.md` *Shape*; a project without that helper skips this and
-  says so). If it reads `paused` or `off` during a slice, say so in one line — reported,
-  never a reason to refuse.
-- **Read the guard's log for the slice**, where the TDD guards are installed (the guard
-  note in `spec/SDLC.md` *Records* says; no guards, no log, one stated line):
-  `.git/sdlc-tdd/guard.log` — `$(git rev-parse --git-dir)/sdlc-tdd/` in a linked
-  worktree — the lines dated since the slice's base commit. Carry three counts to
-  step 10, none of which refuses anything or reopens the slice:
-  - `paused: unguarded production write` lines, with each pause's reason from
-    `sdlc-state.log`. Sanctioned or forgotten is the retro's reading, not this step's.
-  - `VIOLATION production write without observed red` lines, with the files named —
-    writes a guard in logging mode recorded and never spoke. They are the owner's
-    evidence for arming deny (`/end-phase` asks).
-  - the reds that were collection errors, where the guard note carries a
-    `collection-error red signal:` clause: the lines containing the text that clause
-    gives. A note with no such clause has no count — say `n/a`, never `0`. A count
-    above `0` is the owner's evidence for the strict RED pattern (*Records*).
-- `git status` + `git diff --stat`. If the working tree is clean and the slice has
-  made no commit on the branch — nothing since `<base>`, defined below — report that
-  there is no slice to close and stop. A slice that already committed everything is
-  still a slice to close.
-- Confirm you are NOT on the main branch. If you are, stop and say so.
+- **Read `spec/SDLC.md` *Records* once, here, in one range.** Later steps cite what
+  it records and do not read it again: the gate (steps 2 and 7), the guard note, the
+  close-out checker's lines (steps 8 and 9), the CI line and whether the project
+  carries an impact view (step 10).
+- **Then one call for the slice's facts:** `python .github/hooks/sdlc-state.py brief`,
+  with `--base <sha>` where the slice already committed. `<base>` is `HEAD` when the
+  slice has made no commit, else the parent of its first commit. It is a report and
+  refuses nothing; `not available` on a line is a complete answer. A helper without
+  the verb is an older install: say so, and read the same facts by hand (`context`,
+  `status`, `git status`, `git diff --stat <base>`, the guard log's lines since the
+  base).
+- Read these from it. None refuses anything or reopens the slice:
+  - a state of `paused` or `off` during a slice: said in one line;
+  - **`unguarded while paused`**, with the pause reasons it prints. Sanctioned or
+    forgotten is the retro's reading, not this step's;
+  - **`guard violations`**, with the files: writes a guard in logging mode recorded
+    and never spoke. They are the owner's evidence for arming deny (`/end-phase`
+    asks);
+  - **`collection-error reds`**: `n/a` is never `0`. A count above `0` is the owner's
+    evidence for the strict RED pattern (*Records*);
+  - **the `actual:` line**, which step 9 writes into the phase spec.
+- If its tree is clean and nothing is committed since `<base>`, report that there is
+  no slice to close and stop. A slice that already committed everything is still a
+  slice to close.
+- If it says the branch is the main branch, stop and say so. Where it cannot name the
+  main branch, confirm that yourself.
 - **A slice `/next-slice` declared docs-only** (its §4 — ratified test approach `none`,
   no source edit beyond comments and layout, no test file planned) is confirmed here
-  against **everything the slice will commit**: `git status --short` — not `git diff
-  --stat`, which lists no untracked file — plus the files of any commit this slice
-  already made on the arc branch. No test file, tracked or untracked, and no production
+  against **everything the slice will commit**: the paths `brief` listed, untracked
+  ones included, plus the files of any commit this slice already made on the arc
+  branch. No test file, tracked or untracked, and no production
   source file unless the cosmetic classifier answers exit 0 for it:
   - write the file's content before the slice to a temp file outside the working tree,
     byte for byte — `git show <base>:<path> > <temp>` from a POSIX shell. PowerShell's
     `>` re-encodes, so where the shell tool resolves no `sh`, run the redirect through
     the `sh.exe` the close-out checker note in `spec/SDLC.md` records: `& '<that
-    sh.exe>' -c 'git show <base>:<path> > <temp>'`. `<base>` is `HEAD` when the slice
-    has made no commit, else the parent of its first commit;
+    sh.exe>' -c 'git show <base>:<path> > <temp>'`;
   - run `python .github/hooks/sdlc-cosmetic.py <temp> <path> --as <path>` and quote the
     line it prints in the hand-back (step 10).
 
@@ -70,15 +69,15 @@ on every remaining call.
   or no classifier installed voids the declaration — and so does any source file at all
   where `spec/SDLC.md` slice-loop step 4 does not carry the classifier clause: the
   project's process file wins. Voided, the slice is not docs-only and every step runs
-  as written. Holding, step 3 is skipped, step 4's review runs as ever, and steps 5
+  as written. Holding, step 3 declares no licence, step 4's review runs as ever, and steps 5
   and 6 are written as their stated skips without being walked — `mutation: none — no
   new guards` and `verify: skipped — docs-only slice` — **unless the slice's
   deliverable is itself a check**, which owes step 5's third case.
 
 ### 2. Run the gate's steps that run no tests
 
-Read the gate as recorded in `spec/SDLC.md` (*The gate*, under *Records*) and run, in
-order, **the steps that run no tests** — lint, typecheck, a compile check. **The test
+From the gate as *Records* gives it (read at step 1), run, in order and **in one
+call**, **the steps that run no tests** — lint, typecheck, a compile check. **The test
 suite runs once per close-out, at step 7, on the tree as it will be committed**: steps
 4–6 edit the tree, and a suite run before them is a run on a tree nobody commits.
 Where the recorded gate is one command that cannot be split, nothing runs here and the
@@ -95,10 +94,11 @@ finding.
 ### 3. Declare the close-out licence
 
 Where the TDD guards are installed, declare the close-out licence now, before step 4's
-first edit:
+first edit, and record the state **in the same call**:
 
 ```
 python .github/hooks/sdlc-state.py license close-out "<the step, one line>"
+python .github/hooks/sdlc-state.py set close-out --by end-slice
 ```
 
 A helper without the verb is an older install: write the one line to a file and move
@@ -113,9 +113,8 @@ this session — the build's last green run is that green; a session that has no
 and re-declares before its next production write. A docs-only slice (step 1) and a
 project without the guards skip the declaration.
 
-Licence or not, record the state: `python .github/hooks/sdlc-state.py set close-out
---by end-slice` (it replaces a `paused` state — the close-out is the owner's own
-command).
+The state is recorded licence or not (it replaces a `paused` state: the close-out is
+the owner's own command).
 
 ### 4. Slice code review
 
@@ -335,6 +334,16 @@ step is fixed and the gate re-run; a fix that adds a guard owes step 5 for it. W
 steps 4–6 changed nothing and step 2 already ran the no-test steps, the test step
 alone is the gate here.
 
+**The suite is owed when code changed since its last green full run, and only then**
+(`spec/SDLC.md`, *The Gate*). A slice that changed code owes it: no check is needed.
+A docs-only slice, or this command typed again after its suite ran, asks first:
+`python .github/hooks/sdlc-state.py suite check`. On `suite: current` the test step is
+not run, and the hand-back quotes that line in place of a test count. `owed`, a
+helper without the verb, or any doubt: the suite runs.
+
+After a green full run, record it **in the same call as the commit, before it**:
+`python .github/hooks/sdlc-state.py suite record "<the runner's summary line>"`.
+
 Then commit. Write the multi-line message in the shell tool's own literal form — a
 heredoc on a POSIX shell tool (Claude Code's Bash), a single-quoted here-string on a
 PowerShell one (Copilot's measured shell tool). Subject line in the project's own
@@ -368,8 +377,10 @@ loop already wrote down, and `/sdlc-retro` reads it off `git log`.
 
 Run the close-out checker on the commit just made — in **the agent's shell tool** —
 with the invocation the close-out checker note in `spec/SDLC.md` (*Records*) records
-**for the CLI running this session**. The note's line is the record, never a guessed
-form. Quote its output in full in the hand-back — a pass not observed is not a pass.
+**for the CLI running this session** (read at step 1). The note's line is the record,
+never a guessed form. **In the same call, run its `docs-check` mode on the same
+commit**: the `backlog:` line it prints carries `highest id <N>`, the number step 9
+appends above. Quote its output in full in the hand-back — a pass not observed is not a pass.
 A project whose `spec/SDLC.md` carries no such note has no line to run: say so in the
 hand-back and have the note resolved by `/sdlc-update`; never guess an invocation.
 
@@ -406,10 +417,11 @@ the index writes there, says so, and expects `backlog: n/a` below.)
   with its number, a full stop and a space** (`37. `, no bullet — the file's header
   states the shape, and where a closing marker goes), then the rationale, provenance
   (e.g. "(slice review, <date>)"), and step 4's cause marker (**measured** /
-  **suspected**). **The number is the next integer above the highest in the backlog
-  and `spec/PROJECT_INDEX_HISTORY.md` together, read at the moment of the append** —
-  by searching each file, not loading either; not carried from earlier in the session,
-  and not guessed from the entry count. A retired entry keeps its number, and every
+  **suspected**). **The number is the next integer above the `highest id` step 8's
+  `backlog:` line printed**, which is read over the backlog and
+  `spec/PROJECT_INDEX_HISTORY.md` together; where that line is `n/a` or missing,
+  search both files for it. Not carried from earlier in the session, and not guessed
+  from the entry count. A retired entry keeps its number, and every
   step downstream addresses entries by number.
 - If this slice added a tool, runtime, or service the gate now requires, record it
   (*The gate* in `spec/SDLC.md`; Environment gotchas in PROJECT_INDEX) and add it to
@@ -437,16 +449,22 @@ the index writes there, says so, and expects `backlog: n/a` below.)
   - **one dependency named in `not exercised:` three slices running** — one line
     naming the dependency and the slices.
 
-  Each is written **once**. Where the log already holds an open line for the same
-  step or dependency and the same reason from this arc, write nothing more: say in the
-  hand-back that it stands, recorded <date>, and name the owner action it waits on if
-  there is one. A changed reason is a new line.
+  Each is written **once**, and so is any friction: where the log already holds an
+  open line for the same friction, **add nothing to its text** — raise its count
+  (`(×3, last S7)`, placed before ` — open`) and say in the hand-back that it stands,
+  recorded <date>, with the owner action it waits on if there is one. A changed
+  reason is a new line. **A friction the project fixed on its own side** is closed
+  here, not left open for a retro: ` — routed to backlog #<N>` in place of ` — open`,
+  naming the entry that carries the fix.
+- **Write the slice's actuals into the phase spec**: step 1's `actual:` line, copied as
+  printed, on its own line under the slice row's `size:` line. `/plan-phase` and
+  `/next-slice` size later rows from these lines. A `brief` that printed `actual: not
+  available`, or no `brief`, writes no line.
 - Note the next slice up, so `/next-slice` in a fresh session can orient without help.
 
-Commit the docs change separately (`docs: PROJECT_INDEX — <slice> done; next up <next>`).
-
-Then run the close-out checker's **`docs-check`** mode on that commit — in the agent's
-shell tool, the invocation step 8 used with `docs-check` where that line says `check`.
+Make these edits together, then **in one call** commit the docs change separately
+(`docs: PROJECT_INDEX — <slice> done; next up <next>`) and run the close-out checker's
+**`docs-check`** mode on that commit, the invocation step 8 used.
 **Quote a line in full only when its verdict is not `OK` or `within`**; otherwise the
 hand-back states the three verdict words (`docs budget: OK · loaded size: within ·
 backlog: OK`) and nothing more. It is **log-only**: it never fails this step and exits
@@ -476,19 +494,26 @@ than guessing one.
 
 ### 10. Hand back
 
-Push the branch first (`git push`) — the slice commit and its docs commit together.
-Never a PR here; that is `/end-phase` (Notes). Then return the state to
-between-slices: `python .github/hooks/sdlc-state.py set phase --by end-slice`.
-
-**Then read CI for the head just pushed**, where the project's CI line (`spec/SDLC.md`
-*Records*) says CI runs on the arc branch or on a draft PR for it; where it runs only
-on the main branch, say so in one line and skip the read. On GitHub Actions (another
-provider: its own equivalent, named in the hand-back):
+**One call does the push and everything that only reads after it**, each command on
+its own line so one failing does not hide the next one's output:
 
 ```
+git push                      # the slice commit and its docs commit together
+python .github/hooks/sdlc-state.py set phase --by end-slice
 gh run list --commit <the pushed head's full sha> --limit 1 --json databaseId,status,conclusion
-gh run watch <databaseId> --exit-status     # only when status is not yet completed
+python .github/hooks/sdlc-impact.py slice
+python .github/hooks/sdlc-impact.py clear-base
 ```
+
+Never a PR here; that is `/end-phase` (Notes). The `gh` line is for a project whose CI
+line (*Records*, read at step 1) says CI runs on the arc branch or on a draft PR for
+it; where it runs only on the main branch, leave the line out and say so. Another
+provider: its own equivalent, named in the hand-back. The two impact lines are for a
+project that carries the view (`spec/SDLC.md`, *Architecture impact view*); a project
+with no such section leaves them out and says so, never guessing an invocation.
+
+**Then watch the run, only when its status is not yet completed:**
+`gh run watch <databaseId> --exit-status`.
 
 Filter by `--commit` alone, never with `--branch` added. State exactly one of three
 outcomes in the hand-back:
@@ -501,16 +526,8 @@ outcomes in the hand-back:
   rendered as green, and never as the slice being incomplete. `/next-slice` reads it
   again at orient.
 
-**Regenerate the architecture impact view**, where the project carries one
-(`spec/SDLC.md`, *Architecture impact view*; a project with no such section says so
-rather than guessing an invocation):
-
-```
-python .github/hooks/sdlc-impact.py slice        # quote the block it prints
-python .github/hooks/sdlc-impact.py clear-base   # the slice's base is spent
-```
-
-Quote the block and say **whether the footprint changed from the preview**
+**The architecture impact view**: quote the block `slice` printed and say **whether
+the footprint changed from the preview**
 `/next-slice` handed back — a close-out review that added a file the owner never saw
 in the preview is the case worth naming. It is a comprehension aid and gates nothing:
 its summary never enters the commit body's evidence keys, and an `UNAVAILABLE` is one

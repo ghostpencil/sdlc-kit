@@ -52,6 +52,10 @@ slice's first work**, before its own scope, and the scope question says so. No r
 the head, or one still running → `CI not observed — <which>`, stated and never read as
 green. A branch with no pushed commit yet has nothing to read.
 
+**No suite run at orient.** The baseline is CI's reading for the head and the last
+close's record (`spec/SDLC.md`, *The Gate*). Step 3's run after merging the main
+branch stays: that merge changed the tree.
+
 **State the model tier and the context size, one line each.** The tier is the one the
 model policy (`spec/SDLC.md`, *Model policy*) records for slice work; where the CLI
 tells the session which model it is on and that differs, say so — reported, never a
@@ -72,7 +76,8 @@ ask anything else unless a genuine design question surfaces later.
 **A slice that reads as more than one session is split here, not discovered at
 close-out.** Read the slice's size line in the phase spec (an older spec has none —
 count its behaviors and decisions yourself) against what earlier slices of this arc
-actually took. Where it stands well clear of them, name the split in the same question
+actually took: the `actual:` lines under the rows already closed, where the spec
+carries them. Where it stands well clear of them, name the split in the same question
 — the two halves, each with its own exit criteria, and which goes first — as an option
 beside taking it whole. On the owner's yes, **record the halves in the phase spec's
 slice list before starting**, renumbering nothing that already shipped (`S4a`, `S4b`),
@@ -192,6 +197,9 @@ comment, except a TypeScript `@deprecated` tag, which reads real.
    code actually does and watch it pass. Record it in the ordinary shape, marked —
    `RED: <command> — <test>:<line> — exit 1 (characterization: asserted <wrong value>
    first)` — never with the zero-form.
+
+   **Run the cycle's own tests, not the suite.** The whole suite is `/end-slice`'s,
+   once, on the tree it commits. A build that wants it earlier says why in one line.
 
    **Order a change that spans files so each edit leaves its file whole:** providers
    before consumers — the type member before the code that uses it, the export before

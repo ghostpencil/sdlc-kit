@@ -774,8 +774,29 @@ if MODE == "observe-test":
               "register the RED or GREEN.")
         sys.exit(0)
     if EVENT == "PostToolUse":
-        # This event fires only when the command succeeded (measured 2026-08-12);
-        # success IS the exit-0 signal, no code field exists to read.
+        # A background launch fires this event at once, before the run has an
+        # outcome, and a run that later fails fires the same one (sdlc-kit#31: 82
+        # launches counted GREEN on one adopter, 10 of the 67 with a known end had
+        # failed). The result carries `backgroundTaskId` on both routes - asked for
+        # (`run_in_background`), or moved there by the harness at the tool's timeout
+        # (measured 2026-12-28, 2.1.358). Its end arrives only as prompt text, in a
+        # shape nothing documents, so nothing is counted then either.
+        resp = D.get("tool_response")
+        if (isinstance(resp, dict) and resp.get("backgroundTaskId")) \
+                or TOOL_INPUT.get("run_in_background") is True:
+            log("test run NOT counted (background launch - no outcome yet): %s" % cmd)
+            speak("TDD ordering: that test run was NOT counted - it is running in "
+                  "the background (asked for, or moved there at the tool's "
+                  "timeout), so it had no outcome when the guard saw it, and its "
+                  "end registers nothing either. To register a RED or GREEN, run "
+                  "one bare test command in the foreground with a timeout it can "
+                  "finish in. A suite too long for that still runs fine in the "
+                  "background - it only counts nothing: a bare run of the "
+                  "slice's own tests is the green a licence or the stop check "
+                  "reads.")
+            sys.exit(0)
+        # Otherwise this event fires only when the command succeeded (measured
+        # 2026-08-12); success IS the exit-0 signal, no code field exists to read.
         mark("green-observed")
         log("GREEN observed: %s" % cmd)
         speak("TDD ordering: GREEN counted. The stop guard is satisfied; "
