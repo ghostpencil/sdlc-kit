@@ -851,7 +851,10 @@ Run `/plan-phase` at a phase boundary (after `/end-phase` post-merge bookkeeping
    with exit criteria that name **what observes them and when** (a criterion naming an
    observer that does not run at that point — CI on an arc branch, typically — is a
    planning defect), **a size line each** (behaviors, decisions it implements, estimated TDD cycles —
-   reported so an outlier is visible at approval, with no bound that forces a split),
+   reported so an outlier is visible at approval, and so are adjacent small rows: every
+   slice pays one orient and one close-out whatever it builds, so two small rows with no
+   owner halt between them are one row unless there is a reason to keep them apart; no
+   bound forces a split or a merge),
    **the decision and behavior ids it builds** — a behavior by its own id, never only
    through its decisions, and an item whose observable clauses land on different slices
    **by part** (`D15 (parse)` here, `D15 (shown)` there) — and

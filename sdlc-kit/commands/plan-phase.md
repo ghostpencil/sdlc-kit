@@ -225,9 +225,16 @@ parts is yours, and the owner sees it at approval.
 
 **Each slice carries a size line, and step 6 shows them side by side**:
 `size: <N> behaviors, <N> decisions, ~<N> TDD cycles`. Nothing else measures a slice
-before it starts. The line sets no bound and forces no split — a number that fits one
-project is wrong for the next — it makes the outlier visible to the owner at approval,
-where splitting costs a line in the spec. `/next-slice` step 2 is the second chance.
+before it starts. **Size costs in both directions.** A large row risks a session that
+outgrows its context before close-out. A small row still pays one whole orient and one
+whole close-out, which cost about the same whatever the slice builds — so two adjacent
+small rows with no owner halt between them, neither waiting on the other's review, are
+drafted as one row, or kept apart for a reason you can state. A merged row must still be
+one-session-sized against what this project's earlier slices took. The line sets no
+bound and forces neither a split nor a merge — a number that fits one project is wrong
+for the next — it makes the outlier and the merge candidate visible to the owner at
+approval, where either costs a line in the spec. `/next-slice` step 2 is the second
+chance for the split.
 
 **Write the spec so a slice can read its own part.** `/next-slice` reads the *Goal*,
 the slice's row, the items that row cites, *Non-Goals* and *Preserved Behaviors* — not
@@ -259,7 +266,9 @@ slice count, the top 3 risks — then everything the owner is being asked to rat
 each number tagged **estimated** (the owner is ratifying those against no measurement,
 and `/next-slice` re-derives each one before the slice that implements it), and each
 item cited **by part**, with its parts and the slices that carry them (`D15: parse → S2,
-shown → S6`) — the split is a judgment the check cannot make, so the owner reads it. The full
+shown → S6`) — the split is a judgment the check cannot make, so the owner reads it.
+Show the slices' size lines side by side, naming any row that stands well clear of the
+rest and any adjacent small rows you kept apart, with the reason. The full
 decision list and slice breakdown follow as detail — the owner approves from the
 summary; the spec file is where the detail lives. On approval: create
 `feat/phase-NN-<slug>` off the up-to-date main branch, then
