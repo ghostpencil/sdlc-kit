@@ -13651,3 +13651,117 @@ fit.
 - The scope halt on a larger row: the void question in 119.4.
 
 **Spend on §119:** $13.32 for the first pair, $13.83 for the second.
+
+## 121. Slice size at planning: what the bench's record supports, sized before any
+## design (2026-12-28). Rulings owed
+
+The owner's direction after §119: look at cutting a phase into slices of the best size
+when it is planned. This section sizes that from the bench's 148 slice sessions and
+its phase specs before proposing anything. The short reading: there is a usable window
+and it is narrow, the plan-time number that would steer it is weak, and the room is a
+few percent of spend.
+
+**Method.** Each slice commit (`P<n> S<id>` in the subject) is matched to the session
+whose time span holds it: 114 slices matched, 62 of them with a size line in the
+phase spec (Phases 05 to 11; earlier specs have none, and a row split after planning
+has none of its own). Code written, cost weight and context are read as in §117. The
+scripts are scratch (`size.py`, `size2.py`), not kept.
+
+### 121.1 What the planned cycle count predicts
+
+| planned cycles | rows | code written, median | cost weight | context at `/end-slice` | highest |
+|---|---|---|---|---|---|
+| 0 to 3 | 14 | 7,362 | 1.30M | 149k | 323k |
+| 4 to 6 | 26 | 17,471 | 2.26M | 198k | 230k |
+| 7 to 9 | 15 | 24,014 | 2.97M | 234k | 295k |
+| 10 and over | 7 | 39,037 | 3.46M | 265k | 302k |
+
+- **The cycle estimate carries signal and not much of it.** Its rank correlation with
+  code written is 0.55, with cost 0.54, with context at close-out 0.57. The behavior
+  and decision counts on the same line carry almost none (0.17 to 0.35). A straight
+  line through the 62 gives 1.66M plus 0.165M a cycle, r 0.38: the cycle count
+  explains about a seventh of the cost.
+- **A planned cycle is about 3,500 characters of code, give or take half**
+  (quartiles 2,492 and 5,555). Inside the 7-to-9 band one row wrote 9k and another 80k.
+- **Rows planned large are already being cut after planning.** Fifteen planned rows of
+  Phases 06 to 10 were built as two or more sessions, split at `/next-slice` or
+  mid-slice. Of the 14 rows planned at 10 cycles or more, 6 were split. So a ceiling
+  of about 10 planned cycles is already in force on this bench, applied late.
+
+### 121.2 Compaction, read properly: two triggers, and 119.5's edge was wrong
+
+35 compactions in 27 of the 148 sessions, every one automatic. They are two different
+events:
+
+| trigger | count | context when it fired | idle time before it |
+|---|---|---|---|
+| the limit | 4 (and §119.4's merged session) | 367k to 368k | none: mid-work |
+| an idle session | 31 | 205k to 346k | 54 to 55 minutes, every time |
+
+- **The limit is about 367k** on this CLI (2.1.336 to 2.1.358), the same on opus and
+  on sonnet. 119.5 called a close-out starting near 280k "the edge". That was read
+  from two sessions; the record puts it differently: 21 sessions began close-out at
+  280k or more and 4 hit the limit. The edge is a peak of 367k, and close-out adds
+  40k to 70k to where it starts.
+- **The common compaction is the other one.** A session left idle at a halt for 54
+  minutes with more than about 200k in context is compacted before the owner comes
+  back. In 11 sessions that happened before `/end-slice`, and the close-out ran from a
+  summary at about 95k. Nothing in the kit knows this happens. Its effect on review
+  quality or cost is not measured here.
+- **Trial runs now set `DISABLE_AUTO_COMPACT=1`** (owner, 2026-12-28). What a headless
+  session does on reaching the limit with it set is not yet observed.
+
+### 121.3 Merging adjacent small rows, simulated
+
+Adjacent planned rows of one phase are merged while their cycles sum within a cap.
+Rows planned at 0 cycles (docs-only, owner halts) are left alone. The saving per merge
+is taken three ways: the line's constant (1.66M), pair 1's measured 1.45M, and pair
+2's 0.55M once its compaction is allowed for.
+
+| cap, planned cycles | merges, of 62 rows | saving, of those rows' spend | predicted context at `/end-slice` |
+|---|---|---|---|
+| 8 | 5 | 1.7% to 5.2% | 224k |
+| 10 | 8 | 2.8% to 8.3% | 244k |
+| 12 | 18 | 6.2% to 18.6% | 264k |
+
+- **At the cap the record supports, the room is 3% to 8%.** Cap 12 doubles it and is
+  the size at which this bench splits rows and pair 2 hit the limit.
+- **Neither §119 pair would pass a cap of 10.** Pair 1 was 8 and 10 planned cycles,
+  pair 2 was 7 and 5. The trials merged past the window, which is why one of them
+  did not fit. Their savings are measurements of merges this rule would refuse.
+- **The simulation ignores what makes rows separate**: an owner halt between them, a
+  dependency order, a different module. Real merges are fewer than counted.
+
+### 121.4 What this supports, and a proposal the owner has not ruled
+
+Said plainly: §117 was right that the fixed part is paid per slice, and §119 showed it
+falls when paid once. The planning lever built on that is small here, because the bench
+already plans most rows at 4 to 9 cycles and cuts the large ones, and because the
+number planning has to steer by is loose. A rule with kit-wide numbers would also break
+the text it sits beside: "a number that fits one project is wrong for the next".
+
+A design that fits the evidence, smallest first:
+
+1. **`/plan-phase` states the cost in both directions.** Today the size line only
+   makes a large row visible. Add the other half: every row pays one orient and one
+   close-out whatever its size, so two adjacent small rows with no halt between them
+   are one row unless the spec says why not. Step 6 shows merge candidates beside the
+   outlier. Text only, in `plan-phase.md` and `SDLC.template.md`.
+2. **The bounds come from the project's own closed slices, not from the kit.** The
+   close-out already states the session's context size. Recording it and the code
+   written beside the row's planned cycles gives `/plan-phase` a table like 121.1 for
+   its own project, and `/next-slice` a better basis than the cycle count alone. It
+   costs one line of bookkeeping per slice, in the close-out §115.4 is meant to
+   shorten.
+3. **Tell the owner about the idle compaction.** A line at the slice-ready hand-back
+   when the context is over 200k: closing within the hour keeps the build in context.
+   This touches more sessions than slice size does (31 against 4), but its cost is
+   unmeasured, so it is a note and not a rule.
+
+**Recommendation.** Item 1 alone, worth 3% to 8% on this bench at best and nothing
+where rows are already well sized. Item 2 only if the owner wants sizing to become
+self-checking; it is the part that would improve the estimate, and it adds close-out
+work. Item 3 waits on one measurement: the 11 summary close-outs against their
+neighbours, which the record can answer without a trial.
+
+**Rulings owed:** build item 1; build item 2; measure item 3.
