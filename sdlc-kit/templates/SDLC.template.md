@@ -167,6 +167,15 @@ summary; it never replaces it and never interleaves with it. The rules elsewhere
 this file make the *agent's* output correct; this is the one that makes it possible
 for the *owner* to follow.
 
+**The detail under a summary is written by exception.** A close-out's hand-back lists
+only what is not clean — a finding fixed, deferred or discarded, a mutation that
+survived, anything not exercised, a check that did not pass at its first run, a count
+above zero, a step that did not run — and one closing line naming the commits that
+hold the evidence. A clean line is not written: the commit body carries it and the
+record check has confirmed it is there. A close with nothing to list says so in one
+line. And a command does not narrate between its steps: it speaks at a halt, at a
+failure, and at the end.
+
 ## Records
 
 The per-project record the close-outs run on: the scope, the gate and its baseline
@@ -1158,7 +1167,8 @@ Run `/end-slice` when the slice's exit criteria are met:
     agent's shell tool**, the same scope as steps 5–10, using the invocation line the
     close-out checker note in this file's *Records* section records **for the CLI
     running this session** (on a both-CLIs project the note carries one line each) — and
-    quote its output in full — a pass not observed is not a pass. Its `docs-check` mode
+    read its output, quoting it in full in the hand-back unless it was COMPLETE at the
+    first run — a pass not observed is not a pass. Its `docs-check` mode
     runs on the same commit in the same call, for the `backlog:` line's `highest id`,
     which is where step 12's next backlog number comes from. The
     checker verifies **structural presence only** — every evidence line there or
@@ -1192,8 +1202,7 @@ Run `/end-slice` when the slice's exit criteria are met:
     — and the close-out checker's `docs-check` mode counts them and reports against
     it: run it on the docs commit, in the agent's shell like the record check above. **A
     line is quoted in full only when its verdict is not `OK` or `within`**; otherwise the
-    hand-back states the three verdict words
-    and nothing more — one adoption quoted 252 such lines across four arcs and not one
+    three verdicts are clean and the hand-back does not repeat them — one adoption quoted 252 such lines across four arcs and not one
     read anything else. The number here is a copy; the enforcing home is that
     script's own `BUDGET` constant, and the mode's output quotes the budget it used.
     The mode's second line, `loaded size:`, reports the bytes every session pays for

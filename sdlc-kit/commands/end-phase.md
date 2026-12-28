@@ -21,6 +21,14 @@ checklist items the rework touched and those that have none yet.
 
 ## Workflow
 
+**Hand-backs are by exception, and nothing is narrated between steps** (`spec/SDLC.md`,
+*The hand-back standard*). At the acceptance halt, the merge halt and the bookkeeping
+conversation, the summary and the decisions come first; under them, only what is not
+clean — a verification that could not be exercised, a finding and its disposition, a
+recorded number that diverged, a check that did not pass at its first run. What this
+file says to quote is still quoted where it is not clean, and a clean result is one
+line. Speak at a halt, at a failure and at the end.
+
 ### 1. Preconditions
 
 - Read `spec/PROJECT_INDEX.md`; confirm every slice of the phase is marked done. If not,

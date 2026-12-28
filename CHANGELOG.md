@@ -14,7 +14,7 @@ non-installed reference docs, which are read at `/sdlc-setup` time and never re-
 to an already-adopted project; where one changes a project-owned file's template, the
 update command's version note says what to carry over by hand.
 
-## 0.47.0 — unreleased
+## 0.47.0 — 2026-12-28
 
 Calls out of the close-out, the suite only when it is owed, and what a slice took
 written down (`FEATURE_PLAN.md` §115, §121–§124). After the trim the bench's record held
@@ -52,6 +52,11 @@ fixes one guard defect the same record sized.
   once; the licence and the state, the record check and `docs-check`, the docs commit
   and its check, and the push with the state, the CI list and the impact view each go
   in one call. The next backlog number is read from `docs-check`'s `highest id`.
+- **[installable]** **A close-out's hand-back is written by exception.** The summary,
+  then only the lines that are not clean, then one line naming the commits that hold
+  the evidence. A slice hand-back ran 3,600 characters with four lines in 24 saying
+  anything but clean. `/end-phase` follows the same rule and does not narrate between
+  steps.
 - **[installable]** **The size line costs in both directions**: adjacent small slice
   rows with no owner halt between them are merge candidates at `/plan-phase`.
 - **[installable]** **The friction log counts a recurrence instead of narrating it**

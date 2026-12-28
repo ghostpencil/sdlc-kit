@@ -414,6 +414,7 @@ their release's note, which is how they were missed. A note dated before 0.32.0 
 | 0.47.0 | the slice's actuals are written under its row | `reds the guard counted` |
 | 0.47.0 | a recurring friction raises a count; a project-side fix closes as routed | `raises that line's count` |
 | 0.47.0 | the phase close runs the suite only when owed | `its test step only where` |
+| 0.47.0 | a hand-back's detail is written by exception; no narration between steps | `The detail under a summary is written by exception.` |
 | 0.47.0 | a friction line routed to the backlog retires at the next close | `at the first close after that date` |
 
 ### 5. Apply
@@ -1186,7 +1187,7 @@ their release's note, which is how they were missed. A note dated before 0.32.0 
     *Kit friction log*'s shape block, from the template — a recurrence count, `(×3,
     last S7)` before ` — open`, and the closed form ` — routed to backlog #<N> (<date>)` — with
     the sentence under the block that says what each means.
-  - **Rules to fold from `templates/SDLC.template.md`** — step 4's table carries ten
+  - **Rules to fold from `templates/SDLC.template.md`** — step 4's table carries eleven
     new 0.47.0 rows. Two belong together: *The Gate*'s paragraph on when the whole
     suite is owed, and slice-loop step 10's skip on `suite: current`. A project that
     declines them keeps running the suite at every close, which is safe; `/end-phase`

@@ -14416,10 +14416,8 @@ and tested nothing; the result above is from a run held to one call a turn.
 
 ### 124.4 Not built, and why
 
-- **The hand-back by exception (§123.10 item 1).** Ruled in, and the ruling says the
-  owner marks up the shape first. The shape is put to the owner with this section.
-  `end-slice.md` step 10's detail list and the template's *hand-back standard* are
-  unchanged until then, and the release waits on it.
+- **The hand-back by exception (§123.10 item 1)** was held for the owner's markup and
+  built the same day (124.11).
 - **`/next-slice`'s orient calls (§115.4 item 4)**: read, and nothing is built
   (124.9).
 - **The Copilot guard's wording for an async launch.** It refuses correctly and blames
@@ -14530,4 +14528,14 @@ findings were checked against the files and stood.
   marker row carries the rule.
 
 `tools/tdd-guard-check.py` was also run, untouched by the batch: exit 0.
+
+### 124.11 The hand-back by exception, built (2026-12-28)
+
+The owner agreed the shape of §123.2 as shown, with no change. It landed in
+`end-slice.md` step 10 (the summary, `Not clean:`, one closing line; `Not clean:
+nothing` for a close with nothing to list), in one paragraph ahead of `end-phase.md`'s
+steps, and in the template's *hand-back standard* with an eleventh marker row. Three
+older sentences that said to quote a clean result in full (the record check, the
+`docs-check` words, the impact block) now say it is quoted when it is not clean.
+`end-slice.md` is 35.5 KB of 36.4.
 

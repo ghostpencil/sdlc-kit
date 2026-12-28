@@ -382,8 +382,9 @@ with the invocation the close-out checker note in `spec/SDLC.md` (*Records*) rec
 **for the CLI running this session** (read at step 1). The note's line is the record,
 never a guessed form. **In the same call, run its `docs-check` mode on the same
 commit**, for one thing only: the `backlog:` line it prints carries `highest id <N>`,
-the number step 9 appends above. Quote the record check's output in full in the
-hand-back — a pass not observed is not a pass.
+the number step 9 appends above. Read the record check's output — a pass not observed is not a pass. `COMPLETE` at
+the first run is a clean line and is not repeated in the hand-back; anything else is
+quoted there in full.
 A project whose `spec/SDLC.md` carries no such note has no line to run: say so in the
 hand-back and have the note resolved by `/sdlc-update`; never guess an invocation.
 
@@ -470,8 +471,7 @@ Make these edits together, then **in one call** commit the docs change separatel
 (`docs: PROJECT_INDEX — <slice> done; next up <next>`) and run the close-out checker's
 **`docs-check`** mode on that commit, the invocation step 8 used.
 **Quote a line in full only when its verdict is not `OK` or `within`**; otherwise the
-hand-back states the three verdict words (`docs budget: OK · loaded size: within ·
-backlog: OK`) and nothing more. It is **log-only**: it never fails this step and exits
+three verdicts are clean and the hand-back does not repeat them. It is **log-only**: it never fails this step and exits
 0 even on its own errors.
 
 - **`docs budget:`** counts the lines the commit added to the index and the backlog
@@ -530,35 +530,41 @@ outcomes in the hand-back:
   rendered as green, and never as the slice being incomplete. `/next-slice` reads it
   again at orient.
 
-**The architecture impact view**: quote the block `slice` printed and say **whether
-the footprint changed from the preview**
-`/next-slice` handed back — a close-out review that added a file the owner never saw
+**The architecture impact view**: read the block `slice` printed and, where **the
+footprint changed from the preview** `/next-slice` handed back, quote it and say so
+— a close-out review that added a file the owner never saw
 in the preview is the case worth naming. It is a comprehension aid and gates nothing:
 its summary never enters the commit body's evidence keys, and an `UNAVAILABLE` is one
 stated line. No graph refresh runs here, whatever a `Graph refresh:` line in
 `spec/SDLC.md` says of slice end.
 
-Report per the hand-back standard (`spec/SDLC.md`, *Owner halt points*). Open with a
-plain-English executive summary in bullets: what the slice now does, gate green (test
-count), and what is next — with any decision the owner still owes **numbered and
-explicitly marked**. Then the detail, after the summary and never mixed into it:
+Report per the hand-back standard (`spec/SDLC.md`, *Owner halt points*), **by
+exception**. Three parts, in this order:
 
-- review outcome — the route and the tier it ran on, N fixed / N deferred / N discarded as unverified,
-  naming those, and anything that deepened or stood in for the skill;
-- mutation-check outcome;
-- **RED evidence per behavior batch** — command, failing line, exit code, `not
-  observed` stated, never omitted;
-- **verification outcome** — the verdicts, or skipped with the reason;
-- **the record check's quoted output** (step 8) — COMPLETE, or how an INCOMPLETE was
-  remediated;
-- **the docs budget words** (step 9) — an `OVER` or `ABOVE` answered, not merely
-  reported, and a `DUPLICATE`, `UNNUMBERED` or `MISPLACED` fixed;
-- **`unguarded while paused: N`**, **`guard violations: N`** (the files, and the
-  guard's mode) and **`collection-error reds: N`** or `n/a` (above `0`: one sentence
-  saying the strict RED pattern exists and where the choice is recorded) — step 1's
-  counts;
-- **the CI outcome**, the architecture footprint, and the context size step 1 read;
-- any tool substituted for one this file names, and commit hashes.
+1. **The summary**, in plain-English bullets: what the slice now does; the gate with
+   its test count, or the `suite: current` line it rests on; the CI outcome; what is
+   next; and any decision the owner still owes, **numbered and explicitly marked**.
+2. **`Not clean:` — only the lines that are not clean.** A clean line is not written:
+   the evidence is in the slice commit body, and step 8 confirmed it is there. What
+   is written, each on one line:
+   - a review finding fixed, deferred (with its backlog number and cause marker) or
+     discarded as unverified, named; a review route other than inline, or anything
+     that deepened or stood in for the skill;
+   - a mutation that survived its first pass; a RED written `not observed`;
+   - a `verify:` that was skipped, with its reason, or whose `not exercised:` is
+     anything but `nothing`;
+   - a record check that was not `COMPLETE` at its first run, and how it was
+     remediated;
+   - a docs word other than `OK` or `within`, answered, not merely reported;
+   - a guard count above zero — unguarded while paused, violations (the files and
+     the guard's mode), collection-error reds (one sentence saying the strict RED
+     pattern exists and where the choice is recorded) — and a state of `paused` or
+     `off`;
+   - a footprint that changed from the preview; a tool substituted for one this file
+     names; a step this file prescribes that did not run.
+
+   A close with nothing to list writes `Not clean: nothing`.
+3. **One closing line**: the two commit hashes and `evidence in the slice commit body`.
 
 End with: **safe to `/clear`**.
 
