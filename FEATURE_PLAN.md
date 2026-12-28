@@ -13542,3 +13542,92 @@ corrected cost in `report`, 11.9k), base `6265fb6`, the bench's real tree after 
 
 Two pairs agreeing in direction is the most this can give. It still supports no saving
 figure for a phase.
+
+### 119.4 Run 2026-12-27 to 28: the second pair. 26% less; the coarser steps did not recur
+
+Three sessions, all closed and pushed with the gate green. The merged session again
+offered a split as its second option and recommended the row whole.
+
+| | arm *two*: S3 | arm *two*: S4 | arm *two*, summed | arm *one* | |
+|---|---|---|---|---|---|
+| cost weight, main thread | 2,201,218 | 1,304,488 | 3,505,706 | 2,605,753 | −26% |
+| of it, orient and close-out | 1.21M | 0.93M | 2.14M | 1.41M | −34% |
+| of it, build | 0.99M | 0.39M | 1.38M | 1.17M | −15% |
+| calls: orient, build, close-out | 13, 39, 26 | 14, 18, 20 | 27, 57, 46 | 12, 38, 34 | |
+| context at `/end-slice` | 229,069 | 176,688 | | 282,762 | |
+| peak context | 286,986 | 234,692 | | 364,084 | |
+| spend, main thread (`sonnet`) | $3.35 | $2.13 | $5.48 | $4.40 | −20% |
+| spend, the `opus` reviewer | $1.66 | $1.20 | $2.86 | $1.08 | −62% |
+| wall time, minutes | 125.7 | 59.5 | 185.2 | 96.7 | −48% |
+| the gate's suite | 3,123 passed | 3,129 passed | | 3,137 passed | |
+| source lines changed; test functions added | | | 327; 20 | 324; 22 | |
+
+| | Criterion | Result |
+|---|---|---|
+| C1 | The fixed part is paid once | **pass.** 34% lower |
+| C2 | Build does not give it back | build is 15% lower, at 38 calls against 57 |
+| C3 | The work costs less | 26% by weight, $5.48 against $8.35 in spend, 97 minutes against 185 |
+| Q1 | Mechanics | **pass.** `COMPLETE - RED(12)`, `RED(6)` and `RED(14) lenses mutation verify` |
+| Q2 | The same work is delivered | **pass**, read from the hand-backs and test names. No arm ran the owner's checklist 2, and each said so |
+| Q3 | Test-first holds | reds on the record lines: 18 against 14. Guard log: 23 reds in each arm. No violation; arm *two* drew two refusals |
+| Q4 | The review still works | no step skipped. Arm *two*: 32 mutations (1 survived the first pass), 6 fixes, 7 deferred. Arm *one*: 29 mutations (3 survived), 7 fixes, 2 deferred |
+| Q5 | One session holds it | **pass.** Close-out began at 283k and peaked at 364k, no compaction |
+
+**What the merged review caught in its own build**: option names that contradicted the
+spec (`--full-plan` for `--compare-plan`), a comparison study with unfinished runs
+giving a wrong median, and totals that printed lower-bound costs as exact. Arm *two*'s
+S3 review caught a missing D16 disclosure and a summary plan accepted as the full
+statement. Neither arm's list contains the other's.
+
+**One thing the merged arm did not do.** The spec contradicts itself on what the page
+shows for a void. Arm *two* raised it at the scope question, as a decision for the
+owner. Arm *one* did not raise it, chose the other reading during build, and reported
+the choice at hand-back as the one to check. The bench's real owner ruled the way arm
+*two* recommended. One instance; a larger row has more to read before the halt.
+
+### 119.5 The two pairs read together
+
+| | pair 1 (S1, S2: a rule and its consumer) | pair 2 (S3, S4: independent) |
+|---|---|---|
+| total cost weight | −36% | −26% |
+| orient and close-out | −36% | −34% |
+| build | −34% | −15% |
+| spend | −35% | −34% |
+| wall time | −8% | −48% |
+| recorded reds, two against one | 29, 17 | 18, 14 |
+| test functions added | 34, 26 | 20, 22 |
+| mutations run | 49, 33 | 32, 29 |
+| review findings fixed; deferred | 6, 5; 8, 4 | 6, 7; 7, 2 |
+
+- **The fixed part fell by a third both times.** That is §117's mechanism, seen twice
+  at nearly the same size, and it is the part of the result that the two pairs agree
+  on closely.
+- **Build is where the pairs differ**, and pair 1's large fall came with coarser
+  test-first steps. Pair 2's did not: the same reds in the guard log, the same tests,
+  the same source.
+- **The merged review is one review of more code.** It ran fewer mutations in both
+  pairs and deferred about half as many findings. In pair 2 it fixed more than the two
+  reviews together. Two pairs do not show it finding less; they show it deferring less,
+  which may be the second slice's inherited backlog that never formed.
+- **Wall time follows the suite.** Each close-out runs the bench's 40-minute suite, and
+  sessions sometimes run it during build as well. One slice fewer is one suite run
+  fewer, when the session does not add its own.
+- **The merged sessions ran at 280k of context at `/end-slice` and peaked at 334k and
+  364k.** Nothing failed there on this model. A harness or model that compacts below
+  that would not have held either row.
+
+**What this supports.** Two pairs agree in direction, which 119.3 said is the most
+they could give. Stated as plainly as the data allows: on this bench, on work of
+40k to 50k characters, cutting it as one slice instead of two cost a quarter to a third
+less, and no quality row failed. It supports no figure for a phase, and nothing here
+says where a slice becomes too large; both merged rows were recommended whole by the
+session that was offered the split.
+
+**What a design would have to settle**, none of it ruled:
+
+- `/plan-phase` sizes slices and `/next-slice` offers the split. Neither states a cost
+  for a slice, so today the only pressure is toward smaller ones.
+- What bounds a slice from above: context at close-out is the measurable one.
+- The scope halt on a larger row: the void question in 119.4.
+
+**Spend on §119:** $13.32 for the first pair, $13.83 for the second.
