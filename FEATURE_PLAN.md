@@ -13705,8 +13705,8 @@ events:
   40k to 70k to where it starts.
 - **The common compaction is the other one.** A session left idle at a halt for 54
   minutes with more than about 200k in context is compacted before the owner comes
-  back. In 11 sessions that happened before `/end-slice`, and the close-out ran from a
-  summary at about 95k. Nothing in the kit knows this happens. Its effect on review
+  back. In 10 sessions (first written as 11; 121.5 counts them) that happened before
+  `/end-slice`, and the close-out ran from a summary at about 95k. Nothing in the kit knows this happens. Its effect on review
   quality or cost is not measured here.
 - **Trial runs now set `DISABLE_AUTO_COMPACT=1`** (owner, 2026-12-28). What a headless
   session does on reaching the limit with it set is not yet observed.
@@ -13765,3 +13765,96 @@ work. Item 3 waits on one measurement: the 11 summary close-outs against their
 neighbours, which the record can answer without a trial.
 
 **Rulings owed:** build item 1; build item 2; measure item 3.
+
+### 121.5 Item 3 measured: the idle compaction before close-out costs nothing, and the note is withdrawn (2026-12-28)
+
+The measurement 121.4 asked for, from the same 148 bench sessions, with no trial.
+
+**Count corrected.** 121.2 said 11 sessions were compacted before `/end-slice`. The
+record holds **10**. Their context when the compaction fired was 207k to 317k, and
+their close-out began from 92k to 123k (median 97k).
+
+**Method.** The ten are set against two groups of sessions that were never compacted:
+the 58 whose build reached 200k or more (the size at which the idle compaction fires),
+and the 57 that wrote between 13k and 66k characters of code (the ten's own range).
+Cost is the close-out's weight as in §115. The review outcome is read from each
+session's closing report: findings fixed and deferred, mutations run, and the
+close-out record's verdict. The ten were read by hand. The others were parsed from
+prose, 104 of 117 reports giving both counts, and a spot check of 29 found one bad
+parse. The scripts are scratch (`idle.py`, `rev3.py`), not kept.
+
+| close-out | compacted while idle, 10 | never compacted, build at 200k or more, 58 | never compacted, same code size, 57 |
+|---|---|---|---|
+| context at the start | 97k | 261k | 237k |
+| calls | 54 | 35 | 37 |
+| cost weight, median | 1.01M | 1.31M | 1.21M |
+| cost weight, quartiles | 0.86M to 1.30M | 1.02M to 1.64M | 0.92M to 1.57M |
+| read back into context, characters | 65k | 21k | not taken |
+| findings fixed or deferred, median (mean) | 2 (2.0) | 3 (3.1) | 3 (2.6) |
+| close-outs that found nothing | 2 of 10 | 2 of 52 | 2 of 49 |
+| mutations run, median | 10 | 12 | 11 |
+| close-out record `COMPLETE` | 10 of 10 | 58 of 58 | 57 of 57 |
+
+- **Cost: the compacted close-out is not dearer, and is probably cheaper.** It makes
+  19 more calls, reading back the process files, the spec and source it no longer
+  holds, and each call costs about 20k where an uncompacted one costs 35k. The medians
+  favour it by 0.2M to 0.3M, inside the spread of ten sessions.
+- **The alternative to the compaction was never a warm session.** In 8 of the 10 the
+  owner's next act was `/end-slice`, 61 to 527 minutes after the last reply. Past the
+  hour the cache is gone, and an uncompacted session rewrites its whole context on
+  the first call: 258k to 392k of weight for these ten, against the 79k to 91k they
+  paid. The five uncompacted sessions that came back after an hour were all under
+  190k and each paid that rewrite (148k to 222k). Two sessions at about 250k came
+  back at 51 and 52 minutes and were not compacted, which fits the trigger 121.2
+  read: above about 200k, at 54 minutes.
+- **The compaction's own call is not in the transcript.** It carries a duration (53
+  seconds in the one read) and no usage record, so its cost is missing from every
+  figure here. It reads the context once from cache and writes a summary.
+- **Review: one finding fewer at the median, not shown to be real.** 2 against 3;
+  the difference in means against the first group would arise by chance about 1 time
+  in 13, against the size-matched group about 1 time in 5. Mutations and the
+  close-out record do not differ. A count of findings cannot show a finding that was
+  missed, and ten sessions is what the record has.
+
+**Reading.** Item 3 proposed telling the owner that closing within the hour keeps the
+build in context. The cost half of that is wrong: a session left past the hour is
+cheaper compacted than not, and no dearer than one closed at once. The quality half is
+a difference of one finding that ten sessions cannot separate from spread. **Item 3 is
+withdrawn**: there is no note to write. What stays worth knowing is narrower: §119's
+merged arm and these ten both closed with fewer findings from a state in which the
+review saw less of the build, and neither count is large enough to act on. If a later
+reading has more compacted close-outs, the finding count is the number to take again.
+
+**Item 1 is built** on the owner's word of 2026-12-28 (`plan-phase.md` and
+`SDLC.template.md`, text only, 121.6). **Item 2 is not ruled.**
+
+### 121.6 Item 1 built: the size line now costs in both directions (2026-12-28, branch `0.47.0`, not released)
+
+Text only, two files:
+
+- `commands/plan-phase.md`, the size-line paragraph: a small row pays one whole orient
+  and one whole close-out, so two adjacent small rows with no owner halt between them,
+  neither waiting on the other's review, are drafted as one row or kept apart for a
+  stated reason; a merged row must still be one-session-sized against the project's
+  own earlier slices. No number, no forced merge. Step 6 now says to show the size
+  lines side by side. The paragraph had always claimed step 6 did that, and step 6
+  did not mention them.
+- `templates/SDLC.template.md`, *Phase arc* step 3: the same rule in one clause.
+
+`commands/next-slice.md` step 2 is unchanged and still agrees: it is the second chance
+for the split, and the paragraph now says so in those words. A merge is not offered at
+`/next-slice`, because the rows on either side were approved as written.
+
+**Checks run:** `shipped-lint-check` (`plan-phase.md` is 19,113 bytes of a 20,300
+budget) and `rederive-check`, both green. No proof suite reads this text.
+
+**Catch criterion** (§16): at the first `/plan-phase` run on a kit carrying this, the
+approval hand-back either proposes a merged row or names a pair kept apart with its
+reason. A hand-back that shows size lines and says nothing about small neighbours is
+the rule not firing. The rule's value is 3% to 8% of spend on the bench by 121.3 and
+is not otherwise measured; it is deleted if two planned phases pass with no merge
+proposed and none refused.
+
+**Owed at release:** the CHANGELOG entry, the version, the manifest, and the fold
+marker for the template clause in `/sdlc-update`'s step 5, with the unbuilt §115.4
+batch and the small #28 batch if they ride the same release.
