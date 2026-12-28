@@ -14013,3 +14013,305 @@ work already ruled.
 
 Item 5 was not answered: the owner added no candidate. **The owner holds the build**:
 nothing in 0.47.0 beyond 121.6 is started until the owner says so.
+
+## 123. Three questions from the owner on token cost: the hand-back's length, fat in the
+## hooks and command files, and steps a script could do. Sized from the bench's record;
+## the largest new saving is about 2% of a slice. 2026-12-28, rulings owed
+
+The owner asked three things: whether the text `/end-slice` and `/end-phase` present
+can be shorter, whether the hooks and markdown files still carry fat, and whether any
+step the model performs could be code. This section sizes each before proposing
+anything. Nothing is built.
+
+Said plainly first: **none of the three is a large token lever.** The hand-back is long
+to read and costs 0.2% of a slice. The command files cost under 2% each. The one new
+saving found is in the gate hook, about 2%, and it needs a probe.
+
+### 123.1 Method
+
+The bench's retained transcripts: 148 slice sessions (first command `/next-slice`,
+reaching `/end-slice`) and 18 sessions carrying `/end-phase`, 11 of which reach the
+merge. **All of them predate 0.46.0**; the bench has run no slice since its update.
+Main-thread lines only; a call is one model response, counted once by its message id;
+weights as in §115.1 (input 1, cache write 1.25, cache read 0.1, output 5). Medians
+unless a mean is named. Hook messages are read from the transcripts' `attachment`
+records (`hook_blocking_error`, `hook_additional_context`). Characters are converted to
+tokens at about 3.5 to 1, an estimate. The scripts were in the session scratchpad
+(`out.py`, `kinds.py`, `hooks.py`, `steps.py`) and are not kept.
+
+A token that enters the context costs its write plus a cache read on every later call.
+At the start of a 100-call session that is about 11 weight a token; at the start of a
+36-call close-out, about 5. Every per-file figure below uses that arithmetic.
+
+### 123.2 Question 1: the text presented to the owner
+
+| | text shown, characters | share of cost |
+|---|---|---|
+| `/end-slice`, the final hand-back | 3,631 | 0.2% of a slice |
+| `/end-slice`, narration between calls | 1,832 | under 0.1% |
+| `/end-phase`, the whole session | 17,909 | about 1.3% of the close |
+| of it, the largest single message | 4,571 | |
+| of it, narration between calls | 13,054 | |
+
+- **The saving is the owner's reading time, not tokens.** Cutting the slice hand-back
+  by three quarters saves about 0.15% of a slice.
+- **Why it is long:** `end-slice.md` step 10 lists nine detail bullets and the session
+  fills every one, zeros and clean verdicts included. A hand-back read for this
+  section carried 24 detail lines; four of them said something other than clean, zero
+  or as expected.
+- **What repeats:** the RED lines, the lens verdicts and the mutation and verify
+  outcomes are in the slice commit body, and step 8's checker has confirmed each is
+  there. The hand-back types them a second time.
+- **No later step reads the hand-back.** `/sdlc-retro` reads commits, the logs and the
+  index. The sixteenth report's theme applies: a record produced without a reader.
+
+**The shape proposed** (the rule 0.46.0 gave `docs-check`, applied to the whole
+hand-back):
+
+1. The summary bullets, as now: what the slice does, the gate with its test count, CI,
+   what is next, any decision owed numbered and marked.
+2. **Only the lines that are not clean.** A finding fixed, deferred (with its backlog
+   number) or discarded as unverified; a mutation that survived; anything in `not
+   exercised:` other than `nothing`; a record check that was not `COMPLETE` at the
+   first run; a docs word other than `OK` or `within`; a guard count above zero; a
+   footprint that changed from the preview; a substituted tool; a review route other
+   than inline. A clean line is not written.
+3. One closing line: the two commit hashes, `evidence in the slice commit body`, and
+   **safe to `/clear`**.
+
+For `/end-phase`: the same exception rule at the acceptance halt, the merge halt and
+the bookkeeping conversation (the reconcile pass already collapses its agreements to
+one line), and one sentence that the session does not narrate between steps: it speaks
+at a halt, at a failure and at the end.
+
+Where it lands: `end-slice.md` step 10, `end-phase.md` steps 3, 6 and 7, and the
+hand-back standard in `SDLC.template.md` *Owner halt points*, with a fold marker,
+because the template wins. Both commands get shorter under their budgets.
+
+What the shape keeps on purpose: discarded findings are still named (step 4's "never
+dropped silently"), and a stated skip is still stated, because it is in the commit body
+and its reason is a line that is not clean.
+
+### 123.3 Question 2: the hooks
+
+Hook text entering a slice session is about 13,000 characters, near 1% of its cost:
+
+| per slice (mean) | messages | characters |
+|---|---|---|
+| guard: `GREEN counted` | 12.2 | 1,416 |
+| guard: `RED counted` | 11.5 | 1,039 |
+| guard: run not counted (a compound command, mostly) | 2.6 | 1,061 |
+| gate hook: refused, type errors only | 6.2 | 5,341 |
+| gate hook: refused, a lint rule | 2.8 | 3,132 |
+| gate hook: refused, format only | 1.3 | 531 |
+| gate hook: passed, with a note on a test file's type errors | 1.6 | 798 |
+
+- **The guard's lines are about 100 characters each.** Nothing to trim, and the guard
+  doctrine (§40) says counted observations are spoken.
+- **The gate hook refuses about ten edits a slice.** That is the finding.
+  - **Six are type errors**, and their classes are `name-defined` (2,306 lines over the
+    record), `attr-defined` (762) and `call-arg` (430): a name used one edit before the
+    edit that defines or imports it. Whether a refusal of that kind costs a call or
+    only its text was **not measured**.
+  - **About 2.7 are work a formatter does**: format only (1.3), line length (`E501`,
+    1.26) and import order (`I001`, 0.26). The bench's hook runs `ruff format --check`
+    and refuses, as `GATE_RECIPES.md` tells setup to write it ("the format check rides
+    in the lint slot"), and the model spends a call on the fix.
+  - **Sized:** 2.7 calls at build's context is about 50,000 weight, **2% of a slice**.
+    A hook that formats the file in place, then lints, removes them. The formatter does
+    not shorten every long line, so 2% is the ceiling.
+  - **One probe first:** whether the editor's next edit of a file still applies after a
+    hook rewrote it, on Claude Code and on Copilot. If the CLI demands a fresh read,
+    the call saved is spent again and the change is not made.
+  - This is a recipe change: the hook is project-owned and reaches an adopter through
+    the update's hook walk-through, as an offer.
+
+### 123.4 Question 2: the markdown files
+
+| file | size | when it enters | cost |
+|---|---|---|---|
+| `end-slice.md` | 33.8 KB | at close-out, 36 calls left | about 1.6% of a slice |
+| `next-slice.md` | 15.3 KB | first call, about 100 calls left | about 1.8% |
+| `diff-review` skill | 9.9 KB | at step 4 (99 of 100 close-outs) | about 0.4% |
+| `tdd` skill | 4.2 KB | in build (88 of 100 sessions) | about 0.3% |
+| `end-phase.md` | 47.4 KB | once a phase | about 2% of the close |
+
+- **Halving any one of them saves under 1% of a slice.** 0.46.0 took the incident and
+  version sentences out of the four daily commands; what remains is mostly rules with a
+  catch on record.
+- **What is still removable, by reading both close-out commands:**
+  - `end-phase.md` step 7 carries transition text for projects on kits before 0.42.0
+    to 0.43.1 (the pre-0.42.0 history header, "the first close on 0.42.0 or later
+    clears the whole stack", the unfolded `full-when-code-missing` line). All four
+    adopters are past it. It can move to `reference/UPDATE_NOTES.md`. §113.1 kept it as
+    "conditionals a close still acts on"; no known project can meet them now.
+  - `end-slice.md` steps 1, 5, 9 and 10 each describe a procedure in prose that 123.5
+    proposes as a script. Each script takes its prose out of the command.
+  - `end-slice.md` step 10's detail list, replaced by 123.2's rule.
+- **Not proposed: another general trim.** The return is under 1% a file, and the
+  budget pass in `tools/shipped-lint-check.py` already holds the size.
+
+### 123.5 Question 3: steps the model performs that a script could
+
+| the step today | as code | saving |
+|---|---|---|
+| `/end-slice` step 1's six facts and three guard-log counts; *Records* read two or three times; one command a call | `sdlc-state.py brief`, *Records* once, commands in one call: **§115.4, ruled, unbuilt** | about 7% of a slice |
+| the gate hook's format refusals | the hook formats in place (123.3) | about 2% of a slice |
+| a section read: a grep for the heading, then a read of the range | a `section` verb: named sections of a file in one call | **not measured**: section reads began in 0.46.0 and no arc has run on it |
+| the mutation runner, written from step 5's prose (84 of 148 close-outs, about 2,600 characters each) | a shipped runner taking a list of anchors, replacements and tests, with the byte restore and the hash check inside | about 0.3% |
+| step 1's docs-only confirmation: a `git show` to a temp file and a classifier run per file | a helper mode that takes the base and answers for the slice | under 0.1%; it removes a page of the command |
+| step 9: the next backlog number, and the two "three slices running" recurrences read from earlier commit bodies | two more lines from `docs-check` | negligible |
+| `/end-phase` step 7: retiring marked entries, moving superseded text with its byte check, the friction count, the guard's mode line | `retire` and `move` modes of the checker, the check built in | **not sized**: the ceiling is some part of 33 calls |
+
+- **The post-merge bookkeeping is 33 calls and 1.05M weight**, 36% of a close that
+  reaches the merge (75 calls and 1.83M before it). A close is 2.9M, a little more
+  than one slice, so step 7 is about 5% of a seven-slice phase. How many of the 33 are
+  mechanical was not counted.
+- **Most rows are worth more for correctness than for tokens.** A verbatim move by a
+  script is verbatim; the mutation restore rules exist because a hand restore once
+  reverted a slice; the recurrence checks are rules to remember, and the twelfth
+  report's theme is that those fail where checks that run do not.
+- **Each new mode is shipped code with a proof suite and a release `/kit-check`.**
+  That cost is the reason not to build the rows under 1% for their token saving alone.
+
+### 123.6 What was seen and not sized
+
+- **Output the transcript does not show.** A close-out's 21,204 output tokens hold
+  about 1,600 tokens of visible text and about 6,400 of tool arguments. The other
+  12,000 or so are probably reasoning; that is **not verified**. If it holds across the
+  session, the effort setting moves more output than any wording change here. It is
+  the owner's setting, like the model tier.
+- **The type-error refusals** (123.3): six a slice, cost in calls unknown.
+
+### 123.7 Catch criteria (§16), if built
+
+| Rule | A catch is | Deleted or reworked when |
+|---|---|---|
+| The hand-back by exception | hand-backs on the first arc under 1,200 characters at the median, against 3,631 | the owner asks in a hand-back's own session for a line the rule left out, twice in one arc: that line returns |
+| No narration in `/end-phase` | narration under 5,000 characters a close, against 13,054 | a halt reached with the owner unable to tell which step ran |
+| Format in place | gate-hook refusals for format, `E501` and `I001` under 0.5 a slice, against 2.7 | a formatted file whose next edit failed for the rewrite, on either CLI |
+
+### 123.8 Rulings owed
+
+1. **The hand-back by exception**, in both close-out commands and the template
+   (123.2). *Recommended: yes, for the owner's reading; it saves no cost worth
+   counting.* The owner marks up the shape before it is built.
+2. **The format-in-place probe**, on both CLIs, then the recipe change as an update
+   offer if the probe passes (123.3). *Recommended: yes.*
+3. **Move `end-phase.md`'s pre-0.43.1 transition text** to `UPDATE_NOTES.md` (123.4).
+   *Recommended: yes, in the same release as item 1.*
+4. **Count the mechanical calls in `/end-phase` step 7** before any `retire` or `move`
+   mode is designed (123.5). *Recommended: measured next, from the 11 closes, no
+   build.*
+5. **The `section` verb.** *Recommended: hold until one arc has run on 0.46.0, then
+   count the heading lookups.*
+6. **The shipped mutation runner, the docs-only mode and the two `docs-check` lines.**
+   *Recommended: not built for cost. The runner alone is worth a ruling as a safety
+   change; say if it should be designed.*
+7. **No further general trim of the command files.** *Recommended: agreed as a
+   standing position, so it is not proposed again without a new measurement.*
+8. **The build order.** Items 1 and 3 join the held 0.47.0 batch beside §115.4's
+   `brief`, which remains the largest ruled saving and is unbuilt. *The hold of §122.7
+   stands until the owner lifts it.*
+
+### 123.9 Added by the owner: when the full suite runs
+
+The owner has seen `/next-slice` open with a run of the whole regression suite, and
+asked for a rule: the suite belongs at `/end-slice` and `/end-phase`, and only when
+code has changed since the last full run.
+
+**What the kit says today.** `/next-slice` asks for the gate in one case only: after
+the main branch was merged into the arc (step 3). It reads CI for the head and runs
+nothing else. So a suite run at orient is the session's own choice, and no kit text
+tells it not to. `/end-slice` runs the suite once, at step 7 (0.46.0). `/end-phase`
+step 2 runs the gate "exactly as recorded", unconditionally.
+
+**What the record shows** (the bench, 162 sessions carrying `/next-slice`, before
+0.46.0; a full run is `pytest` with no path, selector or `-k`):
+
+| | full-suite runs a slice (mean) | sessions with one | minutes when run |
+|---|---|---|---|
+| orient (before the first edit) | 0.06 | 9 (6%) | 1.1 |
+| build | 0.64 | 64 (40%) | 3.0 |
+| close-out | 1.69 | 142 (88%) | 1.7 |
+
+- **At orient the bench's record does not show the pattern at any rate**: nine
+  sessions at most, and about half of those matches are searches that name `pytest`,
+  not runs. TFit's retained record holds no slice session, and TFit is where a full
+  run is slow (5,226 tests, chunked). The owner's observation is taken as given; this
+  record cannot size it.
+- **Build is where the unasked runs are**: two slices in five run the whole suite
+  before `/end-slice`, which then runs it again.
+- **`/end-phase` step 2 repeats the last slice's run by construction.** Its
+  precondition is a clean, pushed tree with every slice closed, so the tree differs
+  from the one the last `/end-slice` ran the suite on by that slice's docs commit and
+  nothing else, unless the main branch was merged in between.
+- The cost is time, not tokens: a run is one call and a few thousand characters,
+  under 1% of a slice. On the bench it is two to three minutes; on TFit far more.
+
+**The rule proposed: a full-suite run is owed when the tree differs, outside the docs
+paths, from the tree of the last green full run. Nowhere else.**
+
+1. **The record.** After a green full run the session calls `sdlc-state.py suite
+   record "<the runner's summary line>"`. The helper stores the working tree's
+   identity (a tree hash taken through a scratch index, so uncommitted work counts
+   and ignored files do not), the time and the line, in this clone's git directory.
+2. **The check.** `sdlc-state.py suite check` prints one line: `suite: current — green
+   at <tree>, <when>, <summary line>`, or `suite: owed — <N> files changed since`, or
+   `suite: owed — no record`. A change confined to `spec/` and markdown reads
+   `current`. CI green on the head is the same fact from the authoritative side, and
+   the commands already read it.
+3. **By command:**
+   - `/next-slice`: no suite run at orient, stated as a rule. The baseline is CI's
+     reading for the head and the last close's record. Step 3's run after merging the
+     main branch stays: that merge changed the tree.
+   - Build: the cycle's own tests only. The whole suite is the close-out's. A session
+     that wants one earlier says why in one line.
+   - `/end-slice` step 7: runs the suite unless the check reads `current`, then
+     records. A docs-only slice and a re-typed `/end-slice` read `current`.
+   - `/end-phase` step 2: the no-test gate steps always; the suite only when the check
+     reads `owed`. After step 5's fixes it is owed again, as now.
+4. **A skipped run is stated, never silent**: the hand-back quotes the check's line in
+   place of a test count, so "gate green" always names the run it rests on.
+5. **Fail direction: closed** (§46.3). No record, no helper, a linked worktree the
+   helper cannot read, or any doubt: the suite runs.
+
+**What the rule does not see.** A change outside the tree: an upgraded dependency with
+no lockfile, a service the tests reach, a different machine (the record is this
+clone's, so another clone has none and runs). CI stays authoritative for all three.
+The record is the session's own statement that the run was green, as the `lenses:`
+line is; a false one skips a run CI then makes.
+
+**Catch criterion (§16).** A catch is an arc with `/end-phase` step 2 quoting
+`current` and CI green on the same head, and full runs in build under 0.2 a slice
+against 0.64. Reworked when a close commits on a tree the suite never ran on, or CI
+goes red on a head whose hand-back quoted `current`.
+
+**Ruling 9, added to 123.8:** the rule as written above, with the `suite` verb, in the
+held 0.47.0 batch. *Recommended: yes. The text half (no run at orient, none in build
+without a reason) could ship without the verb; the verb is what lets `/end-phase` and
+a docs-only close skip safely.* The verb is shipped code and takes proof cases in
+`tools/sdlc-state-check.py`: a tree unchanged, a source file changed, a docs-only
+change, an uncommitted change, no record, a linked worktree.
+
+### 123.10 Ruled 2026-12-28: all nine as recommended; the §122.7 hold is lifted
+
+- **1. The hand-back by exception:** yes, in both close-out commands and the template.
+  The owner marks up the shape before it is built.
+- **2. The format-in-place probe:** yes, on both CLIs; the recipe change follows as an
+  update offer only if the probe passes.
+- **3. `end-phase.md`'s pre-0.43.1 transition text:** moved to `UPDATE_NOTES.md`, in
+  the same release as item 1.
+- **4. `/end-phase` step 7's mechanical calls:** counted from the 11 closes, no build.
+- **5. The `section` verb:** held until one arc has run on 0.46.0.
+- **6. The mutation runner, the docs-only mode, the two `docs-check` lines:** not built
+  for cost. The runner as a safety change was not asked for.
+- **7. No further general trim of the command files:** a standing position; not
+  proposed again without a new measurement.
+- **8. The build order:** items 1 and 3 join 0.47.0 beside §115.4's `brief`.
+- **9. The suite-run rule (123.9):** as written, with the `suite` verb and its proof
+  cases.
+
+**The owner lifted the build hold the same day.** 0.47.0 is built on the local branch
+and carries: §115.4's close-out batch, the small #28 batch, slice actuals (122.1), #31
+fix 1 after its two probes (122.2), and items 1, 2 (probe first), 3 and 9 above.
