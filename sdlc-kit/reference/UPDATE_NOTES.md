@@ -11,7 +11,9 @@ Notes for 0.32.0 onward stay in the command, and so does the standing check the 
 0.18.0, 0.21.0 and 0.22.0 notes introduced — each optional hook's record read against
 its artifact on every update — which step 5 states in full; the notes here add only
 their version-specific readings. This file is these notes' only home;
-nothing else restates them.
+nothing else restates them. Its last section, *Carried by `/end-phase` until 0.47.0*,
+is a different kind of note: three readings that command held for files written before
+0.42.0–0.43.1, moved here when every known adopter had passed them.
 
 **An update that also crosses 0.38.0 skips two of these folds:** the 0.22.0 backstop
 offer and the 0.31.0 `quality:` `reuse:` rule. 0.38.0 retired both, and its note in the

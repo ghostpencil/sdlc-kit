@@ -79,7 +79,8 @@ brings an adopted project forward to a newer kit release; it and the root README
 *Updating an adopted project* section state the same procedure and must agree. The
 per-release version notes are the exception: one home, never restated — the command's
 step 5 for 0.32.0 onward, `reference/UPDATE_NOTES.md` for 0.14.0–0.31.3 (moved there in
-0.37.0, read from the kit clone at update time) — and the README points at them.
+0.37.0, read from the kit clone at update time), which since 0.47.0 also holds three
+transition readings that left `/end-phase` — and the README points at them.
 
 The process the kit installs is **phases → slices → TDD cycles**, gated by lint +
 typecheck + tests, with exactly five owner halt points. `templates/SDLC.template.md` is

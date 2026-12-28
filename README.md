@@ -273,7 +273,7 @@ sdlc-kit/                            ← THE KIT — copy this folder into your 
 │   ├── GATE_RECIPES.md              ← gate + hook commands per language, both hook dialects
 │   ├── COPILOT.md                   ← the Copilot CLI mapping: install paths, hook, detection
 │   ├── SKILLS.md                    ← required/recommended skills and how to install
-│   ├── UPDATE_NOTES.md              ← /sdlc-update's notes for 0.14.0–0.31.3 (read at update time)
+│   ├── UPDATE_NOTES.md              ← /sdlc-update's notes for 0.14.0–0.31.3, and three /end-phase transition readings (read at update time)
 │   └── REVIEW_LENSES.md             → <project>/.claude/commands/ (the one installed reference file)
 ├── THIRD_PARTY_NOTICES.md           ← attributions for the vendored skills (MIT; python-pro's
 │                                       redistribution status unverified — the notices say so)

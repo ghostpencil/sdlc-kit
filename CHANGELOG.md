@@ -14,6 +14,70 @@ non-installed reference docs, which are read at `/sdlc-setup` time and never re-
 to an already-adopted project; where one changes a project-owned file's template, the
 update command's version note says what to carry over by hand.
 
+## 0.47.0 — unreleased
+
+Calls out of the close-out, the suite only when it is owed, and what a slice took
+written down (`FEATURE_PLAN.md` §115, §121–§124). After the trim the bench's record held
+no cost lever above a few percent; this release takes the ones that were measured, and
+fixes one guard defect the same record sized.
+
+### Added
+- **[installable]** **`sdlc-state.py brief [--base <sha>]`** prints `/end-slice`'s
+  opening facts in one call: context, state, branch, tree, the diff against the slice
+  base, the guard log's three counts for the slice, and the slice's `actual:` line.
+  The counts were the session's own searches; they are now a script's.
+- **[installable]** **`sdlc-state.py suite record|check`.** A green full-suite run is
+  recorded against the working tree's identity; `check` reads `current` while the tree
+  is the same outside `spec/` and markdown, and `owed` on any change or any doubt.
+- **[installable]** **Slice actuals.** `/end-slice` writes `actual: <N> lines changed,
+  <N> reds counted, <N>k context at close-out` under the slice's row in the phase
+  spec. `/plan-phase` and `/next-slice` read those lines when they size a row.
+- **[installable]** **`plan-check` prints a `parts` line**: for an item cited by part,
+  its bold sub-labels beside the parts that cite it. A count for the owner at
+  approval, not a verdict (sdlc-kit#28 finding 5, as triaged).
+- **[adoption-only]** **The gate hooks log what they refuse**, to
+  `<git-dir>/sdlc-gate.log`, both dialects (sdlc-kit#28 finding 4). `/sdlc-retro`
+  counts it by rule code. No exempt code was added.
+- **[adoption-only]** **A format-in-place variant of the hook's lint slot**, opt-in and
+  recorded like the other variants. The hook formats the file and says so on a
+  `gate-note:` line, which both gate hooks now hand back with a pass. Probed first on
+  both CLIs: the next edit of a rewritten file applies with no fresh read.
+
+### Changed
+- **[installable]** **The whole suite runs only when code changed since its last green
+  run.** None at orient; a build runs its cycle's tests; `/end-slice` runs it once and
+  records it; `/end-phase` step 2 asks `suite check` and skips the test step on
+  `current`, quoting that line in place of a test count.
+- **[installable]** **The close-out takes fewer calls.** `/end-slice` reads *Records*
+  once; the licence and the state, the record check and `docs-check`, the docs commit
+  and its check, and the push with the state, the CI list and the impact view each go
+  in one call. The next backlog number is read from `docs-check`'s `highest id`.
+- **[installable]** **The size line costs in both directions**: adjacent small slice
+  rows with no owner halt between them are merge candidates at `/plan-phase`.
+- **[installable]** **The friction log counts a recurrence instead of narrating it**
+  (`(×3, last S7)`), and a friction the project fixed itself closes as `routed to
+  backlog #<N>` (sdlc-kit#28 finding 6).
+- **[installable]** **A script handed to the owner at halt 4 is run once first**, and a
+  contract entry is cited by its `(P<NN> D<M>)` tag, never a line number (sdlc-kit#28
+  finding 7).
+- **[adoption-only]** **The strict RED pattern's first red is named**: the import moved
+  into the test body, which fails as a test and licenses the stub (sdlc-kit#28
+  finding 3).
+
+### Fixed
+- **[adoption-only]** **The Claude TDD guard counted a background test launch as
+  GREEN** (sdlc-kit#31). A launch reports success before the run has an outcome: one
+  adopter's log held 82, and 10 of the 67 with a known end had failed. The guard now
+  reads the result's `backgroundTaskId` — there whether the session asked for the
+  background or the harness moved the run at the tool's timeout — counts nothing and
+  says so. `/sdlc-update`'s hook walk-through carries it to an installed guard. The
+  Copilot guard already refused such a run.
+
+### Removed
+- **[installable]** **Three transition readings left `/end-phase`** for
+  `reference/UPDATE_NOTES.md`: the pre-0.42.0 history header, the stacked status lines
+  the first close on 0.42.0 cleared, and the pre-0.43.1 graph switch wording.
+
 ## 0.46.0 — 2026-12-27
 
 The trim (`FEATURE_PLAN.md` §109–§113). Three issues from the fourth adopter and 168

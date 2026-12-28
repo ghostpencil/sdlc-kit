@@ -14315,3 +14315,172 @@ change, an uncommitted change, no record, a linked worktree.
 **The owner lifted the build hold the same day.** 0.47.0 is built on the local branch
 and carries: §115.4's close-out batch, the small #28 batch, slice actuals (122.1), #31
 fix 1 after its two probes (122.2), and items 1, 2 (probe first), 3 and 9 above.
+
+---
+
+## 124. The 0.47.0 batch as built (2026-12-28, branch `0.47.0`, not released): the
+## close-out in fewer calls, the suite only when owed, slice actuals, the small #28
+## batch, #31 fixed after both probes; one ruled item waits on the owner
+
+Built from §115.8, §109.8 item 8, §114, §121.6, §122.7 and §123.10. No new file ships
+and no install path changes.
+
+### 124.1 What changed, by ruling
+
+| Ruling | Where it landed |
+|---|---|
+| `brief` (§115.4 item 1) | `sdlc-state.template.py`; `/end-slice` step 1; template slice step 5; `/sdlc` |
+| *Records* read once (§115.4 item 2) | `/end-slice` steps 1, 2, 8, 10 |
+| Commands in one call (§115.4 item 3) | `/end-slice` steps 3, 7, 8, 9, 10 |
+| Slice actuals (§122.1) | the `actual:` line `brief` prints; `/end-slice` step 9; `/plan-phase`; `/next-slice` step 2; template phase-start step 3 and slice steps 2 and 12 |
+| The suite-run rule (§123.9) | `suite record` and `suite check`; template *The Gate*, slice step 10, phase-end step 1; `/next-slice` steps 1 and 4; `/end-slice` step 7; `/end-phase` step 2 |
+| #31 fix 1 (§122.2) | `tdd-guard-claude.template.py`; `GATE_RECIPES.md`; the guard note's setup comment |
+| #28 f2, observed size | the reds count on the `actual:` line |
+| #28 f3, the strict pattern's stub | `GATE_RECIPES.md`; four proof cases under a strict-pattern guard |
+| #28 f4, the hook's block log | both gate hook templates; `GATE_RECIPES.md`; `/sdlc-retro` |
+| #28 f5, sub-labels at approval | `plan-check`'s `parts` line; `/plan-phase` step 6 |
+| #28 f6, the friction log | `/end-slice` step 9; template slice step 12 and *Bookkeeping rules*; `PROJECT_INDEX.template.md`; `/end-phase` step 7; `/sdlc-retro` |
+| #28 f7, small text | `/end-phase` step 3 (a handed script is run once); `/plan-phase` (cite by tag) |
+| Format in place (§123.8 item 2) | both gate hook templates (`gate-note:`); `GATE_RECIPES.md`; `/sdlc-setup`; the *Records* line |
+| Transition text out of `/end-phase` (§123.8 item 3) | `end-phase.md` step 7; `UPDATE_NOTES.md`, a closing section |
+
+Command sizes against their budgets: `end-slice.md` 34,929 of 36,400; `next-slice.md`
+15,791 of 16,900; `end-phase.md` 47,750 of 52,000; `plan-phase.md` 19,486 of 20,300.
+No budget was raised. `end-slice.md` grew by 1.1 KB: the suite rule, the actuals bullet
+and the friction forms cost more than `brief` took out of step 1.
+
+### 124.2 The probes
+
+**#31, the timeout route (Claude Code 2.1.358).** One `haiku` session ran `sleep 20`
+with the tool's timeout at 5,000 ms. The harness moved it to the background and fired
+`PostToolUse` at once with `tool_response.backgroundTaskId` and `timedOutAfterMs:
+5000`; `tool_input` carried no `run_in_background`. The end arrived as a
+`UserPromptSubmit` task-notification. So the one field covers both routes, as 122.2
+read from the transcripts. The guard also refuses on `run_in_background: true` alone.
+
+**#31, Copilot (1.0.129).** An `async` launch fires `postToolUse` with
+`toolArgs.mode: "async"` and the text `<command started in background with shellId:
+…>`, no exit-code trailer. The shipped guard reads the trailer, so it already refused
+such a run, out loud, as one it "could not count". The later `read_powershell` call
+carries no command. **The Copilot dialect never had the defect and is unchanged.**
+
+**Format in place (§123.3).** A hook that rewrites the edited file, then two edits
+with no read between.
+
+| | an edit of a region the hook did not change | an edit aimed at text the hook changed |
+|---|---|---|
+| Claude Code 2.1.358 | applies, no fresh read asked for | fails once: `String to replace not found` |
+| Copilot CLI 1.0.129 | applies | applies (its edit matched the reformatted text) |
+
+The probe passes: the CLI does not demand a read after a hook's rewrite. The second
+column is the limit, and the reason the hook says when it rewrote the file. The first
+Copilot run issued all three tool calls in one turn, so its hooks ran after the batch
+and tested nothing; the result above is from a run held to one call a turn.
+
+### 124.3 Decisions taken at build, each one the owner can reverse
+
+1. **The `actual:` line carries the reds the guard counted**, between the lines and
+   the context: `actual: 240 lines changed, 11 reds counted, 212k context at
+   close-out`. §122.1 designed two fields. The third is #28 finding 2's repair, which
+   §109.7 placed in this batch: the size line estimates TDD cycles, and counted reds
+   are the observed number in the same unit. No guard log, no reds field.
+2. **Lines changed are read at step 1**, from the tree as it stands (untracked files
+   included, `spec/` and markdown excluded), not after the review's fixes. One call
+   prints the line; a second reading after step 7 would cost the call the batch
+   removes.
+3. **The suite record carries the coverage total where the gate reports one.**
+   `/end-phase` step 7 reconciles the coverage floor from "step 2's run". With the
+   test step skipped on `current`, the record's line is that measurement, so
+   `/end-slice` records the summary line with the coverage total, and a number the
+   line does not carry sends `/end-phase` back to a real run. 123.9 did not see this.
+4. **`/end-slice` asks `suite check` only where the answer can be `current`**: a
+   docs-only slice, or the command typed again. A slice that changed code owes the
+   suite by construction, and the check would be a call spent to learn it.
+5. **"Docs" for the check is `spec/` and any `*.md`.** A project that tests its
+   markdown reads `current` after a markdown-only change. CI still runs.
+6. **Both verbs hash the tree through a scratch index** copied from the real one, so
+   uncommitted and untracked work counts and the owner's staging is untouched. It
+   writes loose objects. A recorded tree later pruned reads `owed`.
+7. **The next backlog number comes from `docs-check`'s `highest id`**, run on the
+   slice commit in step 8's call. 115.4 asked for "the one search"; a search that
+   returns a maximum is a pipeline, and a pipeline is not the same text on both CLIs.
+8. **The block log is written by both gate hooks and capped at 40 lines a check.**
+   It is per clone and nothing rotates it.
+9. **A lint value speaks on a pass through one `gate-note:` line.** It needed no new
+   placeholder. The Python variant formats, sorts imports, and prints the line only
+   when either changed the file.
+10. **Step 10's commands sit on separate lines of one call**, not chained with `&&`:
+    the catch criterion of 115.5 is a first failure hiding the second's output.
+11. **The parts line prints for every item cited by part**, an item with no sub-labels
+    included, on `OK` and on `UNCITED` alike.
+
+### 124.4 Not built, and why
+
+- **The hand-back by exception (§123.10 item 1).** Ruled in, and the ruling says the
+  owner marks up the shape first. The shape is put to the owner with this section.
+  `end-slice.md` step 10's detail list and the template's *hand-back standard* are
+  unchanged until then, and the release waits on it.
+- **`/next-slice`'s orient calls (§115.4 item 4)**: "the same reading before anything
+  is built". Not read in this batch. Still owed, as a measurement.
+- **The Copilot guard's wording for an async launch.** It refuses correctly and blames
+  the payload format. Two parser dialects would change for a sentence; left.
+
+### 124.5 `/end-phase` step 7's calls, counted (§123.10 item 4)
+
+The bench's 11 closes that reach the merge, every tool call after `gh pr merge`:
+10 to 71 calls a close, median 43, mean 36.
+
+| a close (mean) | calls |
+|---|---|
+| read-only lookups in the shell (`git log`, `grep`, `sed -n`) | 10.2 |
+| a script or a byte check, by the command's text: the retire and move steps and their verification | 7.2 |
+| file reads and searches through the tools | 3.6 |
+| edits: the index, the backlog, *Records*, the contract, the spec, other files | 6.5 |
+| the checker and the kit helpers | 4.4 |
+| everything else (git writes, the owner's questions, the gate, other shell) | 4.4 |
+
+- **A `retire` and a `move` mode reach the 7.2**, a fifth of the step. Step 7 is about
+  5% of a seven-slice phase (123.5), so the ceiling is about 1% of a phase. Some of the
+  10.2 lookups feed the same two steps; that share was not separable.
+- **Four of the 11 closes wrote their own mover as a file** (`retire.py`,
+  `supersede.py`, `close_moves.py`, `p02_history.py`), and the others ran one inline.
+  Each close re-derives a script the command describes in prose.
+- **Recommended: not built for cost.** As a correctness change it has a case: the same
+  script written eleven times by eleven sessions is eleven chances to get the byte
+  check wrong. That is a ruling for the owner, and it is not in 0.47.0.
+
+### 124.6 Proofs run
+
+| Suite | Result |
+|---|---|
+| `tools/sdlc-state-check.py` | 79 cases, every mutation caught, exit 0 |
+| `tools/close-out-check.py` | exit 0, the seven new plan mutations caught |
+| `tools/tdd-guard-claude-check.py` | 129 cases, the five new mutations caught, exit 0 |
+| `tools/gate-hook-check.py` | both parsers, both bodies, the four new mutations caught on each, exit 0 |
+| `tools/rederive-check.py` | 127 marker rows, exit 0 |
+| `tools/shipped-lint-check.py` | four commands within budget, exit 0 |
+
+Not run in this batch, their templates being untouched: `tdd-guard-check.py`,
+`cosmetic-check.py`, `impact-check.py`, `skill-ledger-check.py`. The release
+`/kit-check` runs all ten.
+
+### 124.7 Catch criteria (§16)
+
+Those of 115.5 (`brief`, *Records* once, commands in one call), 122.1 (actuals), 123.7
+(format in place) and 123.9 (the suite rule) stand as written. Added here:
+
+| Rule | A catch is | Deleted or reworked when |
+|---|---|---|
+| #31, no green at a background launch | a `NOT counted (background launch` line in an adopter's guard log, followed by a counted foreground run | a session that could not get a licence because its only green was a background suite, twice in one arc |
+| The block log | a half-way or format-in-place offer that quotes a count from it | two retros that read it and cite nothing from it |
+| The parts line | an owner moving a part at approval after reading it | two approvals that print it with no clause moved or added |
+| The friction count | a line carrying `(×N` at a retro's sweep | a recurrence narrated in prose beside a counted line |
+
+### 124.8 Owed before the release
+
+The owner's markup of the hand-back shape and its build; a fresh-context consistency
+read of the batch (run, its findings fixed here before the release check); the release
+`/kit-check` with all ten suites; `VERSION`, the changelog's date, the manifest in text
+mode; the owner's word to merge, tag and push. Then the four adopter updates, each
+with the Claude guard's defect fix at the walk-through and the format-in-place offer on
+the Python projects.

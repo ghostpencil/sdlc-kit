@@ -400,7 +400,23 @@ usage must be seen to read `not available`, never a number) and the Copilot guar
 **session key** (0.46.0, `tools/tdd-guard-check.py`: a sub-agent's payload must be
 seen to leave the parent's red, green and licence standing, and its own stop seen to
 stand down; and `/end-slice`'s read of the installed guard for it — a guard script
-without `parentAgentId` must be seen to keep the review inline on Copilot) — the
+without `parentAgentId` must be seen to keep the review inline on Copilot), the state
+helper's **`brief` and `suite` verbs** (0.47.0, `tools/sdlc-state-check.py`: a guard
+log counted past the slice's window, a count printed where the guard note has no
+clause, a tree hashed through the real index or without its untracked files, and a
+docs change read as a code change must each be seen caught; a missing or unreadable
+record and a recorded tree the clone no longer holds must be seen to read `owed`,
+never `current`), `plan-check`'s **parts line** (0.47.0, `tools/close-out-check.py`:
+a *Not built* reason read as a part, a repeated part counted twice and an item's own
+id counted as a sub-label must each be seen caught), the gate hooks' **block log and
+pass note** (0.47.0, `tools/gate-hook-check.py`, both dialects: a refusal that leaves
+no line, a line that does not name the check, and a hook that drops the lint value's
+`gate-note:` line or hands back the whole lint output must each be seen caught) and
+the Claude guard's **background launch** (0.47.0, `tools/tdd-guard-claude-check.py`:
+a launch with a `backgroundTaskId`, one moved there at the timeout and one that only
+asked for the background must each be seen to count no GREEN, out loud; and under
+the strict pattern an import inside the test body must be seen to count a RED where
+a collection error does not) — the
 `tools/` proof suites, and `/kit-check` itself — must state how it is
 proven to **fail**, and is trusted only once it has been made to disagree.
 **This list is the check's denominator and goes stale silently**: a check added without
