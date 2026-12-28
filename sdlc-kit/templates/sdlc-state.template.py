@@ -32,6 +32,9 @@ Usage:
   python .github/hooks/sdlc-state.py off "<reason>" [--force] [--by <who>]
   python .github/hooks/sdlc-state.py license refactor|close-out "<step>"
   python .github/hooks/sdlc-state.py context
+  python .github/hooks/sdlc-state.py brief [--base <sha>]
+  python .github/hooks/sdlc-state.py suite record "<the runner's summary line>"
+  python .github/hooks/sdlc-state.py suite check
 States: off phase slice close-out phase-end paused
 Who (--by): owner | agent | harness | <command name>; defaults to the verb's command.
 
@@ -44,12 +47,29 @@ edit still revokes the refactor one).
 `context` reports the session's context size where the CLI exposes it (Claude Code: the
 last main-thread `usage` block of the session's own transcript). It is a report and
 never a gate: anything it cannot read prints `context: not available (<why>)`, exit 0.
+
+`brief` is `/end-slice`'s opening facts in one call: the context line, the `status`
+block, the branch, the tree, the diff against the slice base, three counts from the
+guard's log since the base commit, and the slice's `actual:` line. Like `context` it is
+a report: it refuses nothing, exits 0, and prints `not available` for a part it cannot
+read. `--base` defaults to HEAD; a slice that already committed passes the parent of its
+first commit.
+
+`suite record` stores the identity of the tree a green full-suite run just ran on;
+`suite check` says whether the tree still is that one outside the docs paths (`spec/`
+and markdown). `check` FAILS TOWARD THE RUN: no record, a record it cannot read, a tree
+it cannot hash - each prints `suite: owed`, exit 0. The record is this clone's and the
+session's own statement that the run was green; CI stays the authority. Both verbs
+hash the working tree through a scratch index, so uncommitted work counts and ignored
+files do not; that writes loose objects and nothing else.
 """
 
 import glob
 import json
 import os
 import re
+import shutil
+import subprocess
 import sys
 import time
 
@@ -64,6 +84,11 @@ except (AttributeError, OSError):
 WORDS = ("off", "phase", "slice", "close-out", "phase-end", "paused")
 STATE_FILE = "sdlc-state"
 LOG_FILE = "sdlc-state.log"
+SUITE_FILE = "sdlc-suite"
+SDLC_MD = os.path.join("spec", "SDLC.md")
+RED_CLAUSE = "collection-error red signal:"
+PAUSED_LINE = "paused: unguarded production write: "
+VIOLATION_LINE = "VIOLATION production write without observed red: "
 INDEX = os.path.join("spec", "PROJECT_INDEX.md")
 
 
@@ -180,7 +205,7 @@ def parse_opts(args):
         a = args[i]
         if a == "--force":
             opts["force"] = True
-        elif a in ("--phase", "--slice", "--by", "--reason"):
+        elif a in ("--phase", "--slice", "--by", "--reason", "--base"):
             if i + 1 >= len(args):
                 raise Fail("%s needs a value" % a)
             opts[a[2:]] = args[i + 1]
@@ -193,7 +218,7 @@ def parse_opts(args):
     return opts, rest
 
 
-def cmd_status(root, gd):
+def status_lines(root, gd):
     word, keys = read_state(gd)
     out = []
     if word == "absent":
@@ -207,7 +232,11 @@ def cmd_status(root, gd):
     out.append("deny: %s" % ("armed" if os.path.exists(
         os.path.join(gd, "sdlc-tdd", "deny-enabled")) else "logging"))
     out.append("index: %s" % (index_phase(root) or "no Phase line found"))
-    print("\n".join(out))
+    return out
+
+
+def cmd_status(root, gd):
+    print("\n".join(status_lines(root, gd)))
 
 
 def cmd_set(gd, args):
@@ -325,10 +354,10 @@ def cmd_license(gd, args):
               "licence until one bare test run passes")
 
 
-def cmd_context():
-    """One line, exit 0 whatever happens: a report must never fail the step it sits in."""
+def context_line():
+    """-> (the one line, the token count or None). It never raises."""
     def no(why):
-        print("context: not available (%s)" % why)
+        return "context: not available (%s)" % why, None
     sid = os.environ.get("CLAUDE_CODE_SESSION_ID", "")
     if not sid:
         return no("this shell names no CLAUDE_CODE_SESSION_ID")
@@ -359,13 +388,238 @@ def cmd_context():
         return no("the session transcript could not be read")
     if not total:
         return no("the transcript holds no main-thread usage block yet")
-    print("context: {:,} tokens at the last main-thread call (session transcript)"
-          .format(total))
+    return ("context: {:,} tokens at the last main-thread call (session transcript)"
+            .format(total)), total
+
+
+def cmd_context():
+    """One line, exit 0 whatever happens: a report must never fail the step it sits in."""
+    print(context_line()[0])
+
+
+def git(root, args, env=None):
+    """-> (exit code, stdout text). A git that cannot run is exit 127, never a raise."""
+    try:
+        p = subprocess.run(["git"] + list(args), cwd=root, env=env,
+                           stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+    except OSError:
+        return 127, ""
+    return p.returncode, p.stdout.decode("utf-8", "replace")
+
+
+def worktree_tree(root, gd):
+    """The working tree as a tree id - tracked and untracked, never ignored - hashed
+    through a scratch index so the real one is not touched. None when it cannot be."""
+    scratch = os.path.join(gd, "sdlc-scratch-index.%d" % os.getpid())
+    env = dict(os.environ)
+    env["GIT_INDEX_FILE"] = scratch
+    try:
+        try:
+            # The real index carries the stat cache: only changed files are re-hashed.
+            shutil.copyfile(os.path.join(gd, "index"), scratch)
+        except OSError:
+            if git(root, ["read-tree", "HEAD"], env)[0] != 0:
+                git(root, ["read-tree", "--empty"], env)
+        if git(root, ["add", "-A"], env)[0] != 0:
+            return None
+        rc, out = git(root, ["write-tree"], env)
+        tree = out.strip()
+        return tree if rc == 0 and re.match(r"^[0-9a-f]{40,64}$", tree) else None
+    finally:
+        for p in (scratch, scratch + ".lock"):
+            try:
+                os.remove(p)
+            except OSError:
+                pass
+
+
+def is_docs(path):
+    p = path.replace("\\", "/").strip('"')
+    return p.startswith("spec/") or p.lower().endswith(".md")
+
+
+def red_signal(root):
+    """The text of the guard note's collection-error clause, or '' when it has none."""
+    try:
+        with open(os.path.join(root, SDLC_MD), encoding="utf-8", errors="replace") as f:
+            text = f.read()
+    except OSError:
+        return ""
+    i = text.find(RED_CLAUSE)
+    if i < 0:
+        return ""
+    rest = text[i + len(RED_CLAUSE):].split("\n", 1)[0]
+    return rest.split("`", 1)[0].strip().rstrip(".;,").strip()
+
+
+def guard_counts(root, gd, since):
+    """Three lines from the guard's log, for the lines stamped at or after `since`
+    (an ISO UTC stamp, or '' for the whole log)."""
+    try:
+        with open(os.path.join(gd, "sdlc-tdd", "guard.log"), encoding="utf-8",
+                  errors="replace") as f:
+            lines = [ln.rstrip("\n") for ln in f if ln[:20] >= since]
+    except OSError:
+        return ["guard log: not available (no guard log in this clone)"]
+    paused = [ln for ln in lines if PAUSED_LINE in ln]
+    files = []
+    for ln in lines:
+        if VIOLATION_LINE in ln:
+            f = ln.split(VIOLATION_LINE, 1)[1].strip()
+            if f not in files:
+                files.append(f)
+    nviol = sum(1 for ln in lines if VIOLATION_LINE in ln)
+    reasons = []
+    try:
+        with open(os.path.join(gd, LOG_FILE), encoding="utf-8", errors="replace") as f:
+            for ln in f:
+                # The state log stamps to the minute; compare at that width.
+                if ln[:16] >= since[:16] and " -> paused " in ln:
+                    reasons.append(ln.rstrip("\n").split(" — ", 1)[-1])
+    except OSError:
+        pass
+    out = ["unguarded while paused: %d%s" % (
+        len(paused), (" - pause reasons: " + " | ".join(reasons)) if reasons else "")]
+    out.append("guard violations: %d%s" % (
+        nviol, (" - " + ", ".join(files)) if files else ""))
+    sig = red_signal(root)
+    if sig:
+        out.append("collection-error reds: %d" % sum(1 for ln in lines if sig in ln))
+    else:
+        out.append("collection-error reds: n/a (the guard note has no %s clause)"
+                   % RED_CLAUSE.rstrip(":"))
+    return out
+
+
+def cmd_brief(root, gd, args):
+    """Every part is a report: nothing here refuses, and a part that cannot be read
+    says `not available` in its own line. Exit 0."""
+    opts, _ = parse_opts(args)
+    base = opts.get("base", "HEAD")
+    ctx, tokens = context_line()
+    out = [ctx] + status_lines(root, gd)
+
+    rc, br = git(root, ["rev-parse", "--abbrev-ref", "HEAD"])
+    br = br.strip() if rc == 0 else ""
+    rc, mainref = git(root, ["symbolic-ref", "--short", "refs/remotes/origin/HEAD"])
+    main = mainref.strip().split("/", 1)[-1] if rc == 0 and mainref.strip() else ""
+    if not br:
+        out.append("branch: not available")
+    elif not main:
+        out.append("branch: %s (the main branch is not known to this clone: confirm "
+                   "this is not it)" % br)
+    elif br == main:
+        out.append("branch: %s - THIS IS THE MAIN BRANCH" % br)
+    else:
+        out.append("branch: %s (main branch: %s)" % (br, main))
+
+    rc, shown = git(root, ["show", "-s", "--format=%h %cd", "--date=format-local:"
+                           "%Y-%m-%dT%H:%M:%SZ", base],
+                    dict(os.environ, TZ="UTC"))
+    since = ""
+    if rc == 0 and shown.strip():
+        out.append("base: %s" % shown.strip())
+        since = shown.strip().split(" ", 1)[1]
+    else:
+        out.append("base: not available (%s is not a commit here)" % base)
+
+    rc, st = git(root, ["status", "--short"])
+    if rc != 0:
+        out.append("status: not available")
+    else:
+        rows = [ln for ln in st.splitlines() if ln.strip()]
+        out.append("status: %d path(s)%s" % (len(rows), "" if rows else " - clean"))
+        out.extend(rows[:60])
+        if len(rows) > 60:
+            out.append("  ... %d more" % (len(rows) - 60))
+
+    tree = worktree_tree(root, gd) if since else None
+    if tree:
+        rc, stat = git(root, ["diff", "--stat", base, tree])
+        stat = stat.rstrip("\n")
+        out.append("diff --stat %s (the tree as it stands, untracked files included):"
+                   % base)
+        out.append(stat if stat else "  nothing since the base")
+    else:
+        out.append("diff --stat: not available")
+
+    out.extend(guard_counts(root, gd, since) if since else
+               ["guard log: not available (no base to date it from)"])
+
+    actual = "actual: not available"
+    if tree:
+        rc, num = git(root, ["diff", "--numstat", base, tree])
+        if rc == 0:
+            n = 0
+            for ln in num.splitlines():
+                parts = ln.split("\t")
+                if len(parts) == 3 and parts[0].isdigit() and parts[1].isdigit() \
+                        and not is_docs(parts[2]):
+                    n += int(parts[0]) + int(parts[1])
+            actual = "actual: %d lines changed" % n
+            if tokens:
+                actual += ", %dk context at close-out" % int(round(tokens / 1000.0))
+    out.append(actual)
+    print("\n".join(out))
+
+
+def cmd_suite(root, gd, args):
+    opts, rest = parse_opts(args)
+    mode = rest[0] if rest else ""
+    path = os.path.join(gd, SUITE_FILE)
+    if mode == "record":
+        line = " ".join(" ".join(rest[1:]).split())
+        if not line:
+            raise Fail('suite record needs the runner\'s summary line: '
+                       'suite record "<line>"')
+        tree = worktree_tree(root, gd)
+        if not tree:
+            raise Fail("cannot hash the working tree (git add or write-tree failed); "
+                       "nothing recorded, so the next check reads owed")
+        stamp = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+        try:
+            with open(path, "w", encoding="utf-8", newline="\n") as f:
+                f.write("tree: %s\nwhen: %s\nline: %s\n" % (tree, stamp, line))
+        except OSError as e:
+            raise Fail("cannot write %s: %s" % (path, e))
+        print("suite: recorded - green at %s, %s, %s" % (tree[:9], stamp, line))
+        return
+    if mode != "check":
+        raise Fail('suite needs a mode: suite record "<summary line>" | suite check')
+
+    def owed(why):
+        print("suite: owed - %s" % why)
+    keys = {}
+    try:
+        with open(path, encoding="utf-8", errors="replace") as f:
+            for ln in f:
+                m = re.match(r"^(tree|when|line):\s*(.*)$", ln.rstrip("\n"))
+                if m:
+                    keys[m.group(1)] = m.group(2).strip()
+    except OSError:
+        return owed("no record")
+    if not (re.match(r"^[0-9a-f]{40,64}$", keys.get("tree", ""))
+            and keys.get("when") and keys.get("line")):
+        return owed("the record is unreadable")
+    tree = worktree_tree(root, gd)
+    if not tree:
+        return owed("the working tree could not be hashed")
+    rc, names = git(root, ["diff", "--name-only", keys["tree"], tree])
+    if rc != 0:
+        return owed("the recorded tree is no longer in this clone")
+    changed = [n for n in names.splitlines() if n.strip() and not is_docs(n)]
+    if changed:
+        return owed("%d file(s) changed since %s: %s%s" % (
+            len(changed), keys["when"], ", ".join(changed[:5]),
+            ", ..." if len(changed) > 5 else ""))
+    print("suite: current - green at %s, %s, %s" % (keys["tree"][:9], keys["when"],
+                                                    keys["line"]))
 
 
 def main(argv):
     if not argv:
-        raise Fail("usage: sdlc-state.py status|set|pause|resume|on|off|license|context")
+        raise Fail("usage: sdlc-state.py status|set|pause|resume|on|off|license|context"
+                   "|brief|suite")
     verb, rest = argv[0], argv[1:]
     if verb == "context":
         cmd_context()
@@ -384,6 +638,10 @@ def main(argv):
         cmd_off(gd, rest)
     elif verb == "license":
         cmd_license(gd, rest)
+    elif verb == "brief":
+        cmd_brief(root, gd, rest)
+    elif verb == "suite":
+        cmd_suite(root, gd, rest)
     else:
         raise Fail("unknown verb %r" % verb)
 

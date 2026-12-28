@@ -422,6 +422,226 @@ def unit(src, verbose=True, counter=None, first_only=False):
         finally:
             rmtree(empty)
 
+        # --- brief and suite: these read a real repository ------------------------
+        gbase = tempfile.mkdtemp(prefix="sdlc-state-git-")
+        try:
+            repo = os.path.join(gbase, "repo")
+            os.makedirs(os.path.join(repo, ".github", "hooks"))
+            os.makedirs(os.path.join(repo, "spec"))
+            os.makedirs(os.path.join(repo, "src"))
+            ghelper = os.path.join(repo, ".github", "hooks", "sdlc-state.py")
+            io.open(ghelper, "w", encoding="utf-8", newline="\n").write(src)
+
+            def g(args, cwd=None, date=None):
+                e = dict(os.environ)
+                if date:
+                    e["GIT_COMMITTER_DATE"] = e["GIT_AUTHOR_DATE"] = date
+                p = subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t",
+                                    "-c", "core.autocrlf=false"] + args,
+                                   cwd=cwd or repo, env=e, capture_output=True)
+                return p.returncode, p.stdout.decode("utf-8", "replace")
+
+            def put(rel, text, root=None):
+                p = os.path.join(root or repo, rel)
+                if not os.path.isdir(os.path.dirname(p)):
+                    os.makedirs(os.path.dirname(p))
+                io.open(p, "w", encoding="utf-8", newline="\n").write(text)
+
+            def h(args, root=None, sid=None, cfg=None):
+                e = dict(os.environ)
+                for k in ("CLAUDE_PROJECT_DIR", "CLAUDE_CODE_SESSION_ID",
+                          "GIT_INDEX_FILE"):
+                    e.pop(k, None)
+                e["SDLC_REPO_ROOT"] = root or repo
+                if sid:
+                    e["CLAUDE_CODE_SESSION_ID"] = sid
+                    e["CLAUDE_CONFIG_DIR"] = cfg
+                p = subprocess.run([sys.executable, "-B", ghelper] + args,
+                                   capture_output=True, env=e, cwd=root or repo)
+                return p.returncode, p.stdout.decode("utf-8", "replace").strip()
+
+            g(["init", "-q", "-b", "arc", "."])
+            put(".gitignore", "*.log\n")
+            put("src/a.py", "a = 1\n")
+            put("spec/SDLC.md", "# SDLC\n\nThe guard note. No clause here.\n")
+            g(["add", "-A"])
+            g(["commit", "-q", "-m", "c1"], date="2020-01-01T00:00:00Z")
+            put("src/a.py", "a = 1\nb = 2\n")
+            g(["commit", "-q", "-am", "c2"], date="2021-01-01T00:00:00Z")
+            _, c1 = g(["rev-parse", "HEAD~1"])
+            c1 = c1.strip()
+
+            # -- brief with no guards installed, no base given
+            rc, out = h(["brief"])
+            case("11 brief with no guard log says so and still prints every other part, "
+                 "exit 0",
+                 rc == 0 and "guard log: not available" in out
+                 and "context: not available" in out and "state: absent" in out
+                 and "branch: arc (the main branch is not known" in out
+                 and "status: 0 path(s) - clean" in out and "nothing since the base" in out
+                 and "actual: 0 lines changed" in out and "base: " in out
+                 and "2021-01-01T00:00:00Z" in out, out)
+
+            tdd = os.path.join(repo, ".git", "sdlc-tdd")
+            os.makedirs(tdd)
+            V = "VIOLATION production write without observed red: "
+            U = "paused: unguarded production write: "
+            io.open(os.path.join(tdd, "guard.log"), "w", encoding="utf-8",
+                    newline="\n").write("\n".join([
+                        "2019-06-01T00:00:00Z [log] " + V + "src/old.py",
+                        "2019-06-01T00:00:01Z [log] RED observed (exit 2) pytest",
+                        "2020-06-01T00:00:00Z [log] " + V + "src/mid.py",
+                        "2020-06-01T00:00:01Z [log] " + U + "src/mid.py",
+                        "2020-06-01T00:00:02Z [log] RED observed (exit 2) pytest",
+                        "2022-01-01T00:00:00Z [log] " + V + "src/a.py",
+                        "2022-01-01T00:00:01Z [log] " + V + "src/a.py",
+                        "2022-01-01T00:00:02Z [log] " + V + "src/b.py",
+                        "2022-01-01T00:00:03Z [log] " + U + "src/a.py",
+                        "2022-01-01T00:00:04Z [log] RED observed (exit 1) pytest",
+                        "2022-01-01T00:00:05Z [log] RED observed (exit 2) pytest",
+                        "2022-01-01T00:00:06Z [log] GREEN counted",
+                    ]) + "\n")
+            io.open(os.path.join(repo, ".git", "sdlc-state.log"), "w", encoding="utf-8",
+                    newline="\n").write(
+                "2020-06-01T00:00Z slice -> paused agent — an old pause\n"
+                "2022-01-01T00:00Z slice -> paused agent — fixing the build\n"
+                "2022-01-01T00:05Z paused -> slice agent — resumed\n")
+            rc, out = h(["brief"])
+            case("11a brief counts the guard log's lines since the base commit, files "
+                 "named once, the pause's reason beside its count",
+                 rc == 0 and "guard violations: 3 - src/a.py, src/b.py" in out
+                 and "src/mid.py" not in out and "src/old.py" not in out
+                 and "unguarded while paused: 1 - pause reasons: fixing the build" in out
+                 and "an old pause" not in out, out)
+            case("11b a guard note with no collection-error clause has no count: n/a, "
+                 "never 0", "collection-error reds: n/a" in out, out)
+            put("spec/SDLC.md", "# SDLC\n\nThe note names it in one clause - "
+                "`collection-error red signal: RED observed (exit 2)` - and goes on.\n")
+            rc, out = h(["brief"])
+            case("11c with the clause, the reds carrying its text are counted since the "
+                 "base", "collection-error reds: 1" in out, out)
+            rc, out = h(["brief", "--base", c1])
+            case("11d --base widens the window to that commit's date",
+                 rc == 0 and "guard violations: 4 - src/mid.py, src/a.py, src/b.py" in out
+                 and "unguarded while paused: 2 - pause reasons: an old pause | fixing "
+                 "the build" in out and "collection-error reds: 2" in out
+                 and "src/old.py" not in out and "2020-01-01T00:00:00Z" in out, out)
+            rc, out = h(["brief", "--base", "0" * 40])
+            case("11e a base that is no commit is a stated not available, exit 0",
+                 rc == 0 and "base: not available" in out
+                 and "diff --stat: not available" in out
+                 and "actual: not available" in out, out)
+
+            # -- the tree as it stands: untracked counts, docs do not, ignored never
+            put("src/new.py", "one = 1\ntwo = 2\nthree = 3\n")
+            put("NOTES.md", "a note\nand another\n")
+            put("spec/notes.txt", "x\n")
+            put("run.log", "ignored\n")
+            g(["add", "src/a.py"])
+            _, before = g(["status", "--short"])
+            cfg = os.path.join(gbase, "cfg")
+            os.makedirs(os.path.join(cfg, "projects", "p"))
+            io.open(os.path.join(cfg, "projects", "p", "sess-g.jsonl"), "w",
+                    encoding="utf-8", newline="\n").write(
+                '{"type": "assistant", "isSidechain": false, "message": {"usage": '
+                '{"input_tokens": 400, "cache_creation_input_tokens": 100000, '
+                '"cache_read_input_tokens": 111000, "output_tokens": 9}}}\n')
+            rc, out = h(["brief"], sid="sess-g", cfg=cfg)
+            _, after = g(["status", "--short"])
+            case("11f the diff and the actual line count an untracked source file; the "
+                 "actual line leaves spec/ and markdown out and carries the context",
+                 rc == 0 and "src/new.py" in out.split("diff --stat", 1)[1]
+                 and "NOTES.md" in out.split("diff --stat", 1)[1]
+                 and "run.log" not in out
+                 and "actual: 3 lines changed, 211k context at close-out" in out, out)
+            case("11g brief leaves the real index as it found it and no scratch index "
+                 "behind",
+                 before == after and "?? src/new.py" in after
+                 and not [n for n in os.listdir(os.path.join(repo, ".git"))
+                          if "scratch" in n], after)
+            g(["update-ref", "refs/remotes/origin/arc", "HEAD"])
+            g(["symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/arc"])
+            rc, out = h(["brief"])
+            case("11h on the branch origin/HEAD names, brief says it is the main branch",
+                 "branch: arc - THIS IS THE MAIN BRANCH" in out, out)
+
+            # -- suite
+            rc, out = h(["suite", "check"])
+            case("12 with no record the suite is owed, exit 0",
+                 rc == 0 and out == "suite: owed - no record", out)
+            rc, out = h(["suite", "record"])
+            case("12a a record with no summary line is exit 2 and records nothing",
+                 rc == 2 and h(["suite", "check"])[1] == "suite: owed - no record", out)
+            rc, out = h(["suite", "record", "41 passed in 2.1s"])
+            case("12b record names the tree, the time and the line", rc == 0
+                 and out.startswith("suite: recorded - green at ")
+                 and out.endswith("41 passed in 2.1s"), out)
+            rc, out = h(["suite", "check"])
+            case("12c an unchanged tree reads current, with the line it rests on",
+                 rc == 0 and out.startswith("suite: current - green at ")
+                 and out.endswith("41 passed in 2.1s"), out)
+            put("spec/notes.txt", "x\ny\n")
+            put("docs/GUIDE.MD", "new doc\n")
+            put("run.log", "ignored, changed\n")
+            rc, out = h(["suite", "check"])
+            case("12d a change confined to spec/, markdown and ignored files reads "
+                 "current", out.startswith("suite: current"), out)
+            put("src/untracked.py", "u = 1\n")
+            rc, out = h(["suite", "check"])
+            case("12e an uncommitted, untracked source file makes it owed, and is named",
+                 rc == 0 and out.startswith("suite: owed - 1 file(s) changed since ")
+                 and out.endswith("src/untracked.py"), out)
+            g(["add", "-A"])
+            g(["commit", "-q", "-m", "c3"])
+            case("12f committing the change does not make it current",
+                 h(["suite", "check"])[1].startswith("suite: owed - 1 file(s)"))
+            h(["suite", "record", "42 passed"])
+            put("docs/x.md", "more\n")
+            g(["add", "-A"])
+            g(["commit", "-q", "-m", "docs"])
+            case("12g a docs commit on top of a recorded tree still reads current",
+                 h(["suite", "check"])[1].startswith("suite: current"))
+            put("src/a.py", "a = 1\nb = 3\n")
+            rc, out = h(["suite", "check"])
+            case("12h a modified tracked file makes it owed",
+                 out.startswith("suite: owed - 1 file(s)") and "src/a.py" in out, out)
+            g(["checkout", "--", "src/a.py"])
+
+            wt = os.path.join(gbase, "wt")
+            g(["worktree", "add", "-q", wt, "-b", "side"])
+            rc, out = h(["suite", "check"], root=wt)
+            case("12i a linked worktree has its own record: the main clone's does not "
+                 "answer for it", rc == 0 and out == "suite: owed - no record", out)
+            h(["suite", "record", "7 passed"], root=wt)
+            case("12j a record made in the worktree is read there, and the main clone "
+                 "keeps its own",
+                 h(["suite", "check"], root=wt)[1].endswith("7 passed")
+                 and h(["suite", "check"])[1].endswith("42 passed"))
+            _, wgd = g(["rev-parse", "--git-dir"], cwd=wt)
+            wtdd = os.path.join(wgd.strip(), "sdlc-tdd")
+            os.makedirs(wtdd)
+            io.open(os.path.join(wtdd, "guard.log"), "w", encoding="utf-8",
+                    newline="\n").write("2999-01-01T00:00:00Z [log] " + V + "src/w.py\n")
+            rc, out = h(["brief"], root=wt)
+            case("11i in a linked worktree brief reads that worktree's guard log",
+                 rc == 0 and "guard violations: 1 - src/w.py" in out
+                 and "branch: side (main branch: arc)" in out, out)
+
+            rec = os.path.join(repo, ".git", "sdlc-suite")
+            io.open(rec, "w", encoding="utf-8").write("garbage\n")
+            rc, out = h(["suite", "check"])
+            case("12k an unreadable record is owed, exit 0",
+                 rc == 0 and out == "suite: owed - the record is unreadable", out)
+            io.open(rec, "w", encoding="utf-8", newline="\n").write(
+                "tree: %s\nwhen: 2026-01-01T00:00:00Z\nline: 1 passed\n" % ("ab" * 20))
+            rc, out = h(["suite", "check"])
+            case("12l a recorded tree this clone no longer holds is owed, never current",
+                 rc == 0 and out.startswith("suite: owed - the recorded tree"), out)
+            rc, out = h(["suite", "frob"])
+            case("12m an unknown suite mode is exit 2", rc == 2, out)
+        finally:
+            rmtree(gbase)
+
         # --- fail direction -----------------------------------------------------
         out = b.run("frobnicate")
         case("8 an unknown verb is exit 2, not a silent success", b.rc == 2, out)
@@ -514,6 +734,43 @@ MUTATIONS = [
      "    if total is None:\n        total = 0\n    if False:\n        return no("),
     ("a context that needs a repository root (it would fail where the state verbs do)",
      '    if verb == "context":\n        cmd_context()\n        return\n', ""),
+    ("a brief that counts the whole guard log, not the slice's window",
+     "lines = [ln.rstrip(\"\\n\") for ln in f if ln[:20] >= since]",
+     "lines = [ln.rstrip(\"\\n\") for ln in f]"),
+    ("a brief that prints a count where the guard note has no clause (0 for n/a)",
+     "    if sig:\n        out.append(\"collection-error reds: %d\"",
+     "    if True:\n        out.append(\"collection-error reds: %d\""),
+    ("a brief that drops the pause reasons (sanctioned or forgotten cannot be read)",
+     'if ln[:16] >= since[:16] and " -> paused " in ln:',
+     "if False:"),
+    ("a brief that reads every pause ever logged as this slice's",
+     'if ln[:16] >= since[:16] and " -> paused " in ln:',
+     'if " -> paused " in ln:'),
+    ("a brief that does not say it is on the main branch",
+     "    elif br == main:\n", "    elif False:\n"),
+    ("an actual line that counts spec and markdown as code",
+     "                        and not is_docs(parts[2]):", "                        :"),
+    ("a tree hash that misses untracked files (a new module is invisible)",
+     'if git(root, ["add", "-A"], env)[0] != 0:',
+     'if git(root, ["add", "-u"], env)[0] != 0:'),
+    ("a tree hash taken through the real index (it stages the owner's tree)",
+     '    env["GIT_INDEX_FILE"] = scratch\n', ""),
+    ("a suite check that reads a docs change as a code change",
+     "changed = [n for n in names.splitlines() if n.strip() and not is_docs(n)]",
+     "changed = [n for n in names.splitlines() if n.strip()]"),
+    ("a docs test that knows markdown and not spec/",
+     'return p.startswith("spec/") or p.lower().endswith(".md")',
+     'return p.lower().endswith(".md")'),
+    ("a docs test that misses an upper-case markdown suffix",
+     'p.lower().endswith(".md")', 'p.endswith(".md")'),
+    ("a suite check that reads current when the recorded tree is gone",
+     '    if rc != 0:\n        return owed("the recorded tree is no longer in this clone")',
+     "    if False:\n        return"),
+    ("a suite check that crashes on a record it cannot read (not a stated owed)",
+     '        return owed("the record is unreadable")', "        pass"),
+    ("a suite record that needs no summary line (current would name no run)",
+     "        if not line:\n            raise Fail('suite record needs",
+     "        if False:\n            raise Fail('suite record needs"),
     ("a helper that writes the locale's encoding (a non-cp1252 reason crashes it)",
      'with open(os.path.join(gd, STATE_FILE), "w", encoding="utf-8", newline="\\n") as f:',
      'with open(os.path.join(gd, STATE_FILE), "w", newline="\\n") as f:'),
