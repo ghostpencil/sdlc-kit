@@ -405,6 +405,15 @@ their release's note, which is how they were missed. A note dated before 0.32.0 
 | 0.46.0 | the licence is declared through the state helper | `license close-out "<step>"` |
 | 0.46.0 | the review runs inline or in a fresh context | `by one read-only reviewer in a fresh context` |
 | 0.46.0 | the suite runs once per close-out, at the commit step | `every step, once, on the tree as it now stands` |
+| 0.47.0 | adjacent small slice rows are merge candidates | `two small rows with no` |
+| 0.47.0 | size lines are read against recorded actuals at planning | `the estimates are read against them` |
+| 0.47.0 | the scope halt reads the arc's actuals | `its size line read against` |
+| 0.47.0 | the whole suite is owed only when code changed since its last green run | `tree of its last green full run` |
+| 0.47.0 | the close-out opens with one call for its facts | `sdlc-state.py brief` |
+| 0.47.0 | a close skips the test step only on `suite: current` | `The test step is skipped only on` |
+| 0.47.0 | the slice's actuals are written under its row | `reds the guard counted` |
+| 0.47.0 | a recurring friction raises a count; a project-side fix closes as routed | `raises that line's count` |
+| 0.47.0 | the phase close runs the suite only when owed | `its test step only where` |
 
 ### 5. Apply
 
@@ -1142,6 +1151,50 @@ their release's note, which is how they were missed. A note dated before 0.32.0 
     session will run the suite once whatever an unfolded slice loop says: the file and
     the command then disagree, the file is supposed to win, and nothing makes it.
     Fold steps 5–11, or record the reworded-on-purpose answer knowing that.
+- **0.47.0 takes calls out of the close-out, runs the whole suite only when code
+  changed, records what a slice took, and fixes the Claude guard's background green.**
+  - **Arrives by copy:** the commands, `.github/hooks/sdlc-state.py` and
+    `.github/hooks/sdlc-close-out.sh`. The helper gains two verbs. `brief [--base
+    <sha>]` prints `/end-slice`'s opening facts in one call, the guard log's three
+    counts and the slice's `actual:` line among them. `suite record "<line>"` and
+    `suite check` keep and read the tree the whole suite last ran green on. Run `brief`
+    and `suite check` once after the copy and show the owner both: `suite: owed - no
+    record` is the right first answer. The checker's `plan-check` mode prints one more
+    line, `parts`, for a spec that cites an item by part. Nothing is recorded.
+  - **Claude Code, TDD guards installed — a test run launched in the background was
+    counted GREEN at launch**, before it had an outcome (sdlc-kit#31). The template now
+    refuses to count it and says so. It reaches `.github/hooks/sdlc-tdd-guard.py`
+    through the walk-through below — say at that script's decision that this is a
+    defect fix, not a preference. A resolved guard note in *Records* that says a test
+    run registers "only as a single bare command" gains "in the foreground": hand the
+    owner that clause. The Copilot guard needs nothing: it already refused such a run.
+  - **Both gate hooks gain a block log and a pass note** — the same walk-through.
+    What the hook refused is appended to `<git-dir>/sdlc-gate.log`, and a lint value
+    may hand one `gate-note: ` line back with a pass. Neither changes what blocks.
+  - **One recipe choice, asked only where *Records* has no line for it**: *Python,
+    edit-time hook installed, the gate runs a format check, no `Format-in-place
+    variant:` line* — the hook formats the file and then lints, in place of refusing
+    an edit the formatter would have fixed (`reference/GATE_RECIPES.md`, *What the
+    hook checks* and *Python*), its cost stated. On a yes the lint value changes at
+    the walk-through as that script's one decision, and is proved in a session of the
+    CLI the hook runs under: an unformatted edit passes with the hook's note and the
+    file reads formatted; a lint error still blocks. The answer is written as that
+    line (step 6), after the edit-time hook's record.
+  - **`spec/PROJECT_INDEX.md` is project-owned: hand the owner two lines** for the
+    *Kit friction log*'s shape block, from the template — a recurrence count, `(×3,
+    last S7)` before ` — open`, and the closed form ` — routed to backlog #<N>` — with
+    the sentence under the block that says what each means.
+  - **Rules to fold from `templates/SDLC.template.md`** — step 4's table carries nine
+    new 0.47.0 rows. Two belong together: *The Gate*'s paragraph on when the whole
+    suite is owed, and slice-loop step 10's skip on `suite: current`. A project that
+    declines them keeps running the suite at every close, which is safe; `/end-phase`
+    then reads its unfolded step 1 and the command disagrees with it, as the 0.46.0
+    note says of its own fold.
+  - **Three transition readings left `/end-phase`** — the pre-0.42.0 history header,
+    the stacked status lines the first close on 0.42.0 clears, and the pre-0.43.1 graph
+    switch wording. They are in `reference/UPDATE_NOTES.md`, *Carried by `/end-phase`
+    until 0.47.0*. A project that crosses 0.42.0 or 0.43.1 in this update and has not
+    closed a phase since reads that section before its next `/end-phase`.
 - **Project-owned hook scripts: walk the owner through every template change, and
   offer to apply it — with review.** Five scripts are instantiated from templates and
   then owned by the project: `.github/hooks/sdlc-gate.sh` (from
@@ -1463,7 +1516,8 @@ their release's note, which is how they were missed. A note dated before 0.32.0 
   bullet), each declined hook-script re-derive (`Hook re-derive declined:`, step
   5's walk-through), and the 0.44.0 note's three recipe choices (`Half-way lint
   variant:`, `Half-way typecheck variant:`, `RED pattern:`, with the guard note's
-  collection-error clause and mode date) — then their answer is recorded in
+  collection-error clause and mode date) and the 0.47.0 note's one (`Format-in-place
+  variant:`) — then their answer is recorded in
   `spec/SDLC.md` the way setup records it — a declined re-derive in the form the
   walk-through gives, since setup writes none — decline included. Each is written only
   when its offer was made and answered in this session, never inferred and never

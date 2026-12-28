@@ -32,8 +32,8 @@ IN=$(cat)
 # SDLC state (89.4): `off` or `paused` in <git-dir>/sdlc-state -> stand down at once, before
 # any work: no output, exit 0. Anything else - absent, empty, or an unknown word - checks
 # as always. "cwd": "." puts .git in the working directory; a worktree pays one sed.
-[ -d .git ] && f=.git/sdlc-state || f=$(sed -n 's/^gitdir:[[:space:]]*//p' .git 2>/dev/null | tr -d '\r')/sdlc-state
-IFS= read -r st 2>/dev/null < "$f"
+[ -d .git ] && gd=.git || gd=$(sed -n 's/^gitdir:[[:space:]]*//p' .git 2>/dev/null | tr -d '\r')
+IFS= read -r st 2>/dev/null < "$gd/sdlc-state"
 st=${st%[[:cntrl:]]}   # a CR from a Windows editor (92): a parameter expansion, no fork
 case $st in [Oo][Ff][Ff]|[Pp][Aa][Uu][Ss][Ee][Dd]) exit 0 ;; esac
 
@@ -236,8 +236,17 @@ OUT=$(while IFS= read -r f; do
   l=$( { {{HOOK_LINT_CMD}}; } 2>&1); lrc=$?
   t=""; trc=0; tn=""
   {{HOOK_TYPECHECK_BLOCK}}
+  # A lint value may speak on a pass (0.47.0): one line it prints that starts
+  # `gate-note: ` goes back with the pass, as the typecheck note does. The
+  # format-in-place variant uses it to say the file was rewritten.
+  if [ $lrc -eq 0 ]; then case $l in *"gate-note: "*) gn=${l#*gate-note: }; tn="${gn%%"$NL"*}${tn:+ $tn}" ;; esac; fi
   w=""; if [ $lrc -ne 0 ]; then w="lint"; fi; if [ $trc -ne 0 ]; then w="${w:+$w and }typecheck"; fi
   if [ -n "$w" ]; then
+    # The block log (0.47.0, sdlc-kit#28): what this hook reported on, appended to
+    # <git-dir>/sdlc-gate.log - one `BLOCK` line, then the first 40 lines of each
+    # failing check's output. For the owner: a half-way variant is fitted to the codes
+    # that were reported. Never written where there is no git directory.
+    if [ -n "$gd" ] && [ -d "$gd" ]; then { printf '%s BLOCK %s %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$w" "$r"; if [ $lrc -ne 0 ]; then printf '%s\n' "$l" | head -n 40; fi; if [ $trc -ne 0 ]; then printf '%s\n' "$t" | head -n 40; fi; } >> "$gd/sdlc-gate.log" 2>/dev/null; fi
     printf 'SDLC gate hook: %s failed on the file just edited. Fix it before continuing: %s\n' "$w" "$f"
     if [ $lrc -ne 0 ]; then printf '%s\n' "$l"; fi
     if [ $trc -ne 0 ]; then printf '%s\n' "$t"; fi

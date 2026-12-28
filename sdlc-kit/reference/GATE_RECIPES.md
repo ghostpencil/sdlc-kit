@@ -102,6 +102,23 @@ adopters on two stacks hit all three independently):
   the project's choice, not the recipe's — so setup reads the gate before folding one
   in. One adopter's hook passed three files that then failed the gate's
   `prettier --check`.
+- **Format in place is an opt-in variant of that slot (0.47.0).** A format *check*
+  refuses the edit and the session spends a call applying what the formatter would
+  have written: on one adopter that was 2.7 refusals a slice, about 2% of its cost.
+  The variant runs the formatter on the file, then lints. It is offered, never the
+  default, and recorded like the other variants (`Format-in-place variant: offered
+  <date> — adopted | declined`). Two things make it safe, both measured on Claude Code
+  2.1.358 and Copilot CLI 1.0.129: the next edit of a file a hook rewrote still
+  applies with no fresh read, and an edit aimed at text the formatter changed fails to
+  match on Claude Code. So **the lint value says when it rewrote the file**: one line
+  starting `gate-note: `, which the hook hands back with the pass. **The cost:** the
+  hook now writes source, so a formatter defect lands in the file, not in a refusal;
+  and what the formatter cannot fix (a long string, most lint rules) is still refused.
+- **What the hook refused is logged**, to `<git-dir>/sdlc-gate.log`: one dated `BLOCK`
+  line naming the check and the file, then the first 40 lines of the failing output.
+  The session is told either way. The log is for the owner: before a half-way variant
+  is taken or widened, count the codes in it, so the variant fits what blocked and not
+  what someone remembers. Per clone, never committed, and the project's to truncate.
 
 Half-way states are the remaining source of blocks no edit caused: an import in one edit
 and its use in the next, a type member used before it is added. `/next-slice` step 4
@@ -420,6 +437,16 @@ classifier's subprocesses, bounded at 12 s compile and 8 s compare.
   refused any write naming a path under `.git/` (measured on Claude Code 2.1.358), so
   there the file cannot be moved at all. The helper changes no guard rule: a licence
   still grants nothing without a counted green this session.
+  **A test run in the background counts nothing** (0.47.0, Claude Code dialect): a
+  background launch reports success at once, before the run has an outcome, and one
+  adopter's log held 82 such launches counted GREEN, 10 of the 67 with a known end
+  having failed. The guard reads the result's `backgroundTaskId` — present whether the
+  session asked for the background or the harness moved the run there at the tool's
+  timeout — refuses to count, and says so. A suite too long for a foreground call
+  still runs in the background; the green a licence or the stop check reads is a bare
+  foreground run of the slice's own tests. The Copilot dialect never had the defect:
+  an `async` launch carries no exit-code trailer, so it was already refused out loud
+  (measured on 1.0.129).
   Field-driven: with only the red license, armed close-out passes (`change-simplify`,
   mutation testing) forced synthetic test-edit/red cycles or suppressed legitimate
   quality moves.
@@ -672,7 +699,12 @@ red-to-green episodes, 59 — one in ten — wrote production code and reached g
 seen only collection errors, so no assertion was ever seen to fail; and one slice
 counted five reds that were a removed fixture. The strict pattern closes both, and
 charges a stub (the module, the name, a body that fails the assertion) before the first
-counted red of every new module. Neither is the kit's ruling: **setup states both and
+counted red of every new module. **The stub is itself a production write, and its red
+is the import moved into the test body**: `def test_fee(): from pay import fee` fails
+as a test, under `FAILURES`, while the module does not exist — a counted red under the
+strict pattern — and the stub is written behind it. Once the module exists the import
+goes back to the top of the file; that is a test edit, so the red is run again before
+the next production write. Neither is the kit's ruling: **setup states both and
 asks, and the answer is a *Records* line** — `RED pattern: default (offered <date>)` or
 `RED pattern: strict (offered <date>)` — which `/sdlc-update` asks for where it is
 absent. A project on the strict pattern proves one more case at setup: a test whose
@@ -933,6 +965,14 @@ typecheck block = `case "$f" in *<package>*) t=$(python -m mypy "$f" 2>&1); trc=
 failure line with none of mypy's errors under it). mypy follows the file's imports, so
 an error in an imported module blocks this file too; a project where that bites takes
 the typecheck variant below, or leaves mypy to the gate.
+
+Opt-in format-in-place variant (0.47.0), offered and never the default, for a gate
+that runs `ruff format --check` — lint =
+`o=$(python -m ruff format "$f" 2>&1; python -m ruff check --select I --fix "$f" 2>&1); case $o in *reformatted*|*fixed*) echo "gate-note: the hook formatted $f in place - re-read it before editing lines you just wrote" ;; esac; python -m ruff check "$f"`.
+It formats, sorts the imports, says so on one line when either changed the file, and
+then lints as before. Drop the `--select I --fix` command where the gate does not
+check import order. It combines with the half-way variant below by adding that
+variant's `--ignore` flags to the last command.
 
 Opt-in variant, offered and never the default: lint =
 `python -m ruff check --ignore F401,F821,F841 "$f"`. An import before its use (F401), a

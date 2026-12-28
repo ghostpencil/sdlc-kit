@@ -605,3 +605,24 @@ target kit (`/tmp/kit/sdlc-kit/reference/UPDATE_NOTES.md` in the command's own s
   Copilot contributor needs `python` on PATH, because an erroring PreToolUse launcher
   denies the edit under Copilot — handing them the line to fold into `spec/SDLC.md`
   beside the guards' installed note.
+
+## Carried by `/end-phase` until 0.47.0
+
+Three readings `commands/end-phase.md` step 7 held for projects whose files were
+written before 0.42.0–0.43.1. Every known adopter had passed them when 0.47.0 took
+them out of the command. A project that updates across 0.42.0 or 0.43.1 and has not
+yet closed a phase since applies them **at its first close**, once:
+
+- **The history file's header.** A `spec/PROJECT_INDEX_HISTORY.md` created before
+  0.42.0 opens "closed items only", and one created before 0.43.1 does not mention
+  the fold markers. Leave either as it is; the file is the same file.
+- **Stacked status lines and closed-phase paragraphs.** Before 0.42.0 a close left
+  the earlier slices' status lines stacked in START HERE, and closed-phase paragraphs
+  in the bounded sections. The first close on 0.42.0 or later moves the whole stack
+  to the history file, verbatim, under that close's `## Superseded at Phase NN close`
+  heading — and, on each `spec/SDLC.md` *Records* row, every older note a newer one
+  on the same row had already superseded.
+- **The graph switch line.** `Graph refresh: phase-end full-when-code-missing on` on
+  a process file not yet folded past 0.43.1 reads the same as `phase-end
+  coverage-report on`: run the coverage report. The 0.44.0 note in the command gives
+  the reworded line.

@@ -30,7 +30,7 @@
 # pipeline in a $(...) is two or three processes, and Windows sh pays tens of
 # milliseconds for each, on every edit (measured 2026-10-21). Results go to TK and
 # SL. The lint value and typecheck block must not assign any name this file sets for
-# itself: TK SL _tk _sl c1-c3 l1-l3 k c cl.
+# itself: TK SL _tk _sl c1-c3 l1-l3 k c cl gd gn.
 NL='
 '
 take() { case $_tk in *"$NL"*) TK=${_tk%%"$NL"*}; _tk=${_tk#*"$NL"} ;; *) TK=$_tk; _tk="" ;; esac; }
@@ -40,8 +40,8 @@ i=$(cat)
 # the parser is spawned (where the per-edit cost lives): no output, exit 0. Anything else -
 # absent, empty, or a word this hook does not know - checks as always. The launcher has
 # already cd'd to the repository root, so .git is in the cwd; a worktree pays one sed.
-[ -d .git ] && f=.git/sdlc-state || f=$(sed -n 's/^gitdir:[[:space:]]*//p' .git 2>/dev/null | tr -d '\r')/sdlc-state
-IFS= read -r st 2>/dev/null < "$f"
+[ -d .git ] && gd=.git || gd=$(sed -n 's/^gitdir:[[:space:]]*//p' .git 2>/dev/null | tr -d '\r')
+IFS= read -r st 2>/dev/null < "$gd/sdlc-state"
 st=${st%[[:cntrl:]]}   # a CR from a Windows editor (92): a parameter expansion, no fork
 case $st in [Oo][Ff][Ff]|[Pp][Aa][Uu][Ss][Ee][Dd]) exit 0 ;; esac
 JP=""; JN=""; for c in python python3; do if command -v "$c" >/dev/null 2>&1; then JP=$c; break; fi; done; if [ -z "$JP" ] && command -v node >/dev/null 2>&1; then JN=node; fi; jr(){ if [ -n "$JP" ]; then "$JP" -c "$1" 2>/dev/null | tr -d "\r"; elif [ -n "$JN" ]; then "$JN" -e "$2" 2>/dev/null | tr -d "\r"; else return 127; fi; }; if [ -z "$JP" ] && [ -z "$JN" ]; then echo "SDLC gate hook did NOT run: no JSON parser (python or node) on the PATH of the shell Claude Code runs hooks in. The gate did not check this file." >&2; exit 2; fi; o=$(printf '%s' "$i" | jr '
@@ -93,7 +93,18 @@ if [ ! -f "$f" ]; then echo "SDLC gate hook did NOT run: the edited file was not
 # defect, 8 naming the wrong file). It goes back at exit 0 as additionalContext.
 l=$( { {{HOOK_LINT_CMD}}; } 2>&1); lrc=$?; t=""; trc=0; tn=""
 {{HOOK_TYPECHECK_BLOCK}}
+# A lint value may speak on a pass (0.47.0): one line it prints that starts
+# `gate-note: ` goes back with the pass, the way the typecheck note does. The
+# format-in-place variant uses it to say the file was rewritten, so the next edit is
+# not aimed at text the formatter changed.
+if [ $lrc -eq 0 ]; then case $l in *"gate-note: "*) gn=${l#*gate-note: }; tn="${gn%%"$NL"*}${tn:+ $tn}" ;; esac; fi
+# The block log (0.47.0, sdlc-kit#28): what this hook reported on, appended to
+# <git-dir>/sdlc-gate.log - one `BLOCK` line, then the first 40 lines of each failing
+# check's output. The session is told either way; the log is for the owner, so a
+# half-way variant is fitted to the codes that blocked and not to a recollection.
+# Written only on the failing path, and never where there is no git directory.
 w=""; if [ $lrc -ne 0 ]; then w="lint"; fi; if [ $trc -ne 0 ]; then w="${w:+$w and }typecheck"; fi
+if [ -n "$w" ] && [ -n "$gd" ] && [ -d "$gd" ]; then { printf '%s BLOCK %s %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$w" "$r"; if [ $lrc -ne 0 ]; then printf '%s\n' "$l" | head -n 40; fi; if [ $trc -ne 0 ]; then printf '%s\n' "$t" | head -n 40; fi; } >> "$gd/sdlc-gate.log" 2>/dev/null; fi
 if [ -n "$w" ]; then { echo "SDLC gate hook: $w failed on the file just edited. Fix it before continuing: $f"; if [ $lrc -ne 0 ]; then echo "$l"; fi; if [ $trc -ne 0 ]; then echo "$t"; fi; } >&2; exit 2; fi
 if [ -n "$tn" ]; then printf 'SDLC gate hook: %s passed. Not blocking: %s' "$r" "$tn" | jr 'import sys,json
 t=sys.stdin.buffer.read().decode("utf-8","replace")

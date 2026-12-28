@@ -30,7 +30,7 @@ has been made to speak (invariant 13).
 Kit-development artifact: root only, never inside sdlc-kit/ (invariant 12).
 Run from anywhere:  python tools/gate-hook-check.py
 """
-import concurrent.futures, io, json, os, shutil, stat, subprocess, sys, tempfile, traceback
+import concurrent.futures, io, json, os, re, shutil, stat, subprocess, sys, tempfile, traceback
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 COPILOT_TPL = os.path.join(REPO, "sdlc-kit", "templates", "copilot-hook.template.json")
@@ -53,7 +53,12 @@ LINTER = ("#!/bin/sh\nif grep -q BAD \"$1\" 2>/dev/null; then\n"
 # on STDERR, so a hook that captured only the last command's stdout - or only the
 # first command's stderr - would lose it.
 FORMATTER = ("#!/bin/sh\nif grep -q FMT \"$1\" 2>/dev/null; then\n"
-             "  echo \"F001 not formatted: $1\" >&2; exit 1\nfi\nexit 0\n")
+             "  echo \"F001 not formatted: $1\" >&2; exit 1\nfi\n"
+             # The format-in-place variant (0.47.0): it rewrites the file and says so
+             # on one `gate-note: ` line, which the hook hands back with the pass.
+             "if grep -q REWRITE \"$1\" 2>/dev/null; then\n"
+             "  echo formatted > \"$1\"; echo \"gate-note: the hook formatted $1 in "
+             "place\"\nfi\nexit 0\n")
 # Speaks on a pass too, as real checkers do ("Success: no issues found"), so a hook that
 # printed a clean check's text under another check's failure is caught.
 TYPECHECKER = ("#!/bin/sh\nif grep -q TYPE \"$1\" 2>/dev/null; then\n"
@@ -383,7 +388,7 @@ def copilot_suite(parser, check):
         check("launcher entry pins cwd to the repository root, no .git DIRECTORY test",
               all(h.get("cwd") == "." and "-d .git" not in h["bash"] for h in entries),
               json.dumps(entries))
-        os.rmdir(os.path.join(pj.root, ".git"))
+        rmtree(os.path.join(pj.root, ".git"))   # it now holds the block log
         io.open(os.path.join(pj.root, ".git"), "w", newline="\n").write(
             "gitdir: ../main/.git/worktrees/wt\n")
         p = subprocess.run(["sh", "-c", lbodies[0]],
@@ -747,9 +752,50 @@ def state_cases(dialect, body, parser, check):
                 return
             io.open(f, "w", encoding="utf-8", newline="\n").write(text)
 
+        def blocklog():
+            f = os.path.join(gitdir, "sdlc-gate.log")
+            if not os.path.exists(f):
+                return []
+            return io.open(f, encoding="utf-8", errors="replace").read().splitlines()
+
         state(None)
         ok, _ = reports()
         check("%s: an absent state file gates as before" % dialect, ok)
+        lg = blocklog()
+        check("%s: a failing check leaves a dated BLOCK line naming the check and the "
+              "file, with the linter's output under it (sdlc-kit#28)" % dialect,
+              len(lg) >= 2 and re.match(r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ BLOCK lint "
+                                        r"src/a\.py$", lg[0]) is not None
+              and any("E001" in x for x in lg[1:]), repr(lg[:3]))
+        pj.put("src/clean.py", False)
+        if dialect == "copilot":
+            pj.run({"cwd": pj.root, "toolName": "apply_patch",
+                    "toolArgs": patch(("Update", "src/clean.py"))}, parser)
+        else:
+            pj.run({"tool_name": "Edit", "tool_input": {"file_path": "src/clean.py"}},
+                   parser, extra_env={"CLAUDE_PROJECT_DIR": pj.root})
+        check("%s: a clean edit adds nothing to the block log" % dialect,
+              blocklog() == lg, repr(blocklog()[len(lg):][:3]))
+
+        def edit(rel):
+            if dialect == "copilot":
+                return pj.run({"cwd": pj.root, "toolName": "apply_patch",
+                               "toolArgs": patch(("Update", rel))}, parser)
+            return pj.run({"tool_name": "Edit", "tool_input": {"file_path": rel}},
+                          parser, extra_env={"CLAUDE_PROJECT_DIR": pj.root})
+
+        pj.put("src/fmt.py", "REWRITE\n")
+        p = edit("src/fmt.py")
+        out = p.stdout.decode("utf-8", "replace")
+        check("%s: a lint value that rewrote the file says so with the pass, on its "
+              "one gate-note line and nothing else of the lint's output" % dialect,
+              p.returncode == 0 and "src/fmt.py passed. Not blocking: the hook formatted"
+              in out and "in place" in out and "E000" not in out
+              and io.open(os.path.join(pj.root, "src", "fmt.py")).read() == "formatted\n",
+              "rc=%s out=%r err=%r" % (p.returncode, out[:200], p.stderr[:80]))
+        p = edit("src/clean.py")
+        check("%s: a pass with no gate-note line stays silent" % dialect, silent(p),
+              "out=%r" % p.stdout[:120])
         state("slice" + NL)
         ok, _ = reports()
         check("%s: `slice` gates" % dialect, ok)
@@ -757,6 +803,9 @@ def state_cases(dialect, body, parser, check):
         ok, p = reports()
         check("%s: `off` stands down - silent, exit 0, the dirty file unreported" % dialect,
               not ok and silent(p), "rc=%s out=%r err=%r" % (p.returncode, p.stdout[:60], p.stderr[:60]))
+        check("%s: ...and a stood-down hook logs no block" % dialect,
+              len([x for x in blocklog() if " BLOCK " in x]) == 2,
+              repr(blocklog()))
         state("paused" + NL + "stage: slice" + NL + "reason: bump" + NL)
         ok, p = reports()
         check("%s: `paused` stands down the same way" % dialect, not ok and silent(p))
@@ -795,6 +844,15 @@ def state_cases(dialect, body, parser, check):
 
 
 STATE_MUTATIONS = [
+    ("drop the lint value's note (a hook that rewrote the file says nothing)",
+     'case $l in *"gate-note: "*)', 'case $l in *"gate-nope: "*)'),
+    ("hand back the whole lint output as the note (every pass becomes noise)",
+     'tn="${gn%%"$NL"*}${tn:+ $tn}"', 'tn="${gn}${tn:+ $tn}"'),
+    ("drop the block log (what the hook refused leaves no record)",
+     '>> "$gd/sdlc-gate.log" 2>/dev/null', '> /dev/null 2>&1'),
+    ("a block line that does not name the check",
+     r"""BLOCK %s %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$w" "$r""",
+     r"""BLOCK %s %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "" "$r"""),
     ("remove the stand-down (every `off` and `paused` case must fail)",
      "case $st in [Oo][Ff][Ff]|[Pp][Aa][Uu][Ss][Ee][Dd]) exit 0 ;; esac", ":"),
     ("widen the stand-down to an absent state file (a fresh clone silently disarms)",

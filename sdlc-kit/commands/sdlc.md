@@ -32,6 +32,12 @@ whose reason is a denial is exactly what the retro looks for.
   its own — nothing is granted without a counted green this session.
 - `/sdlc context` — the session's context size where the CLI exposes it (Claude Code);
   `not available` elsewhere.
+- `/sdlc brief [--base <sha>]` — `/end-slice`'s opening facts in one call: context,
+  state, branch, tree, the diff against the slice base, the guard log's three counts
+  and the slice's `actual:` line. A report; it refuses nothing.
+- `/sdlc suite check` — whether the whole suite is owed: `current` when the tree is,
+  outside `spec/` and markdown, the one its last green full run was recorded on
+  (`suite record "<the runner's summary line>"`); `owed` on any change or any doubt.
 - **Who asked travels with every change.** Pass `--by owner` when the owner typed this
   command, `--by agent` when this session invokes it on its own judgement; a hook or
   launcher script passes `--by harness`. The daily commands pass their own names.

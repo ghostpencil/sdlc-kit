@@ -200,7 +200,8 @@ the question being asked again until that script's template changes, and a later
 accepted re-derive marks it superseded rather than removing it. **A recipe choice setup
 offers leaves a dated line in the same place, whichever way it went** — `Half-way lint
 variant: offered <date> — adopted | declined`, `Half-way typecheck variant: offered
-<date> — adopted | declined`, `RED pattern: default | strict (offered <date>)` — written
+<date> — adopted | declined`, `Format-in-place variant: offered <date> — adopted |
+declined`, `RED pattern: default | strict (offered <date>)` — written
 only where setup had such a choice to offer for this project's stack, so `/sdlc-update`
 re-offers where the line is absent and never where it is present. The line records the
 offer; what enforces the answer is the hook script or the guard's pattern, and where
@@ -293,7 +294,8 @@ lint error, naming the file), and the **reach note** the rule above requires:
      only reactively, at a refusal or a counted run (field, 2026-08-08 — before the
      guard spoke, a session that met them first as unexplained refusals thrashed and
      probed the guard instead of complying): a test run registers only as a single bare
-     command — no `;`, `&` or `|`, quoted or not; flags and single-test selectors are fine — and a
+     command in the foreground — no `;`, `&` or `|`, quoted or not; flags and single-test
+     selectors are fine; a run in the background counts nothing — and a
      command that only names the runner (a reader, `git`, an install, a heredoc) is
      never one; a failing run is a RED only when the runner's own report is in its
      output (the resolved TEST_REPORT_PATTERN, named), so a wrapper's failure is
@@ -1011,8 +1013,8 @@ Run `/end-slice` when the slice's exit criteria are met:
    opens with one read of *Records* and one call, `sdlc-state.py brief`, which prints
    the session's context size where the CLI exposes it, the state, the branch, the
    tree, and the slice's `actual:` line.
-   **Where the TDD guards are installed, the same call reads the guard's log for this
-   slice** — the lines dated since the slice's base — and carries three counts to the
+   **Where the TDD guards are installed, the close first reads the guard's log for this
+   slice**, in that same call — the lines dated since the slice's base — and carries three counts to the
    hand-back: production writes made while paused; `VIOLATION` lines, each a production
    write with no observed red and no licence, which a guard in logging mode records and
    never speaks; and, where the guard note in *Records* names a collection-error signal,

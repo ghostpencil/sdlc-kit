@@ -149,7 +149,10 @@ none of them writes anything.
   report absorbed entries whose disposition is `RULING OPEN` alongside them, with how
   many phases have passed since absorption.** An absorbed entry with nothing built is
   live friction wearing a closed marker, and reading the marker rather than the
-  disposition is how the same hazard gets re-absorbed instead of escalated. Carry
+  disposition is how the same hazard gets re-absorbed instead of escalated. **Where
+  the edit-time hook keeps a block log** (`<git-dir>/sdlc-gate.log`, 0.47.0), count its
+  `BLOCK` lines for the arc by rule code: the codes that blocked most are the evidence
+  a half-way or format-in-place variant is offered on, or declined on. Carry
   any entry older than one phase into this report automatically, whether or not the
   interview raises it — **and re-check it against the current upstream artifact
   before carrying it**, because a defect fixed in a kit release the project has not

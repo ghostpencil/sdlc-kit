@@ -334,12 +334,14 @@ Keep interviewing until a round surfaces nothing new. Then scaffold, in order:
    only where the gate you just established runs one, and give the hook no check wider
    than the file unless its block filters to the edited file — the TypeScript recipe's
    block does; an unfiltered project-wide typecheck stays with the gate. For Python,
-   offer the two opt-in half-way-state variants the recipe carries — the lint one, and
-   the typecheck one where the hook runs mypy — each with its cost stated; the default is
+   offer the opt-in variants the recipe carries — the half-way lint one, the half-way
+   typecheck one where the hook runs mypy, and format in place where the gate runs a
+   format check — each with its cost stated; the default is
    the plain value in both slots. **Each offer leaves a dated line in `spec/SDLC.md`
    *Records*, after the edit-time hook's record, whichever way it went**: `Half-way lint
    variant: offered <date> — adopted | declined`, `Half-way typecheck variant: offered
-   <date> — adopted | declined`. A stack whose recipe has no such variant gets no line.
+   <date> — adopted | declined`, `Format-in-place variant: offered <date> — adopted |
+   declined`. A stack whose recipe has no such variant gets no line.
    **An adopted typecheck variant is proved in the verify below, beside the lint
    error**: a type error in a production file must block, and the same error in a test
    file must pass with the hook's note — both lines join the catch that paragraph
