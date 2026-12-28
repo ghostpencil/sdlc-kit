@@ -130,8 +130,8 @@ was written for** (§104.2, ruled 2026-12-02 — §104.4). The release is one ha
   lost* (§98.3), the guards' first-editor-write question (§95.3), and the backlog
   entry line (§100.6). The fourth adopter's four arcs produced no reading other than
   `OK`, `within` and silence, on a project with none of the four hazards.
-- **Shell-write prevention — still held, on that same arc** (§93.7 ruling 4, §104.4
-  ruling 3): it opens, or does not, on the count the 0.41.0 detector fix produces there.
+- **Shell-write prevention — hold CLOSED, nothing built** (§122.3, ruled §122.7): the
+  bench's detector has no line and TFit's has none since 0.41.0 shipped.
 - **The 0.44.0 rules** (§105) start their clocks at release. Each has its catch and
   its eligibility condition written at build, in the table at §105.4.
 
@@ -200,7 +200,7 @@ reading on any adopter, twenty-two arcs) and the docs-only slice's verification 
 - **The plan-time clause enumeration — designed as §107, ruled 2026-12-03, built as §108**
   (§93.5 item 5's second half, §93.7; #23 f1): cite-or-say checked by a `plan-check`
   mode, clauses by part notation, recommended over the full clause map.
-- **Shell-write prevention — held one arc** (§93.5 item 4, §93.7): a shell pre-tool
+- **Shell-write prevention — CLOSED unbuilt 2026-12-28 (§122.7); was held one arc** (§93.5 item 4, §93.7): a shell pre-tool
   check under the §31.10 ramp opens, or does not, on the count 0.41.0's detector fix
   (§95.2) produces in its first arc.
 - **#18's plan-time boundary prompt — held one arc** (§93.5 item 6, §93.7): data
@@ -14002,3 +14002,14 @@ close-out batch, the small #28 batch. Proposed here:
 Said plainly: the survey found little. After the trim, the bench's record holds one
 defect worth a fix and no further cost lever above a few percent. The batch is mostly
 work already ruled.
+
+### 122.7 Ruled 2026-12-28: all four as recommended; the build is held
+
+- **1. Slice actuals:** built as designed, the line in the phase spec row, printed by
+  `brief`.
+- **2. #31:** fix 1, after the timeout-route payload probe and the Copilot probe.
+- **3. Shell-write prevention:** the hold is closed and nothing is built.
+- **4. Review depth, the reviewer agent, CI waiting:** dropped as candidates.
+
+Item 5 was not answered: the owner added no candidate. **The owner holds the build**:
+nothing in 0.47.0 beyond 121.6 is started until the owner says so.
