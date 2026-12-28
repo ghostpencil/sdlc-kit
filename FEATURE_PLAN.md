@@ -14420,8 +14420,8 @@ and tested nothing; the result above is from a run held to one call a turn.
   owner marks up the shape first. The shape is put to the owner with this section.
   `end-slice.md` step 10's detail list and the template's *hand-back standard* are
   unchanged until then, and the release waits on it.
-- **`/next-slice`'s orient calls (§115.4 item 4)**: "the same reading before anything
-  is built". Not read in this batch. Still owed, as a measurement.
+- **`/next-slice`'s orient calls (§115.4 item 4)**: read, and nothing is built
+  (124.9).
 - **The Copilot guard's wording for an async launch.** It refuses correctly and blames
   the payload format. Two parser dialects would change for a sentence; left.
 
@@ -14484,3 +14484,28 @@ read of the batch (run, its findings fixed here before the release check); the r
 mode; the owner's word to merge, tag and push. Then the four adopter updates, each
 with the Claude guard's defect fix at the walk-through and the format-in-place offer on
 the Python projects.
+
+### 124.9 `/next-slice`'s orient calls, read (§115.4 item 4): nothing to build
+
+The bench's 151 sessions that carry `/next-slice` (before 0.46.0), every tool call
+before the first edit of a code file: 21 calls at the median, in 18 model turns.
+
+| a session (mean) | calls |
+|---|---|
+| reading the code the slice will change (`grep -n "def`, `sed -n`, file reads, searches) | about 12 |
+| the spec, the index and `spec/TESTING.md`, by search, range or whole file | 5.1 |
+| the state helper, CI and git | 2.3 |
+| the scope question and the TDD skill | 1.8 |
+| a test run | 0.2 |
+
+- **More than half of orient is the slice reading its own code**, which is the work
+  and not the command's.
+- **What the command prescribes is about nine calls.** Putting the helper, CI and git
+  in one call saves about 1.3 of them at orient's context, the smallest of a session:
+  under 1% of a slice.
+- **The five spec reads are what a `section` verb would reach**, and 123.10 item 5
+  holds that until an arc has run on 0.46.0's section reads. These sessions predate
+  them.
+- **A test run at orient is 0.2 a session**, which agrees with 123.9's 0.06 full runs:
+  most are single tests.
+
