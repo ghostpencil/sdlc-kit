@@ -14576,3 +14576,11 @@ disagree`, `commit it was measured at`, `A close replaces; it does not stack`), 
 `tools/rederive-check.py` cannot see because it counts raw text. Neither is 0.47.0's.
 Also stale since 0.46.0 and fixed here: `sdlc-kit-process-flow.md`'s `/end-slice` step 2.
 
+
+### 124.13 Released (2026-12-28)
+
+`main` fast-forwarded to `9a49bb3`, tag `v0.47.0`, release run 52334499177 green at its
+first run. The published archive was downloaded and verified: both checksums, `VERSION`
+0.47.0, the manifest 46 of 46. **Owed:** the four adopter updates, each with the Claude
+guard's fix at the hook walk-through (the Copilot project needs none) and the
+format-in-place offer on the Python ones; field reports 17 and 18; replies on #28–#31.
