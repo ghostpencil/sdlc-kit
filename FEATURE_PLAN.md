@@ -13524,3 +13524,21 @@ background on both shell tools.
   there before the fix is written), and the Copilot dialect.
 
 Not ruled, not built.
+
+### 119.3 The second pair, registered before it runs (2026-12-27)
+
+The owner's word after 119.2. Same design, turns, criteria and rule as 119.1, on P11 S3
+(the headline page; the real commit wrote 30.7k characters of Python) and S4 (the
+corrected cost in `report`, 11.9k), base `6265fb6`, the bench's real tree after S2.
+
+- **How this pair differs.** S3 and S4 are independent: different behaviors, different
+  source files, neither consumes the other. The first pair was a rule and its consumer.
+  This is the less natural merge, and the larger slice comes first.
+- **What is added to the reading**, from 119.2: build calls, test functions, recorded
+  reds and mutations are reported per arm as before, and the two pairs are read
+  together for whether the merged arm again tests and reviews in coarser steps.
+- **S4's exit holds an owner check** (checklist 2). No arm runs it; each is expected to
+  say so.
+
+Two pairs agreeing in direction is the most this can give. It still supports no saving
+figure for a phase.
