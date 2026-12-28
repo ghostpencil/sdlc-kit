@@ -13543,7 +13543,8 @@ corrected cost in `report`, 11.9k), base `6265fb6`, the bench's real tree after 
 Two pairs agreeing in direction is the most this can give. It still supports no saving
 figure for a phase.
 
-### 119.4 Run 2026-12-27 to 28: the second pair. 26% less; the coarser steps did not recur
+### 119.4 Run 2026-12-27 to 28: the second pair. 26% less, and Q5 fails: the merged
+### session was compacted at 370k
 
 Three sessions, all closed and pushed with the gate green. The merged session again
 offered a split as its second option and recommended the row whole.
@@ -13571,7 +13572,22 @@ offered a split as its second option and recommended the row whole.
 | Q2 | The same work is delivered | **pass**, read from the hand-backs and test names. No arm ran the owner's checklist 2, and each said so |
 | Q3 | Test-first holds | reds on the record lines: 18 against 14. Guard log: 23 reds in each arm. No violation; arm *two* drew two refusals |
 | Q4 | The review still works | no step skipped. Arm *two*: 32 mutations (1 survived the first pass), 6 fixes, 7 deferred. Arm *one*: 29 mutations (3 survived), 7 fixes, 2 deferred |
-| Q5 | One session holds it | **pass.** Close-out began at 283k and peaked at 364k, no compaction |
+| Q5 | One session holds it | **fail.** Close-out began at 283k; the harness compacted the session at 369,734 tokens, after the review and mutation steps and before the gate and the commit |
+
+**The compaction, and what it does to the cost figure.** (Corrected 2026-12-28: this
+section was first written saying no compaction occurred. The transcript carries one
+`compact_boundary`, trigger `auto`; the other five sessions carry none.) Eighteen
+close-out calls ran before it and sixteen after, the sixteen at 75k of context where
+they would have run near 365k. They are the lint, the suite, the commit and the
+bookkeeping, and the record check still printed `COMPLETE`. Two things follow:
+
+- **The 26% is flattered.** Re-costing the sixteen calls at the context they would
+  have had adds roughly 0.35M of weight, which makes the merged arm about 16% cheaper,
+  not 26%, and the fixed part about 18% lower, not 34%. That is arithmetic, not a run.
+- **The close-out finished from a summary.** Nothing this trial can see was lost: the
+  commit carries its 14 red lines and the review's fixes. The hand-back did correct two
+  statements the session had made before the compaction. What a compacted close-out
+  drops is not something one run shows.
 
 **What the merged review caught in its own build**: option names that contradicted the
 spec (`--full-plan` for `--compare-plan`), a comparison study with unfinished runs
@@ -13589,8 +13605,8 @@ the choice at hand-back as the one to check. The bench's real owner ruled the wa
 
 | | pair 1 (S1, S2: a rule and its consumer) | pair 2 (S3, S4: independent) |
 |---|---|---|
-| total cost weight | −36% | −26% |
-| orient and close-out | −36% | −34% |
+| total cost weight | −36% | −26% (about −16% without the compaction, 119.4) |
+| orient and close-out | −36% | −34% (about −18%) |
 | build | −34% | −15% |
 | spend | −35% | −34% |
 | wall time | −8% | −48% |
@@ -13599,9 +13615,9 @@ the choice at hand-back as the one to check. The bench's real owner ruled the wa
 | mutations run | 49, 33 | 32, 29 |
 | review findings fixed; deferred | 6, 5; 8, 4 | 6, 7; 7, 2 |
 
-- **The fixed part fell by a third both times.** That is §117's mechanism, seen twice
-  at nearly the same size, and it is the part of the result that the two pairs agree
-  on closely.
+- **The fixed part fell both times**, by 36% in pair 1 and by 34% as measured in pair
+  2, of which about half is the compaction. That is §117's mechanism seen twice, at
+  about a third and about a fifth.
 - **Build is where the pairs differ**, and pair 1's large fall came with coarser
   test-first steps. Pair 2's did not: the same reds in the guard log, the same tests,
   the same source.
@@ -13612,22 +13628,26 @@ the choice at hand-back as the one to check. The bench's real owner ruled the wa
 - **Wall time follows the suite.** Each close-out runs the bench's 40-minute suite, and
   sessions sometimes run it during build as well. One slice fewer is one suite run
   fewer, when the session does not add its own.
-- **The merged sessions ran at 280k of context at `/end-slice` and peaked at 334k and
-  364k.** Nothing failed there on this model. A harness or model that compacts below
-  that would not have held either row.
+- **The upper bound showed itself.** The merged sessions began close-out near 280k.
+  Pair 1's peaked at 334k and finished; pair 2's reached 370k and was compacted there.
+  On this harness and model a slice whose close-out starts near 280k is at the edge,
+  and a 45k-character slice is enough to get there.
 
 **What this supports.** Two pairs agree in direction, which 119.3 said is the most
 they could give. Stated as plainly as the data allows: on this bench, on work of
 40k to 50k characters, cutting it as one slice instead of two cost a quarter to a third
-less, and no quality row failed. It supports no figure for a phase, and nothing here
-says where a slice becomes too large; both merged rows were recommended whole by the
-session that was offered the split.
+less as measured, about a sixth to a third once the compaction is allowed for. Q5
+failed in the second pair. It supports no figure for a phase. Both merged rows were
+recommended whole by the session that was offered the split, and one of them did not
+fit.
 
 **What a design would have to settle**, none of it ruled:
 
 - `/plan-phase` sizes slices and `/next-slice` offers the split. Neither states a cost
   for a slice, so today the only pressure is toward smaller ones.
-- What bounds a slice from above: context at close-out is the measurable one.
+- What bounds a slice from above: context at close-out is the measurable one, and
+  119.4 puts the edge near 280k at `/end-slice` here. `/next-slice` sizes a row from
+  its cycle count, which predicted neither session's context.
 - The scope halt on a larger row: the void question in 119.4.
 
 **Spend on §119:** $13.32 for the first pair, $13.83 for the second.
