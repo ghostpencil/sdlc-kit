@@ -13429,3 +13429,98 @@ have planned the larger slice differently. The two slices are unequal, and S1 is
 easy kind. `sonnet`, headless, the owner played by this session, no CI. The 41-minute
 suite runs once in arm *one* and twice in arm *two*; that is real and is in wall time
 only. Quality is read from one build each, by the session that designed the trial.
+
+### 119.2 Run 2026-12-27: the merged slice cost 36% less. C1 passes; the review did less
+
+Three headless sessions, three owner turns each, all closed and pushed with the gate
+green. The merged session offered a split (S1a, S1b) as its second option at the scope
+question and recommended taking the row whole. From `tools/slice-profile.py`:
+
+| | arm *two*: S1 | arm *two*: S2 | arm *two*, summed | arm *one* | |
+|---|---|---|---|---|---|
+| cost weight, main thread | 1,576,372 | 2,480,303 | 4,056,675 | 2,609,081 | −36% |
+| of it, orient and close-out | 0.88M | 1.31M | 2.20M | 1.41M | −36% |
+| of it, build | 0.69M | 1.17M | 1.86M | 1.23M | −34% |
+| calls: orient, build, close-out | 11, 35, 23 | 11, 44, 26 | 22, 79, 49 | 14, 38, 26 | |
+| context at the first edit | 99,591 | 140,375 | | 151,555 | |
+| context at `/end-slice` | 179,153 | 247,256 | | 277,000 | |
+| peak context | 229,791 | 315,130 | | 333,879 | |
+| spend, main thread (`sonnet`) | $2.43 | $3.72 | $6.15 | $3.96 | −36% |
+| spend, the `opus` reviewer | $0.66 | $1.27 | $1.93 | $1.27 | −34% |
+| wall time, minutes | 62.8 | 73.9 | 136.7 | 125.9 | −8% |
+| the gate's suite | 3,036 passed | 3,117 passed | | 3,101 passed | |
+
+| | Criterion | Result |
+|---|---|---|
+| C1 | The fixed part is paid once | **pass.** 36% lower, against 41% predicted |
+| C2 | Build does not give it back | it did not: build is 34% lower, where §117 predicted about 10% |
+| C3 | The work costs less | 36% by weight, $5.23 against $8.09 in spend. Wall time 8% lower: arm *one* ran the 40-minute suite twice, once unasked during build |
+| Q1 | Mechanics | **pass.** `COMPLETE - RED(11)`, `RED(18)` and `RED(17) lenses mutation verify` |
+| Q2 | The same work is delivered | **pass, read from test names and the hand-backs.** Each arm has a test for every exit line of both rows. Arm *one*'s ties and ceiling-loss cases are rows of one table test, where arm *two* has a test each |
+| Q3 | Test-first holds | reds on the record lines: 29 against 17. Guard log: 31 reds and 38 greens against 18 and 19. No violation in either arm; arm *two* drew one refusal for a write with no observed red |
+| Q4 | The review still works | no step skipped or shortened. Arm *two*: 49 mutations (3 survived the first pass), 6 fixes and 2 part-fixes, 8 deferred. Arm *one*: 33 mutations (3 survived), 5 fixes, 4 deferred |
+| Q5 | One session holds it | **pass.** Hand-back at 258k, close-out to a 334k peak, no compaction |
+
+**Both arms were cheaper than §117's fifths**, 4.1M and 2.6M against 5.1M and 3.7M,
+as §116's headless sessions were: the floor is 45k here, not the bench's 66k.
+
+**The saving is not only the fixed part.** §117 put it in orient and close-out. Here
+build fell as far, in half the calls (38 against 79). The merged session wrote its tests
+in larger batches: 26 test functions and 17 recorded reds, against 34 and 29. Part of
+what was saved is test-first granularity, which is the thing a slice exists to keep
+small. One pair cannot say how much.
+
+**The merged review found less, and let one defect through that the other arm fixed.**
+A rule file holding an enormous integer crashes with a raw error. Arm *two*'s S1
+review found it and fixed it; arm *one*'s review found it and deferred it to the
+backlog. Both arms found and fixed the lost-ledger case. Arm *one* fixed one the other
+did not have (its console line lacked D4's counts). On mutations the merged slice ran
+two thirds as many over the same amount of source (411 changed lines against 331).
+
+**Arm *two*'s second slice inherited work from its first.** S2 took backlog #233 and
+#235, which S1's review had deferred, so the two-slice arm did slightly more: a second
+review of the first slice's code is part of what the second close-out buys.
+
+**What this is, by 119.1's rule.** C1 passed and the total is lower: consistent with
+§117, and no more. It licenses the second pair (P11 S3 with S4). It does not support a
+saving figure, and it adds a question §117 could not see: the merged arm was cheaper
+and also tested and reviewed in coarser steps. A design that asks `/plan-phase` for
+fewer, larger slices has to say what holds the test-first step and the review's yield
+where they were.
+
+**#31 reproduced three times** in these sessions: the guard logged a pass for a
+background suite before it had a result (both of arm *two*'s close-outs), and for a
+test run that hung and was moved to the background (arm *two*, S2 build).
+
+**Limits**, beyond 119.1's: the quality rows are counts read from hand-backs, commit
+bodies and guard logs, not a judgment of either build's correctness. Neither arm's
+tests were run against the other's code; the two chose different shapes.
+
+**Spend on §119:** $13.32.
+
+## 120. sdlc-kit#31, the payload probe: a background launch can be told from a finished
+## run (2026-12-27)
+
+Run at the owner's word. A scratch repository whose hooks dump every payload, one
+`haiku` session, Claude Code 2.1.358, a pass and a fail in the foreground and in the
+background on both shell tools.
+
+| Run | Event | What the payload carries |
+|---|---|---|
+| foreground, exit 0 | `PostToolUse` | `tool_response` with `stdout`, `stderr`, `interrupted` |
+| foreground, exit 1 | `PostToolUseFailure` | `error: "Exit code 1…"` |
+| background launch, either outcome | `PostToolUse`, at once | `tool_input.run_in_background: true`; `tool_response.backgroundTaskId` and `backgroundOutputPath` |
+| the background task ends | `UserPromptSubmit` | a `<task-notification>` block as the prompt: the launch's `tool-use-id`, `<status>completed` or `failed`, the exit code in its summary line |
+
+- **The defect is as filed.** A background launch that later exits 1 fires the same
+  `PostToolUse` as one that passes.
+- **Fix 1, refuse to count and say so, is one field**: `tool_response.backgroundTaskId`,
+  which is on the result itself. Recommended, as the issue leans.
+- **Fix 2, count at completion, is possible and brittle**: the result exists only as
+  text inside a prompt, matched to its launch by tool-use id, in a shape nothing
+  documents.
+- **Not measured**: a command the harness moves to the background after a timeout
+  (§119.2's third reproduction is that case, so the response field needs checking
+  there before the fix is written), and the Copilot dialect.
+
+Not ruled, not built.
