@@ -144,14 +144,15 @@ none of them writes anything.
   never became a backlog entry, a gotcha noted mid-arc and left. Friction that was
   recorded and still not addressed is a stronger finding than friction merely felt — the
   process saw it and had no place to put it. **Read the log for status and age, not only
-  for content:** entries a previous retro absorbed carry a marker, so report the ones
-  that do not — each with its date and how many phases it has now survived — **and
+  for content:** entries a previous retro absorbed carry a marker, and one `/end-slice`
+  closed reads `routed to backlog #<N>`; report the ones that carry neither — each with its date and how many phases it has now survived — **and
   report absorbed entries whose disposition is `RULING OPEN` alongside them, with how
   many phases have passed since absorption.** An absorbed entry with nothing built is
   live friction wearing a closed marker, and reading the marker rather than the
   disposition is how the same hazard gets re-absorbed instead of escalated. **Where
-  the edit-time hook keeps a block log** (`<git-dir>/sdlc-gate.log`, 0.47.0), count its
-  `BLOCK` lines for the arc by rule code: the codes that blocked most are the evidence
+  the edit-time hook keeps a block log** (`<git-dir>/sdlc-gate.log`, 0.47.0), count the
+  arc's `BLOCK` lines and, in the output lines under them, the rule codes: the codes
+  that blocked most are the evidence
   a half-way or format-in-place variant is offered on, or declined on. Carry
   any entry older than one phase into this report automatically, whether or not the
   interview raises it — **and re-check it against the current upstream artifact

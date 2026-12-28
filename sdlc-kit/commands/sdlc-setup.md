@@ -345,7 +345,9 @@ Keep interviewing until a round surfaces nothing new. Then scaffold, in order:
    **An adopted typecheck variant is proved in the verify below, beside the lint
    error**: a type error in a production file must block, and the same error in a test
    file must pass with the hook's note — both lines join the catch that paragraph
-   records. An offer that leaves no line cannot later be told from one never made, and
+   records. **An adopted format-in-place variant is proved there too**: an unformatted
+   edit must pass with the hook's note and leave the file formatted, and the lint
+   error must still block. An offer that leaves no line cannot later be told from one never made, and
    `/sdlc-update` re-offers on exactly that absence.
 
    **Measure the hook's environment first** — *The hook environment* in

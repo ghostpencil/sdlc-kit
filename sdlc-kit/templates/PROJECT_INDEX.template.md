@@ -72,7 +72,7 @@ absorbs it:
 ```
 - <YYYY-MM-DD> — <the friction, one sentence> — open
 - <YYYY-MM-DD> — <the friction, one sentence> (×3, last S7) — open
-- <YYYY-MM-DD> — <the friction, one sentence> — routed to backlog #<N>
+- <YYYY-MM-DD> — <the friction, one sentence> — routed to backlog #<N> (<YYYY-MM-DD>)
 - <YYYY-MM-DD> — <the friction, one sentence> — absorbed by retro <YYYY-MM-DD> — <implemented in <commit> | ruled unpreventable | RULING OPEN>
 ```
 

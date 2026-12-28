@@ -203,7 +203,9 @@ variant: offered <date> — adopted | declined`, `Half-way typecheck variant: of
 <date> — adopted | declined`, `Format-in-place variant: offered <date> — adopted |
 declined`, `RED pattern: default | strict (offered <date>)` — written
 only where setup had such a choice to offer for this project's stack, so `/sdlc-update`
-re-offers where the line is absent and never where it is present. The line records the
+re-offers where the line is absent and never where it is present. What the hook
+refused is kept in `<git-dir>/sdlc-gate.log`, per clone: an offer is weighed on the
+codes counted there. The line records the
 offer; what enforces the answer is the hook script or the guard's pattern, and where
 the two disagree the script is right and the line is corrected. An offer that left no
 line had one adoption ask twice, in filed findings, for a variant the kit already
@@ -990,8 +992,9 @@ Run `/next-slice` in a **fresh session**:
    lets a cosmetic write through without a licence. The short-circuit needs no guard of
    its own — a slice declared docs-only that writes source meets the guard and the gate
    exactly as any production write does — and `/end-slice` confirms the declaration
-   against everything the slice will commit before writing a skip (`git status --short`,
-   so an untracked file counts, plus any commit the slice already made): a test file
+   against everything the slice will commit before writing a skip (the paths `brief`
+   lists, or `git status --short`, so an untracked file counts, plus any commit the
+   slice already made): a test file
    there voids it, and so does a production source file unless the classifier answers
    cosmetic (exit 0) for it against its state before the slice. Anything else — real,
    cannot tell, a new or deleted file, no python, no classifier installed — voids it, and
@@ -1155,7 +1158,9 @@ Run `/end-slice` when the slice's exit criteria are met:
     agent's shell tool**, the same scope as steps 5–10, using the invocation line the
     close-out checker note in this file's *Records* section records **for the CLI
     running this session** (on a both-CLIs project the note carries one line each) — and
-    quote its output in full — a pass not observed is not a pass. The
+    quote its output in full — a pass not observed is not a pass. Its `docs-check` mode
+    runs on the same commit in the same call, for the `backlog:` line's `highest id`,
+    which is where step 12's next backlog number comes from. The
     checker verifies **structural presence only** — every evidence line there or
     carrying its stated-skip form, one line per key for `lenses:`/`mutation:`/
     `verify:` (a duplicate fails — nobody knows which line is the
@@ -1175,7 +1180,8 @@ Run `/end-slice` when the slice's exit criteria are met:
     running is friction too, written once per reason per arc, and so is one dependency
     named in `not exercised:` three slices running; a friction already on an open line
     raises that line's count — `(×3, last S7)` before ` — open` — and adds no prose,
-    and one the project fixed on its own side closes as ` — routed to backlog #<N>`),
+    and one the project fixed on its own side closes as ` — routed to backlog #<N>
+    (<date>)`),
     and the slice's `actual:` line — code lines changed, reds the guard counted,
     context at close-out, as `brief` printed it — written under the slice row's size
     line in the phase spec — then commit the docs change. That
@@ -1218,7 +1224,9 @@ Run `/end-slice` when the slice's exit criteria are met:
 
 Run `/end-phase` when the last slice is done:
 
-1. Run the gate — its test step only where `suite check` reads `owed` (*The Gate*);
+1. Run the gate — its test step only where `suite check` reads `owed` (*The Gate*),
+   and on `current` the preserved behaviors' pins by name, since a summary line cannot
+   show one test passed;
    run whatever phase-level verification the phase spec calls for
    (the `change-verify` skill on the arc, plus any smoke test, end-to-end run, or
    manual script the spec names). The gate is evidence about the suite; this step is
@@ -1279,7 +1287,8 @@ Run `/end-phase` when the last slice is done:
    the **preserved-contract check**: for every surface the arc touched (the
    preserved-contract sweep's own population), the product
    contract's entries on that surface still hold — each named pin exists and
-   **itself passed** in this arc's gate run (a pin skipped or failing inside a
+   **itself passed** in this arc's gate run, or in step 1's run of the pins by name
+   where the suite was not owed (a pin skipped or failing inside a
    recorded red baseline is a finding, not green), a claim-only entry reporting
    `claim-only — halt 4 evidence only` rather than clean — reported as
    `preserved contract: <finding, file and
@@ -1433,7 +1442,8 @@ Run `/end-phase` when the last slice is done:
   becomes a cleanup slice by owner decision. **An entry in `spec/BACKLOG.md`
   starts on a line with its number, a full stop and a space, and the number
   is the next integer above the highest in the backlog and its history file together**,
-  read at the moment of the append (both files searched, neither loaded) — every other
+  read at the moment of the append (the `highest id` the checker's `backlog:` line
+  prints for the slice commit, or both files searched, neither loaded) — every other
   step addresses entries by number, and the highest entry retiring would otherwise hand
   its number to the next append. **Every slice close reads the `backlog:` line of
   `docs-check`**, which counts the open entries and names any number used twice, any
@@ -1500,8 +1510,8 @@ Run `/end-phase` when the last slice is done:
   verdict is taken), a Kit-friction line flipped to a **closed** absorbed form
   (`- <date> — <friction> — absorbed by retro <date> — implemented in <commit>`,
   `— implemented in kit vX.Y.Z` as `/sdlc-update` writes it, or `— ruled
-  unpreventable`; or a line `/end-slice` closed as `— routed to backlog #<N>`) more
-  than one phase ago — move verbatim to
+  unpreventable`; more than one phase ago; or a line `/end-slice` closed as `— routed to backlog #<N>
+  (<date>)`, at the first close after that date) — move verbatim to
   `spec/PROJECT_INDEX_HISTORY.md` (created on first write), one dated section
   per phase close, any numbering and all provenance preserved so an old reference
   to an entry still resolves. **A half-delivered entry is split, never half-marked:**

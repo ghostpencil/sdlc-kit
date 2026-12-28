@@ -14509,3 +14509,25 @@ before the first edit of a code file: 21 calls at the median, in 18 model turns.
 - **A test run at orient is 0.2 a session**, which agrees with 123.9's 0.06 full runs:
   most are single tests.
 
+### 124.10 The fresh-context consistency read (2026-12-28): nine findings, all fixed
+
+One read-only reviewer read the batch against the rest of `sdlc-kit/`. All nine
+findings were checked against the files and stood.
+
+- **`/end-slice` recorded the suite without the coverage total** the template and
+  `/end-phase` both rely on, so the skip could never fire where coverage is measured.
+- **The preserved-contract check needs each pin seen passing**, which a summary line
+  cannot show. On `suite: current`, `/end-phase` step 2 now runs the phase's pins by
+  name. 123.9 and 124.3 item 3 both missed it.
+- **The backlog number's new source was command-only**; the template's step 11 and
+  bookkeeping rule and the backlog template's header now carry it.
+- `/sdlc-retro`'s sweep did not know the `routed to backlog` form; the Copilot gate's
+  reserved-name list lacked `gd` and `gn`; step 8's "quote its output in full" read as
+  `docs-check`'s; setup offered the format-in-place variant without proving it; the
+  block log had no line in the template.
+- **A routed friction line had no date to age from**: the form is now `— routed to
+  backlog #<N> (<date>)` and it retires at the first close after that date. A tenth
+  marker row carries the rule.
+
+`tools/tdd-guard-check.py` was also run, untouched by the batch: exit 0.
+

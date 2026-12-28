@@ -115,7 +115,8 @@ adopters on two stacks hit all three independently):
   hook now writes source, so a formatter defect lands in the file, not in a refusal;
   and what the formatter cannot fix (a long string, most lint rules) is still refused.
 - **What the hook refused is logged**, to `<git-dir>/sdlc-gate.log`: one dated `BLOCK`
-  line naming the check and the file, then the first 40 lines of the failing output.
+  line naming the check and the file, then the first 40 lines of the failing output,
+  which is where the rule codes are.
   The session is told either way. The log is for the owner: before a half-way variant
   is taken or widened, count the codes in it, so the variant fits what blocked and not
   what someone remembers. Per clone, never committed, and the project's to truncate.

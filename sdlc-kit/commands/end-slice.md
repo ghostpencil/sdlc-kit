@@ -342,7 +342,9 @@ not run, and the hand-back quotes that line in place of a test count. `owed`, a
 helper without the verb, or any doubt: the suite runs.
 
 After a green full run, record it **in the same call as the commit, before it**:
-`python .github/hooks/sdlc-state.py suite record "<the runner's summary line>"`.
+`python .github/hooks/sdlc-state.py suite record "<the runner's summary line>"`,
+the line carrying the coverage total where the gate reports one: `/end-phase` reads
+its numbers from this record when it skips the run.
 
 Then commit. Write the multi-line message in the shell tool's own literal form — a
 heredoc on a POSIX shell tool (Claude Code's Bash), a single-quoted here-string on a
@@ -379,8 +381,9 @@ Run the close-out checker on the commit just made — in **the agent's shell too
 with the invocation the close-out checker note in `spec/SDLC.md` (*Records*) records
 **for the CLI running this session** (read at step 1). The note's line is the record,
 never a guessed form. **In the same call, run its `docs-check` mode on the same
-commit**: the `backlog:` line it prints carries `highest id <N>`, the number step 9
-appends above. Quote its output in full in the hand-back — a pass not observed is not a pass.
+commit**, for one thing only: the `backlog:` line it prints carries `highest id <N>`,
+the number step 9 appends above. Quote the record check's output in full in the
+hand-back — a pass not observed is not a pass.
 A project whose `spec/SDLC.md` carries no such note has no line to run: say so in the
 hand-back and have the note resolved by `/sdlc-update`; never guess an invocation.
 
@@ -399,8 +402,8 @@ COMPLETE.**
 ### 9. Record in PROJECT_INDEX and the backlog
 
 Update `spec/PROJECT_INDEX.md`, and append to `spec/BACKLOG.md` — **search the backlog,
-never load it**: this step needs the highest number and whether a given item already
-has an entry, and both are searches. (A project whose backlog is still a section of
+never load it**: this step needs whether a given item already has an entry, which is a
+search, and the highest number, which step 8 printed. (A project whose backlog is still a section of
 the index writes there, says so, and expects `backlog: n/a` below.)
 
 - **Mark the slice done in the current phase's status/START HERE section. Status only —
@@ -420,8 +423,9 @@ the index writes there, says so, and expects `backlog: n/a` below.)
   **suspected**). **The number is the next integer above the `highest id` step 8's
   `backlog:` line printed**, which is read over the backlog and
   `spec/PROJECT_INDEX_HISTORY.md` together; where that line is `n/a` or missing,
-  search both files for it. Not carried from earlier in the session, and not guessed
-  from the entry count. A retired entry keeps its number, and every
+  search both files for it. Step 8's line is this close-out's own reading of the
+  committed files; a number from before it, or one guessed from the entry count, is
+  not. A retired entry keeps its number, and every
   step downstream addresses entries by number.
 - If this slice added a tool, runtime, or service the gate now requires, record it
   (*The gate* in `spec/SDLC.md`; Environment gotchas in PROJECT_INDEX) and add it to
@@ -454,7 +458,7 @@ the index writes there, says so, and expects `backlog: n/a` below.)
   (`(×3, last S7)`, placed before ` — open`) and say in the hand-back that it stands,
   recorded <date>, with the owner action it waits on if there is one. A changed
   reason is a new line. **A friction the project fixed on its own side** is closed
-  here, not left open for a retro: ` — routed to backlog #<N>` in place of ` — open`,
+  here, not left open for a retro: ` — routed to backlog #<N> (<date>)` in place of ` — open`,
   naming the entry that carries the fix.
 - **Write the slice's actuals into the phase spec**: step 1's `actual:` line, copied as
   printed, on its own line under the slice row's `size:` line. `/plan-phase` and

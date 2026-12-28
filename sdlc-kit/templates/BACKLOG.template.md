@@ -22,8 +22,9 @@ Evidence and detail belong in the phase spec the entry came from.
 
 **A new entry's number is the next integer above the highest in this file and
 `spec/PROJECT_INDEX_HISTORY.md` together**, read at the moment of the append — never
-carried from earlier in a session and never inferred from the entry count. Search the
-history file for its highest number; do not load it. The highest entry retiring would
+carried from earlier in a session and never inferred from the entry count. `/end-slice` takes it from
+the `highest id` its checker prints for the slice commit; by hand, search the history
+file for its highest number and do not load it. The highest entry retiring would
 otherwise hand its number to the next append.
 
 **A number used twice is fixed by renumbering the later-provenance entry**, to the next

@@ -37,7 +37,8 @@ whose reason is a denial is exactly what the retro looks for.
   and the slice's `actual:` line. A report; it refuses nothing.
 - `/sdlc suite check` — whether the whole suite is owed: `current` when the tree is,
   outside `spec/` and markdown, the one its last green full run was recorded on
-  (`suite record "<the runner's summary line>"`); `owed` on any change or any doubt.
+  (`suite record "<the runner's summary line, with the coverage total where the gate
+  reports one>"`); `owed` on any change or any doubt.
 - **Who asked travels with every change.** Pass `--by owner` when the owner typed this
   command, `--by agent` when this session invokes it on its own judgement; a hook or
   launcher script passes `--by harness`. The daily commands pass their own names.

@@ -40,7 +40,11 @@ the steps recorded there, in order. Nothing writes to the tree while the suite r
 `suite: current` the test step is not run — the tree is the one the last close ran it
 on, docs apart — and that line, quoted, is this step's measurement wherever a later
 step says "step 2's run". A number step 7 reconciles that the line does not carry (a
-coverage total, where the gate measures one) means the suite runs after all. `owed`,
+coverage total, where the gate measures one) means the suite runs after all. **And
+a summary line cannot show that one named test passed**: where the phase spec's
+*Preserved Behaviors* carries pins, run those tests by name here, in one bare run,
+so step 5's preserved-contract check has each pin seen passing. That run is not the
+suite. `owed`,
 a helper without the verb, or any doubt: the suite runs, and a green run is recorded
 (`suite record "<the runner's summary line, and the coverage total where there is
 one>"`). After step 5's fixes it is owed again.
@@ -233,7 +237,8 @@ the diff): for every surface the arc touched — the sweep's own population, so 
 carried set and the checked set cannot drift apart — read
 `spec/PRODUCT_CONTRACT.md`'s
 entries on that surface and confirm each still holds — the named pin exists in the
-tree and **itself passed** in this arc's gate run (step 2's run; that is the
+tree and **itself passed** in this arc's gate run (step 2's run, or its run of the
+pins by name where the suite was not owed; that is the
 environment the claim is about — and passed as a test, not merely inside a gate
 green against a recorded baseline: on a red-baseline adoption a pin skipped or
 failing inside the baseline is a finding, not clean). A **claim-only** entry has
@@ -529,8 +534,9 @@ read before it is reconciled is a decision taken twice.
   (<fix commit>)` or `— dropped (owner, <date>)`, written by the backlog bullet
   above or by the slice that closed them — and out of the index: Kit-friction lines flipped
   `absorbed` with a **closed** disposition — `implemented in <commit>` (or `in kit
-  vX.Y.Z`, as `/sdlc-update` writes it) or `ruled unpreventable` — or closed by
-  `/end-slice` as `routed to backlog #<N>`, more than one phase ago. **An entry marked `RULING OPEN` does not
+  vX.Y.Z`, as `/sdlc-update` writes it) or `ruled unpreventable` — more than one phase
+  ago — or closed by `/end-slice` as `routed to backlog #<N> (<date>)`, which retires at
+  the first close after that date: its backlog entry carries the work. **An entry marked `RULING OPEN` does not
   retire however old it is:** absorption records that a finding was transmitted, not
   that anything changed, and retiring one to a file no session reads at start is the
   burial the disposition exists to prevent. (Environment gotchas are a bounded section

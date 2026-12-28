@@ -652,7 +652,8 @@ handed to you to fold in — and the per-version transition notes name each one.
    notes say which releases carry such a fix and what it means; they are not restated
    here, because two copies of every note, each edited at every release, went stale at
    least once. Read them in the update command: step 5 of `commands/sdlc-update.md`
-   for 0.32.0 onward, and `reference/UPDATE_NOTES.md` for 0.14.0 through 0.31.3.
+   for 0.32.0 onward, and `reference/UPDATE_NOTES.md` for 0.14.0 through 0.31.3 (and,
+   in its last section, three `/end-phase` readings for files written before 0.43.1).
 
    **Every project-owned hook script gets a walk-through, and an offer to apply it for
    you.** The five scripts instantiated from templates — `sdlc-gate.sh`,

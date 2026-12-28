@@ -414,6 +414,7 @@ their release's note, which is how they were missed. A note dated before 0.32.0 
 | 0.47.0 | the slice's actuals are written under its row | `reds the guard counted` |
 | 0.47.0 | a recurring friction raises a count; a project-side fix closes as routed | `raises that line's count` |
 | 0.47.0 | the phase close runs the suite only when owed | `its test step only where` |
+| 0.47.0 | a friction line routed to the backlog retires at the next close | `at the first close after that date` |
 
 ### 5. Apply
 
@@ -458,7 +459,8 @@ their release's note, which is how they were missed. A note dated before 0.32.0 
   0.37.0's removal of `tdd-guide/` is the third and 0.38.0's two removals are the fourth
   (their notes below).
 - **Crossing a version older than 0.32.0? Read `reference/UPDATE_NOTES.md` first.** The
-  notes for 0.14.0 through 0.31.3 live there; they moved at 0.37.0. They are part of
+  notes for 0.14.0 through 0.31.3 live there; they moved at 0.37.0 (its last section,
+  added in 0.47.0, is three `/end-phase` readings for files written before 0.43.1). They are part of
   this step, read for every version the update crosses (from the target clone,
   `/tmp/kit/sdlc-kit/reference/UPDATE_NOTES.md`), and they carry what no classification
   can infer. A project already on 0.32.0 or later skips the file.
@@ -1182,9 +1184,9 @@ their release's note, which is how they were missed. A note dated before 0.32.0 
     line (step 6), after the edit-time hook's record.
   - **`spec/PROJECT_INDEX.md` is project-owned: hand the owner two lines** for the
     *Kit friction log*'s shape block, from the template — a recurrence count, `(×3,
-    last S7)` before ` — open`, and the closed form ` — routed to backlog #<N>` — with
+    last S7)` before ` — open`, and the closed form ` — routed to backlog #<N> (<date>)` — with
     the sentence under the block that says what each means.
-  - **Rules to fold from `templates/SDLC.template.md`** — step 4's table carries nine
+  - **Rules to fold from `templates/SDLC.template.md`** — step 4's table carries ten
     new 0.47.0 rows. Two belong together: *The Gate*'s paragraph on when the whole
     suite is owed, and slice-loop step 10's skip on `suite: current`. A project that
     declines them keeps running the suite at every close, which is safe; `/end-phase`
