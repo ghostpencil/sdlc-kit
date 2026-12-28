@@ -267,7 +267,8 @@ sdlc-kit/                            ← THE KIT — copy this folder into your 
 │   │                                   /end-slice ask — Python, TS/JS, Java, C#; no values)
 │   ├── sdlc-state.template.py       → .github/hooks/sdlc-state.py (both CLIs, always: the
 │   │                                   helper behind /sdlc and the daily commands' state
-│   │                                   writes; a command step, never a hook; no values)
+│   │                                   writes, /end-slice's opening facts and the suite
+│   │                                   record; a command step, never a hook; no values)
 │   └── explore.agent.template.md    → .github/agents/explore.agent.md (Copilot only: read-only sweeps)
 ├── reference/                       ← consulted by /sdlc-setup
 │   ├── GATE_RECIPES.md              ← gate + hook commands per language, both hook dialects
@@ -716,7 +717,8 @@ handed to you to fold in — and the per-version transition notes name each one.
    join them **only when this update actually put an offer to you** — the TDD-guard
    offer, the skill-ledger offer, each declined hook-script re-derive and the 0.44.0
    note's three recipe choices (the half-way lint and typecheck variants, the RED
-   pattern, with the guard note's collection-error clause and mode date) record your
+   pattern, with the guard note's collection-error clause and mode date) and the
+   0.47.0 note's one (the format-in-place variant) record your
    answer in `spec/SDLC.md`, a decline included, so no later update re-asks
    it — and an **accepted** offer also installs its artifacts (the guard pair, the
    ledger hook, a hook script re-derived at the walk-through, with its proof's record,

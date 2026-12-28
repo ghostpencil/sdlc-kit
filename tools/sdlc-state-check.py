@@ -535,7 +535,7 @@ def unit(src, verbose=True, counter=None, first_only=False):
             # -- the tree as it stands: untracked counts, docs do not, ignored never
             put("src/new.py", "one = 1\ntwo = 2\nthree = 3\n")
             put("NOTES.md", "a note\nand another\n")
-            put("spec/notes.txt", "x\n")
+            put("spec/NOTES.md", "x\n")
             put("run.log", "ignored\n")
             g(["add", "src/a.py"])
             _, before = g(["status", "--short"])
@@ -581,12 +581,18 @@ def unit(src, verbose=True, counter=None, first_only=False):
             case("12c an unchanged tree reads current, with the line it rests on",
                  rc == 0 and out.startswith("suite: current - green at ")
                  and out.endswith("41 passed in 2.1s"), out)
-            put("spec/notes.txt", "x\ny\n")
+            put("spec/NOTES.md", "x\ny\n")
             put("docs/GUIDE.MD", "new doc\n")
             put("run.log", "ignored, changed\n")
             rc, out = h(["suite", "check"])
-            case("12d a change confined to spec/, markdown and ignored files reads "
-                 "current", out.startswith("suite: current"), out)
+            case("12d a change confined to markdown and ignored files reads current",
+                 out.startswith("suite: current"), out)
+            put("spec/pay_spec.rb", "it 'pays'\n")
+            rc, out = h(["suite", "check"])
+            case("12d2 a non-markdown file under spec/ is code: a test tree may be "
+                 "named that", out.startswith("suite: owed - 1 file(s)")
+                 and out.endswith("spec/pay_spec.rb"), out)
+            os.remove(os.path.join(repo, "spec", "pay_spec.rb"))
             put("src/untracked.py", "u = 1\n")
             rc, out = h(["suite", "check"])
             case("12e an uncommitted, untracked source file makes it owed, and is named",
@@ -762,11 +768,12 @@ MUTATIONS = [
     ("a suite check that reads a docs change as a code change",
      "changed = [n for n in names.splitlines() if n.strip() and not is_docs(n)]",
      "changed = [n for n in names.splitlines() if n.strip()]"),
-    ("a docs test that knows markdown and not spec/",
-     'return p.startswith("spec/") or p.lower().endswith(".md")',
-     'return p.lower().endswith(".md")'),
+    ("a docs test that reads a directory named spec/ as docs (a test tree in "
+     "some stacks)",
+     'return p.lower().endswith(".md")',
+     'return p.startswith("spec/") or p.lower().endswith(".md")'),
     ("a docs test that misses an upper-case markdown suffix",
-     'p.lower().endswith(".md")', 'p.endswith(".md")'),
+     'return p.lower().endswith(".md")', 'return p.endswith(".md")'),
     ("a suite check that reads current when the recorded tree is gone",
      '    if rc != 0:\n        return owed("the recorded tree is no longer in this clone")',
      "    if False:\n        return"),

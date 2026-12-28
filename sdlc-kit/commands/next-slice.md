@@ -52,8 +52,8 @@ slice's first work**, before its own scope, and the scope question says so. No r
 the head, or one still running → `CI not observed — <which>`, stated and never read as
 green. A branch with no pushed commit yet has nothing to read.
 
-**No suite run at orient.** The baseline is CI's reading for the head and the last
-close's record (`spec/SDLC.md`, *The Gate*). Step 3's run after merging the main
+**No suite run at orient.** The baseline is CI's reading for the head, where CI runs on
+it, and the last close's record (`spec/SDLC.md`, *The Gate*). Step 3's run after merging the main
 branch stays: that merge changed the tree.
 
 **State the model tier and the context size, one line each.** The tier is the one the

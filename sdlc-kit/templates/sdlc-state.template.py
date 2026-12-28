@@ -57,8 +57,8 @@ read. `--base` defaults to HEAD; a slice that already committed passes the paren
 first commit.
 
 `suite record` stores the identity of the tree a green full-suite run just ran on;
-`suite check` says whether the tree still is that one outside the docs paths (`spec/`
-and markdown). `check` FAILS TOWARD THE RUN: no record, a record it cannot read, a tree
+`suite check` says whether the tree still is that one outside its markdown files (a
+directory name proves nothing: `spec/` is a test tree in some stacks). `check` FAILS TOWARD THE RUN: no record, a record it cannot read, a tree
 it cannot hash - each prints `suite: owed`, exit 0. The record is this clone's and the
 session's own statement that the run was green; CI stays the authority. Both verbs
 hash the working tree through a scratch index, so uncommitted work counts and ignored
@@ -437,7 +437,7 @@ def worktree_tree(root, gd):
 
 def is_docs(path):
     p = path.replace("\\", "/").strip('"')
-    return p.startswith("spec/") or p.lower().endswith(".md")
+    return p.lower().endswith(".md")
 
 
 def red_signal(root):

@@ -150,7 +150,7 @@ none of them writes anything.
   many phases have passed since absorption.** An absorbed entry with nothing built is
   live friction wearing a closed marker, and reading the marker rather than the
   disposition is how the same hazard gets re-absorbed instead of escalated. **Where
-  the edit-time hook keeps a block log** (`<git-dir>/sdlc-gate.log`, 0.47.0), count the
+  the edit-time hook keeps a block log** (`<git-dir>/sdlc-gate.log`, this clone's, 0.47.0), count the
   arc's `BLOCK` lines and, in the output lines under them, the rule codes: the codes
   that blocked most are the evidence
   a half-way or format-in-place variant is offered on, or declined on. Carry

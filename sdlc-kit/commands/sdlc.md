@@ -36,7 +36,7 @@ whose reason is a denial is exactly what the retro looks for.
   state, branch, tree, the diff against the slice base, the guard log's three counts
   and the slice's `actual:` line. A report; it refuses nothing.
 - `/sdlc suite check` — whether the whole suite is owed: `current` when the tree is,
-  outside `spec/` and markdown, the one its last green full run was recorded on
+  outside its markdown files, the one its last green full run was recorded on
   (`suite record "<the runner's summary line, with the coverage total where the gate
   reports one>"`); `owed` on any change or any doubt.
 - **Who asked travels with every change.** Pass `--by owner` when the owner typed this

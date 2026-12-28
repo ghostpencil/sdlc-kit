@@ -1181,7 +1181,8 @@ their release's note, which is how they were missed. A note dated before 0.32.0 
     hook checks* and *Python*), its cost stated. On a yes the lint value changes at
     the walk-through as that script's one decision, and is proved in a session of the
     CLI the hook runs under: an unformatted edit passes with the hook's note and the
-    file reads formatted; a lint error still blocks. The answer is written as that
+    file reads formatted; a lint error still blocks. The catch — the note's line and
+    the block, quoted — joins the hook's record with its reach note. The answer is written as that
     line (step 6), after the edit-time hook's record.
   - **`spec/PROJECT_INDEX.md` is project-owned: hand the owner two lines** for the
     *Kit friction log*'s shape block, from the template — a recurrence count, `(×3,
@@ -1193,6 +1194,11 @@ their release's note, which is how they were missed. A note dated before 0.32.0 
     declines them keeps running the suite at every close, which is safe; `/end-phase`
     then reads its unfolded step 1 and the command disagrees with it, as the 0.46.0
     note says of its own fold.
+  - **Three template sentences no row carries, each safe unfolded** — hand the owner
+    them as one hunk: `spec/BACKLOG.md`'s header (the next number is the `highest id`
+    the checker prints for the slice commit), slice-loop step 11 (`docs-check` runs on
+    that commit in the record check's call), and the *Records* sentence naming
+    `<git-dir>/sdlc-gate.log`. The by-hand search the old text describes still works.
   - **Three transition readings left `/end-phase`** — the pre-0.42.0 history header,
     the stacked status lines the first close on 0.42.0 clears, and the pre-0.43.1 graph
     switch wording. They are in `reference/UPDATE_NOTES.md`, *Carried by `/end-phase`

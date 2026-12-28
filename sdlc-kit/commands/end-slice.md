@@ -54,7 +54,7 @@ on every remaining call.
 - **A slice `/next-slice` declared docs-only** (its §4 — ratified test approach `none`,
   no source edit beyond comments and layout, no test file planned) is confirmed here
   against **everything the slice will commit**: the paths `brief` listed, untracked
-  ones included, plus the files of any commit this slice already made on the arc
+  ones included (where it printed `... N more`, read `git status --short` itself), plus the files of any commit this slice already made on the arc
   branch. No test file, tracked or untracked, and no production
   source file unless the cosmetic classifier answers exit 0 for it:
   - write the file's content before the slice to a temp file outside the working tree,
@@ -460,11 +460,12 @@ the index writes there, says so, and expects `backlog: n/a` below.)
   recorded <date>, with the owner action it waits on if there is one. A changed
   reason is a new line. **A friction the project fixed on its own side** is closed
   here, not left open for a retro: ` — routed to backlog #<N> (<date>)` in place of ` — open`,
-  naming the entry that carries the fix.
+  naming the backlog entry that records the fix, which must exist.
 - **Write the slice's actuals into the phase spec**: step 1's `actual:` line, copied as
   printed, on its own line under the slice row's `size:` line. `/plan-phase` and
-  `/next-slice` size later rows from these lines. A `brief` that printed `actual: not
-  available`, or no `brief`, writes no line.
+  `/next-slice` size later rows from these lines. It is a claim: read at step 1, in this
+  clone, and reconciled by nothing. A `brief` that printed `actual: not available`, no
+  `brief`, or an arc with no phase spec writes no line.
 - Note the next slice up, so `/next-slice` in a fresh session can orient without help.
 
 Make these edits together, then **in one call** commit the docs change separately
@@ -560,6 +561,8 @@ exception**. Three parts, in this order:
      the guard's mode), collection-error reds (one sentence saying the strict RED
      pattern exists and where the choice is recorded) — and a state of `paused` or
      `off`;
+   - a docs-only declaration, with the classifier's lines; a friction line that
+     stands from an earlier slice;
    - a footprint that changed from the preview; a tool substituted for one this file
      names; a step this file prescribes that did not run.
 

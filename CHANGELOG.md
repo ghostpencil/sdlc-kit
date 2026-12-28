@@ -28,16 +28,17 @@ fixes one guard defect the same record sized.
   The counts were the session's own searches; they are now a script's.
 - **[installable]** **`sdlc-state.py suite record|check`.** A green full-suite run is
   recorded against the working tree's identity; `check` reads `current` while the tree
-  is the same outside `spec/` and markdown, and `owed` on any change or any doubt.
+  is the same outside its markdown files, and `owed` on any change or any doubt.
 - **[installable]** **Slice actuals.** `/end-slice` writes `actual: <N> lines changed,
   <N> reds counted, <N>k context at close-out` under the slice's row in the phase
   spec. `/plan-phase` and `/next-slice` read those lines when they size a row.
 - **[installable]** **`plan-check` prints a `parts` line**: for an item cited by part,
   its bold sub-labels beside the parts that cite it. A count for the owner at
   approval, not a verdict (sdlc-kit#28 finding 5, as triaged).
-- **[adoption-only]** **The gate hooks log what they refuse**, to
+- **[installable]** **The gate hooks log what they refuse**, to
   `<git-dir>/sdlc-gate.log`, both dialects (sdlc-kit#28 finding 4). `/sdlc-retro`
-  counts it by rule code. No exempt code was added.
+  counts it by rule code (the command arrives by copy; the hooks' own change reaches
+  an installed script through the update's walk-through). No exempt code was added.
 - **[adoption-only]** **A format-in-place variant of the hook's lint slot**, opt-in and
   recorded like the other variants. The hook formats the file and says so on a
   `gate-note:` line, which both gate hooks now hand back with a pass. Probed first on

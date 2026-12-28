@@ -137,7 +137,9 @@ edits through untouched, and the stop guard does not bind it (see *Session scopi
 ### `/end-slice` — close out (owner-typed only)
 
 1. **Sanity check** — something to commit, and not on the main branch.
-2. **The gate** — lint, typecheck, full suite, green against the recorded baseline.
+2. **The gate's no-test steps** — lint, typecheck, green against the recorded
+   baseline. The suite runs once, at the commit step, and only when code changed
+   since its last green run.
 3. **Close-out licence** — where the TDD guards are installed, one declaration covering
    steps 4 to 6. (Until 0.38.0 this was also the quality pass, `change-simplify`,
    retired when the reviewers kept catching first the duplication it had passed over.)

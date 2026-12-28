@@ -416,7 +416,13 @@ the Claude guard's **background launch** (0.47.0, `tools/tdd-guard-claude-check.
 a launch with a `backgroundTaskId`, one moved there at the timeout and one that only
 asked for the background must each be seen to count no GREEN, out loud; and under
 the strict pattern an import inside the test body must be seen to count a RED where
-a collection error does not) — the
+a collection error does not), with the **format-in-place variant's proof** at setup
+and update (0.47.0: an unformatted edit must be seen to pass with the hook's note and
+leave the file formatted, and a lint error must be seen still to block; the kit's
+suite proves the hook's hand-back of the note against a stub, never the recipe's real
+lint value, which only that proof in the project runs) and **`/end-phase`'s run of
+the pins by name** where the suite was not owed (0.47.0: it feeds the
+preserved-contract check, whose failure case is a pin skipped or failing) — the
 `tools/` proof suites, and `/kit-check` itself — must state how it is
 proven to **fail**, and is trusted only once it has been made to disagree.
 **This list is the check's denominator and goes stale silently**: a check added without

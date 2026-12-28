@@ -347,7 +347,8 @@ Keep interviewing until a round surfaces nothing new. Then scaffold, in order:
    file must pass with the hook's note — both lines join the catch that paragraph
    records. **An adopted format-in-place variant is proved there too**: an unformatted
    edit must pass with the hook's note and leave the file formatted, and the lint
-   error must still block. An offer that leaves no line cannot later be told from one never made, and
+   error must still block — the note's line, quoted, joins the same catch with its
+   reach note. An offer that leaves no line cannot later be told from one never made, and
    `/sdlc-update` re-offers on exactly that absence.
 
    **Measure the hook's environment first** — *The hook environment* in
@@ -459,7 +460,7 @@ Keep interviewing until a round surfaces nothing new. Then scaffold, in order:
      each new module's first counted red. State both with what each admits and the
      measured cost the recipe gives, resolve the placeholder to the answer, and write
      `RED pattern: default (offered <date>)` or `RED pattern: strict (offered <date>)` in
-     *Records* beside the two lines above. **`{{GUARD_EXEMPT_PATTERN}}`**
+     *Records* beside the variant lines above. **`{{GUARD_EXEMPT_PATTERN}}`**
      — repo-relative paths that are neither production nor tests — is a proposal you
      build from the tree, not a question: `*.config.*|.*` plus each directory of
      one-off scripts you find (`tools/*`, `scripts/*`), leaving out any script

@@ -14539,3 +14539,40 @@ older sentences that said to quote a clean result in full (the record check, the
 `docs-check` words, the impact block) now say it is quoted when it is not clean.
 `end-slice.md` is 35.5 KB of 36.4.
 
+### 124.12 The release `/kit-check` (2026-12-28)
+
+Three read-only reviewers read the ledger in thirds; the ten suites ran one at a time.
+
+| Invariant | Verdict | What was found |
+|---|---|---|
+| 1 | finding, fixed | **The suite check read anything under `spec/` as documentation.** A test tree is called `spec/` in some stacks, so a test-only change would have read `current`. Documentation is now markdown files only; a proof case and a mutation pin it. Two smaller ones: orient's CI baseline stated unconditionally; `actual:` with no clause for an arc that has no phase spec |
+| 2 | findings, fixed | Two command rules the template did not hold (a script handed to the owner is run once first; a contract entry is cited by tag). `/end-phase` ran the suite for a missing number where the template said only `owed`. The exception list lacked the docs-only classifier line and a standing friction line |
+| 3, 4, 5, 7, 12 | pass | 52 placeholders, none added; one untagged comment, the README template's; every new pointer resolves in an adopted project; no install path changed; 46 bundle files, none kit-development |
+| 6 | pass | every step reference read, the cross-file ones included |
+| 8 | findings, fixed | the README's list of recorded answers was one variant short; three template sentences no marker row carries are now handed over as one hunk; one changelog label |
+| 9, 11, lens map | pass | every tracked file in the tree; `skills/` unchanged since 0.46.0; eight lenses, eight map entries |
+| 13 | findings, fixed | the format-in-place proof and `/end-phase`'s pins-by-name run were in neither the ledger's list nor a suite; both are in the list now, the first stated as proven only in the project. `/kit-check`'s own copy of the list said 0.45.0 |
+| 14 | findings, fixed | the `actual:` line is now stated as a claim, read in one clone and reconciled by nothing; a routed friction line retires only where its backlog entry is found |
+| 15 | findings, fixed | a green that rests on the suite record says so at each halt; the run-first rule names the agent's shell and stands down where it would write to real data |
+| 16 | finding, fixed | the format-in-place proof did not say its catch and reach note are recorded |
+
+| Suite | Exit | |
+|---|---|---|
+| `sdlc-state-check.py` | 0 | 80 cases, 37 mutations caught (re-run after the `spec/` fix) |
+| `rederive-check.py` | 0 | 8 cases, 7 mutations; 129 marker rows |
+| `shipped-lint-check.py` | 0 | four commands within budget, 4 files, 5 mutations |
+| `gate-hook-check.py` | 0 | both parsers, both bodies |
+| `skill-ledger-check.py` | 0 | 18 cases |
+| `tdd-guard-claude-check.py` | 0 | 129 cases |
+| `close-out-check.py` | 0 | 28 unit, 28 docs, 16 plan cases, the worktree pass, 66 mutations |
+| `impact-check.py` | 0 | 47 cases, 57 mutations |
+| `tdd-guard-check.py` | 0 | 293 s |
+| `cosmetic-check.py` | 0 | TypeScript 5.9 and 6.0.3 |
+
+**Seen and left, both older than this release:** `/end-phase`'s "the first line's `OVER`
+is expected here … not quoted" against the template's "its lines quoted by that step's
+rule"; and three fold markers that occur twice once line wraps are folded (`made to
+disagree`, `commit it was measured at`, `A close replaces; it does not stack`), which
+`tools/rederive-check.py` cannot see because it counts raw text. Neither is 0.47.0's.
+Also stale since 0.46.0 and fixed here: `sdlc-kit-process-flow.md`'s `/end-slice` step 2.
+

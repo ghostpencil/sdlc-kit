@@ -60,7 +60,9 @@ one>"`). After step 5's fixes it is owed again.
 Green means green **against the gate baseline recorded in `spec/SDLC.md`** (*Records*)
 — zero for a clean adoption, the recorded counts for a project adopted with a red
 baseline. Any increase is a regression. Read the baseline; never assume it is zero.
-Green here is green **in this session's shell**; where local and CI disagree about a
+Green here is green **in this session's shell** — or, where the test step was
+skipped, the recorded run's in this clone, and every hand-back that says "gate green"
+quotes the `suite:` line beside it; where local and CI disagree about a
 measurement, CI is authoritative and the disagreement is itself a finding
 (`spec/SDLC.md` states the rule) — step 6's merge halt reads CI's own checks.
 
@@ -123,8 +125,9 @@ Tell the owner the phase is gate-green and ready for their acceptance pass, per 
 hand-back standard (`spec/SDLC.md`, *Owner halt points*): a plain-English executive
 summary in bullets — what the phase delivers, what to exercise, the exact command to
 run — with the checklist as detail below it. **A script or command this hand-back
-gives the owner is run once here first**, on its own output path, and what it printed
-is said: a halt script that fails on its first real run costs the owner the halt. List what to
+gives the owner is run once here first**, in the agent's shell and on its own output
+path, and what it printed is said — unless that run would write where real data lives
+(the answer above governs), in which case say it was not run and why. List what to
 look at: the phase's user-visible behaviors from the spec's acceptance checklist, plus
 any live-data notes from PROJECT_INDEX, **plus what the arc's own slices said they
 never ran**:
@@ -544,7 +547,8 @@ read before it is reconciled is a decision taken twice.
   `absorbed` with a **closed** disposition — `implemented in <commit>` (or `in kit
   vX.Y.Z`, as `/sdlc-update` writes it) or `ruled unpreventable` — more than one phase
   ago — or closed by `/end-slice` as `routed to backlog #<N> (<date>)`, which retires at
-  the first close after that date: its backlog entry carries the work. **An entry marked `RULING OPEN` does not
+  the first close after that date, where entry `#<N>` is found in the backlog or the
+  history file; one that is not stays and is named. **An entry marked `RULING OPEN` does not
   retire however old it is:** absorption records that a finding was transmitted, not
   that anything changed, and retiring one to a file no session reads at start is the
   burial the disposition exists to prevent. (Environment gotchas are a bounded section

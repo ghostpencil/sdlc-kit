@@ -524,7 +524,7 @@ re-recorded in *Records* in the same commit.
 once, on the tree it commits** (*Slice loop*, steps 5 and 10): a suite run before the
 review's fixes and the mutation check is a run on a tree nobody commits.
 
-**The whole suite is owed when the tree differs, outside `spec/` and markdown, from the
+**The whole suite is owed when the tree differs, outside markdown files, from the
 tree of its last green full run — and nowhere else.** `/next-slice` runs none at orient:
 its baseline is CI's reading of the head and the last close's record. A build runs its
 cycle's own tests, and a session that wants the whole suite earlier says why in one
@@ -872,7 +872,8 @@ Run `/plan-phase` at a phase boundary (after `/end-phase` post-merge bookkeeping
    does not list is one, named, joining that list on approval), behaviors, non-goals,
    data/migration impact, trust
    boundaries (what the consequence sweep found, recorded), preserved behaviors (the
-   product-contract entries on surfaces this phase touches, carried with their pins — see
+   product-contract entries on surfaces this phase touches, carried with their pins and
+   cited by their `(P<NN> D<M>)` tags, never by line number — see
    *Product contract* above), user-visible surface + acceptance-review checklist, slices
    with exit criteria that name **what observes them and when** (a criterion naming an
    observer that does not run at that point — CI on an arc branch, typically — is a
@@ -1192,7 +1193,8 @@ Run `/end-slice` when the slice's exit criteria are met:
     raises that line's count — `(×3, last S7)` before ` — open` — and adds no prose,
     and one the project fixed on its own side closes as ` — routed to backlog #<N>
     (<date>)`),
-    and the slice's `actual:` line — code lines changed, reds the guard counted,
+    and the slice's `actual:` line — a claim, read in this clone at the close's opening
+    and reconciled by nothing: code lines changed, reds the guard counted,
     context at close-out, as `brief` printed it — written under the slice row's size
     line in the phase spec — then commit the docs change. That
     rule
@@ -1233,9 +1235,11 @@ Run `/end-slice` when the slice's exit criteria are met:
 
 Run `/end-phase` when the last slice is done:
 
-1. Run the gate — its test step only where `suite check` reads `owed` (*The Gate*),
-   and on `current` the preserved behaviors' pins by name, since a summary line cannot
-   show one test passed;
+1. Run the gate — its test step only where `suite check` reads `owed` (*The Gate*)
+   or the record's line lacks a number this close reconciles, and on `current` the
+   preserved behaviors' pins by name, since a summary line cannot show one test
+   passed; a green that rests on the record is said to, by quoting its line at each
+   halt;
    run whatever phase-level verification the phase spec calls for
    (the `change-verify` skill on the arc, plus any smoke test, end-to-end run, or
    manual script the spec names). The gate is evidence about the suite; this step is
@@ -1254,7 +1258,9 @@ Run `/end-phase` when the last slice is done:
    takes the ordinary red-green path. Neither is an exemption, and wanting one is the
    signal the script belonged outside the repo.
 2. **Owner acceptance review** *(halt 4)* — owner runs `{{RUN_COMMAND}}` and verifies the
-   phase's visible behavior against the spec's checklist. **Every checklist item —
+   phase's visible behavior against the spec's checklist. A script the hand-back gives
+   the owner is run once first in the agent's shell, where that writes to no real
+   data, and the hand-back says it was or why not. **Every checklist item —
    the phase's own and any *Preserved Behaviors* entry — gets a recorded per-item
    verdict in the spec's checklist: met, deferred (a backlog entry; the behavior does
    not enter the product contract), or dropped (the ratifying decision amended — an
